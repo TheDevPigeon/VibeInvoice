@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Terminé
-- **a. Architecture** (2026-12-10) : ARCHITECTURE.md, CLAUDE.md, DECISIONS.md, prompt archivé dans `docs/PROMPT.pdf`. En attente de validation.
+- **a. Architecture** (2026-12-10) : ARCHITECTURE.md, CLAUDE.md, DECISIONS.md, prompt archivé dans `docs/PROMPT.pdf`. Validée avec un changement : tailles et forfaits modifiables (DECISIONS 18).
 
 ## En cours
 - Rien. Prochaine étape après validation : **b. Squelette** (Electron + SQLite + migrations + réglages + sauvegardes + bus + registre + menu).

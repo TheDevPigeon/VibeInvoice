@@ -105,11 +105,12 @@ Toutes les tables : `id` (UUID texte), `createdAt`, `updatedAt`, `archivedAt` (n
 |---|---|
 | `settings` | `key` (PK), `value` JSON validé par Zod. Contient aussi `sync.changeSeq` (compteur incrémenté à chaque transaction d'écriture). |
 | `customers` | `name`, `companyName?`, `email?`, `phone?`, `address?`, `notes?`, `searchText` (minuscules sans accents, pour la recherche) |
-| `vehicles` | `customerId`, `make`, `model`, `year?`, `color?`, `plate?`, `vin?`, `sizeCategory` (`compact`\|`sedan`\|`suv`\|`truck`), `conditionNotes?`, `searchText` |
+| `vehicles` | `customerId`, `make`, `model`, `year?`, `color?`, `plate?`, `vin?`, `sizeId`, `conditionNotes?`, `searchText` |
+| `vehicle_sizes` ¹ | `name`, `position` (liste modifiable, préremplie : compacte, berline, VUS, camion ; « enlever » = archiver) |
 | `vehicle_treatments` ¹ | `vehicleId`, `appointmentId?`, `product`, `appliedOn`, `warrantyMonths?`, `nextMaintenanceOn?`, `notes?` |
 | `attachments` | `sha256`, `relativePath` (`attachments/<sha256>.<ext>`), `mimeType`, `sizeBytes`, `originalName`, `ownerType` (`vehicle`\|`appointment`\|`expense`\|`company`), `ownerId`, `label?` (`before`\|`after`\|`receipt`\|`logo`) |
 | `services` | `name`, `description?`, `category?`, `durationMin`, `basePriceCents`, `taxable`, `isAddon` (supplément) |
-| `service_prices` | `serviceId`, `sizeCategory`, `priceCents` — unique (`serviceId`, `sizeCategory`) |
+| `service_prices` | `serviceId`, `sizeId`, `priceCents` — unique (`serviceId`, `sizeId`) |
 | `packages` ¹ / `package_items` ¹ | forfait : `name`, `description?` / `packageId`, `serviceId`, `quantity`, `position` |
 | `appointments` | `customerId`, `vehicleId`, `startsAt` (UTC), `durationMin`, `status` (`planned`\|`in_progress`\|`done`\|`cancelled`\|`no_show`), `notes?`, `invoiceId?` |
 | `appointment_services` | `appointmentId`, `serviceId?`, `description`, `quantity`, `unitPriceCents`, `durationMin`, `position` |
@@ -122,7 +123,14 @@ Toutes les tables : `id` (UUID texte), `createdAt`, `updatedAt`, `archivedAt` (n
 | `expense_categories` | `name`, `position` (liste modifiable, préremplie) |
 | `event_log` | `type`, `module`, `payload` JSON, `occurredAt` |
 
-¹ Absentes de la liste du prompt mais exigées par ses règles (traitements de longue durée, forfaits). Voir DECISIONS.md.
+¹ Absentes de la liste du prompt mais exigées par ses règles ou par toi (tailles modifiables, traitements de longue durée, forfaits). Voir DECISIONS.md.
+
+### Tailles et forfaits modifiables à tout moment
+
+- Tailles et forfaits se créent, se modifient et s'archivent dans l'écran Services, sans redémarrer.
+- **Enlever = archiver** : une taille ou un forfait archivé n'est plus proposé, mais les véhicules, prix et documents qui l'utilisent restent intacts.
+- Taille archivée ou sans prix pour un service : le prix de base s'applique.
+- Un forfait **copie** ses lignes dans le rendez-vous ou la facture ; tu les ajustes librement sur le document. Modifier le forfait ensuite ne change jamais un document existant.
 
 ### Règles de facturation
 
@@ -216,7 +224,7 @@ Chaque étape : une branche, ses tests, arrêt pour validation.
 | **b** | Squelette Electron + Vite + React + Tailwind ; SQLite + migrations + sauvegarde pré-migration ; réglages ; sauvegardes (auto, N dernières, restauration, export) ; bus + EventLog ; registre ; planificateur ; menu ; Cmd/Ctrl+K vide ; `npm run dev/test/lint/typecheck` ; hook pre-commit | sauvegarde → restauration identique ; disque plein/dossier absent ; écriture atomique ; bus dans la transaction ; l'app se lance (Playwright) |
 | **c** | Synchronisation niveau 1 + écran de conflit + `lock.json` | les 6 tests obligatoires du prompt avec deux postes simulés |
 | **d** | Clients et véhicules : fiches, recherche, pagination, photos (redimensionnées par `nativeImage`), traitements, archivage | client avec factures non supprimable ; recherche nom partiel/plaque ; photo persistante après redémarrage |
-| **e** | Services, prix par taille, suppléments, forfaits | bon prix selon la taille / prix de base ; forfait préremplit |
+| **e** | Services, tailles modifiables, prix par taille, suppléments, forfaits modifiables | bon prix selon la taille / prix de base ; taille archivée → prix de base ; forfait préremplit ; modifier un forfait ne change pas un document existant |
 | **f** | Soumissions, factures, notes de crédit, taxes, numérotation, PDF (`printToPDF`), « Envoyer » (`mailto:` + dossier du PDF), relances | calculs à la main validés par toi ; immuabilité ; numérotation sans trou ; conversion soumission → facture ; taux changés sans effet sur l'émis |
 | **g** | Paiements, acomptes, remboursements | partiel/payé ; dépassement refusé ; acompte appliqué |
 | **h** | Rendez-vous : calendrier (composant existant), conflits, rappels, « Créer la facture », export `.ics` | chevauchement ; facture préremplie ; `.ics` valide ; changement d'heure |

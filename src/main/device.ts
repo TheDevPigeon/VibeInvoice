@@ -9,13 +9,18 @@ const DeviceSchema = z.object({
   deviceId: z.uuid(),
   deviceName: z.string(),
   backupDir: z.string().nullable().default(null),
+  syncDir: z.string().nullable().default(null),
+  /** Last sync version this computer pushed or imported. */
+  baseVersion: z.number().int().default(0),
+  /** Value of the database change counter at that moment: anything above it is a local change. */
+  syncedChangeSeq: z.number().int().default(0),
 })
 export type Device = z.infer<typeof DeviceSchema>
 
 export function loadDevice(dataDir: string): Device {
   const file = join(dataDir, 'device.json')
   if (existsSync(file)) return DeviceSchema.parse(JSON.parse(readFileSync(file, 'utf8')))
-  const device: Device = { deviceId: crypto.randomUUID(), deviceName: hostname(), backupDir: null }
+  const device = DeviceSchema.parse({ deviceId: crypto.randomUUID(), deviceName: hostname() })
   saveDevice(dataDir, device)
   return device
 }

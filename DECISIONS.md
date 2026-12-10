@@ -31,8 +31,17 @@ Chaque choix important, avec sa raison. Format : date — décision — raison.
 
 20. **better-sqlite3 13** fournit des binaires précompilés (N-API) qui se chargent tels quels dans Node et dans Electron : aucune recompilation, Vitest tourne directement. Pas d'`electron-rebuild`.
 21. **TypeScript 6.0** (et non 7) : typescript-eslint ne supporte pas encore TypeScript 7.
-22. **Sauvegardes avant migration** dans `userData/pre-migration-backups/` : elles doivent exister même si aucun dossier de sauvegarde n'est choisi.
+22. ~~Sauvegardes avant migration dans `pre-migration-backups/`~~ → renommé `safety-backups/` à l'étape c (sert aussi avant un import de synchro), voir 28.
 23. **Une seule instance** de l'application à la fois (`requestSingleInstanceLock`) : deux fenêtres ne peuvent pas écrire la même base.
 24. **Le rattrapage au démarrage fait la sauvegarde quotidienne** si la dernière a plus de 24 h ; en cas d'échec, notification système + bandeau.
 25. **Délai de paiement par défaut : 0 jour** (« payable à la réception »), modifiable dans les réglages.
 26. **`postinstall: install-electron`** : depuis Electron 45, `npm install` ne télécharge plus le programme Electron (téléchargement « paresseux » au premier appel direct), et electron-vite 6 ne déclenche pas ce téléchargement → erreur « Electron uninstall » sur un poste neuf. `npm run dev`, `npm start` et `npm run test:e2e` commencent par `install-electron` (instantané s'il est déjà là). Pas de `postinstall` : les versions récentes de npm peuvent ne pas lancer les scripts d'installation.
+
+## 2026-12-10 — Étape c (synchronisation niveau 1)
+
+27. **Le manifeste liste aussi les pièces jointes.** Raison : sans ça, un poste pourrait importer une base dont les photos ne sont pas encore arrivées. Pièce absente = « synchronisation en cours ».
+28. **Sauvegardes automatiques** (avant migration, avant import) : dans le dossier de sauvegarde, sinon `userData/safety-backups/`. Raison : il y a toujours une copie, même sans dossier choisi.
+29. **Noms de sauvegarde avec millisecondes** et nom libre garanti. Raison : bogue trouvé par les tests — deux sauvegardes dans la même seconde s'écrasaient (ex. sauvegarde de sécurité puis import).
+30. **Fichier temporaire supprimé avant chaque sauvegarde/instantané.** Raison : bogue trouvé par les tests — un `.tmp` laissé par un plantage bloquait toutes les sauvegardes suivantes.
+31. **Changer de dossier de synchro** remet la version à 0 ; une base locale déjà utilisée compte comme « modifiée ». Raison : rien n'est jamais remplacé sans que tu choisisses (conflit), et un poste neuf importe directement.
+32. **Le verrou `lock.json` est indicatif** : s'il ne peut pas être écrit, l'application démarre quand même (erreur journalisée).

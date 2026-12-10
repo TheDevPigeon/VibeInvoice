@@ -32,7 +32,7 @@ L'interface ne touche jamais la base ni le disque. Tout passe par `window.api.in
 │   ├── index.ts              # crée la fenêtre, durcissement, cycle de vie (ouverture/fermeture → synchro)
 │   ├── device.ts             # device.json (réglages propres au poste)
 │   ├── ipc.ts                # routeur IPC : canal → { schéma Zod, handler }
-│   ├── files/                # fs.ts (écriture atomique, erreurs disque), puis attachments, pdf, sync, ics
+│   ├── files/                # fs.ts (écriture atomique, erreurs disque), sync.ts (synchro niveau 1), puis attachments, pdf, ics
 │   └── db/
 │       ├── client.ts         # ouverture SQLite (WAL), tx(), compteur de changements
 │       ├── migrate.ts        # sauvegarde automatique puis migrations Drizzle
@@ -180,8 +180,8 @@ Le tableau de bord n'écoute rien dans le MVP : il appelle les fonctions de lect
 ## 6. Sauvegardes
 
 - Dossier choisi (`device.json.backupDir`), distinct du dossier de synchronisation.
-- Les sauvegardes avant migration vont dans `userData/pre-migration-backups/` (toujours disponible, même sans dossier choisi).
-- Une sauvegarde = `cea-AAAAMMJJ-HHmmss.db` (API `db.backup()` de better-sqlite3, vérifiée par `PRAGMA integrity_check`) + copie des pièces jointes manquantes dans `backupDir/attachments/` (immuables, nommées par empreinte → jamais recopiées).
+- Les sauvegardes automatiques (avant migration, avant import de synchro) vont dans le dossier de sauvegarde, ou dans `userData/safety-backups/` si aucun n'est choisi.
+- Une sauvegarde = `cea-AAAAMMJJ-HHmmss-mmm.db` (millisecondes : deux sauvegardes ne s'écrasent jamais) (API `db.backup()` de better-sqlite3, vérifiée par `PRAGMA integrity_check`) + copie des pièces jointes manquantes dans `backupDir/attachments/` (immuables, nommées par empreinte → jamais recopiées).
 - Garder les N dernières (réglage). Avant chaque migration et avant chaque import de synchro : sauvegarde automatique.
 - Restauration : sauvegarde de l'état courant → copie de la sauvegarde choisie → redémarrage de l'application.
 - Export complet : un CSV par table (UTF-8 avec BOM, séparateur `;`) + un `export.json`.
@@ -199,21 +199,23 @@ Dossier de synchro : `snapshot.db`, `manifest.json`, `lock.json`, `attachments/`
 1. Copier les pièces jointes absentes.
 2. `db.backup()` vers `snapshot.db.tmp`.
 3. `integrity_check` + SHA-256 → `rename` en `snapshot.db`.
-4. Écrire `manifest.json` **en dernier** (`version = baseVersion + 1`, `deviceId`, date, empreinte, `schemaVersion`, comptes par table).
-5. Supprimer `lock.json`. Mettre à jour `baseVersion` et `syncedChangeSeq`.
+4. Écrire `manifest.json` **en dernier** (`version = baseVersion + 1`, `deviceId`, date, empreinte, `schemaVersion`, comptes par table, **liste des pièces jointes**).
+5. Mettre à jour `baseVersion` et `syncedChangeSeq` (lus dans l'instantané). À la fermeture : supprimer `lock.json` s'il est à nous.
 
 **Ouvrir** : écrire `lock.json` (avertir s'il vient d'un autre poste), lire `manifest.json` :
 
 | Cas | Action |
 |---|---|
-| Empreinte de `snapshot.db` ≠ manifeste | Ne rien importer : « Synchronisation en cours, réessaie dans quelques instants ». |
+| Manifeste illisible, empreinte de `snapshot.db` ≠ manifeste ou pièce jointe absente | Ne rien importer : « Synchronisation en cours, réessaie dans quelques instants ». |
 | `schemaVersion` distant > local | Refuser : « Mets l'application à jour sur ce poste ». |
 | `version = baseVersion` | Rien. |
 | `version > baseVersion`, aucun changement local | Proposer l'import → sauvegarde locale → copie → redémarrage. |
 | `version > baseVersion` **et** changements locaux | **Conflit** : écran avec poste, date, totaux (clients, factures, paiements, rendez-vous) des deux côtés. La version écartée est gardée comme sauvegarde datée. |
 | `version < baseVersion` (impossible sauf dossier restauré) ou local plus récent | Poussé à la fermeture. |
 
-Le code de synchro prend des chemins en paramètre : les tests simulent deux postes (deux dossiers de données) et un dossier de synchro.
+Changer de dossier de synchro remet `baseVersion` à 0 ; si la base locale a déjà des données, elles comptent comme changements (jamais remplacées sans choix : conflit).
+
+Le code de synchro (`src/main/files/sync.ts`) prend des chemins en paramètre : les tests simulent deux postes (deux dossiers de données) et un dossier de synchro.
 
 ---
 

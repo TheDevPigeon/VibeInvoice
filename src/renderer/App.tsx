@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import type { BackupStatus } from '../core/contract'
+import type { BackupStatus, SyncView } from '../core/contract'
 import { registeredModules } from '../core/registry'
 import { t } from '../core/texts/fr'
 import { invoke } from './api'
 import { SettingsPage } from './pages/Settings'
+import { SyncBanner } from './SyncBanner'
 
 const settingsItem = { label: t.nav.settings, path: 'settings', order: 1000 }
 
@@ -24,6 +25,8 @@ export function App() {
   )
   const path = useHashPath() || menu[0]?.path
   const [backup, setBackup] = useState<BackupStatus | null>(null)
+  const [sync, setSync] = useState<SyncView | null>(null)
+  const refreshSync = () => invoke('sync.status').then(setSync, console.error)
   const search = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -32,6 +35,10 @@ export function App() {
     const id = setInterval(refresh, 60_000)
     return () => clearInterval(id)
   }, [path])
+
+  useEffect(() => {
+    void refreshSync()
+  }, [])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -84,8 +91,14 @@ export function App() {
             {warning}
           </p>
         )}
+        {sync && <SyncBanner view={sync} onChange={setSync} />}
         {path === 'settings' ? (
-          <SettingsPage onBackupChange={() => invoke('backup.status').then(setBackup)} />
+          <SettingsPage
+            onChange={() => {
+              invoke('backup.status').then(setBackup, console.error)
+              void refreshSync()
+            }}
+          />
         ) : null}
       </main>
       <dialog

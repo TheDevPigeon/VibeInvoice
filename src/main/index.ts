@@ -2,16 +2,18 @@ import { app, BrowserWindow, dialog, Notification, shell } from 'electron'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { createBus } from '../core/bus'
+import type { SyncView } from '../core/contract'
 import { UserError } from '../core/errors'
 import { SettingsSchema, defaultSettings, type Settings } from '../core/settings'
 import { startScheduler } from '../core/scheduler'
 import { t } from '../core/texts/fr'
 import { backupDb, listBackups, pruneBackups, restoreFiles } from './db/backup'
-import { openDb, tx } from './db/client'
-import { allSettings, appendEvent, putSetting } from './db/core/repo'
+import { CHANGE_SEQ, openDb, tx } from './db/client'
+import { allSettings, appendEvent, getSetting, putSetting } from './db/core/repo'
 import { exportAll } from './db/export'
 import { migrateWithBackup } from './db/migrate'
-import { loadDevice, saveDevice } from './device'
+import { loadDevice, saveDevice, type Device } from './device'
+import { importWithBackup, keepLocal, push, releaseLock, syncStatus, takeLock } from './files/sync'
 import { handle, listenIpc } from './ipc'
 
 // Dev and tests never touch the real data folder.
@@ -35,9 +37,10 @@ async function start() {
   await app.whenReady()
   const device = loadDevice(dataDir)
   const db = openDb(dbFile)
-  const preMigrationDir = join(dataDir, 'pre-migration-backups')
-  mkdirSync(preMigrationDir, { recursive: true })
-  await migrateWithBackup(db, migrationsDir, preMigrationDir, attachmentsDir)
+  // Automatic backups (before a migration or a sync import) land here when no backup folder is chosen.
+  const safetyDir = join(dataDir, 'safety-backups')
+  mkdirSync(safetyDir, { recursive: true })
+  const schemaVersion = await migrateWithBackup(db, migrationsDir, safetyDir, attachmentsDir)
   const bus = createBus((type, module, payload) => appendEvent(db, type, module, payload))
 
   const readSettings = (): Settings => {
@@ -62,6 +65,33 @@ async function start() {
       bus.emit('core', 'BackupFailed', { reason: lastBackupError })
       throw e
     }
+  }
+
+  const local = { db, dbFile, dataDir, attachmentsDir, schemaVersion }
+  const remember = (synced: Partial<Device>) => {
+    Object.assign(device, synced)
+    saveDevice(dataDir, device)
+  }
+  // The lock is only advisory: failing to write it must never stop the app.
+  const lock = () => {
+    try {
+      return takeLock(device)
+    } catch (e) {
+      console.error('[sync lock]', e)
+      return null
+    }
+  }
+  let openedElsewhere = lock()
+  const syncView = (): SyncView => ({
+    dir: device.syncDir,
+    status: syncStatus(local, device),
+    openedElsewhere,
+  })
+  const importAndRelaunch = async () => {
+    remember(await importWithBackup(local, device, device.backupDir ?? safetyDir))
+    app.relaunch()
+    app.exit(0)
+    return null
   }
 
   handle('settings.get', readSettings)
@@ -104,6 +134,34 @@ async function start() {
     void shell.openPath(out)
     return out
   })
+  handle('sync.status', syncView)
+  handle('sync.chooseDir', async () => {
+    const r = await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'] })
+    const dir = r.filePaths[0]
+    if (r.canceled || !dir) return syncView()
+    releaseLock(device)
+    // New folder: nothing synced yet. Data typed on this computer counts as a change, so it is never silently replaced.
+    const untouched = Number(getSetting(db, CHANGE_SEQ) ?? 0) === 0
+    remember({ syncDir: dir, baseVersion: 0, syncedChangeSeq: untouched ? 0 : -1 })
+    openedElsewhere = lock()
+    return syncView()
+  })
+  handle('sync.now', async () => {
+    const { status } = syncView()
+    if (status.kind === 'local-newer') remember(await push(local, device))
+    else if (status.kind !== 'up-to-date') throw new UserError(syncMessage(status.kind))
+    return syncView()
+  })
+  handle('sync.import', () => {
+    if (syncView().status.kind !== 'import') throw new UserError(t.sync.remoteNewer)
+    return importAndRelaunch()
+  })
+  handle('sync.resolve', async ({ keep }) => {
+    if (syncView().status.kind !== 'conflict') return syncView()
+    if (keep === 'remote') return importAndRelaunch()
+    remember(await keepLocal(local, device, device.backupDir ?? safetyDir))
+    return syncView()
+  })
   listenIpc()
 
   startScheduler([
@@ -125,6 +183,35 @@ async function start() {
   app.on('second-instance', () => BrowserWindow.getAllWindows()[0]?.focus())
   app.on('window-all-closed', () => app.quit())
   app.on('will-quit', () => db.$client.open && db.$client.close())
+
+  // Push on close. Never when the sync folder holds a newer version: that is an import or a conflict, decided at next open.
+  let closing = false
+  app.on('before-quit', (e) => {
+    if (closing || !device.syncDir) return
+    e.preventDefault()
+    closing = true
+    void (async () => {
+      try {
+        if (syncStatus(local, device).kind === 'local-newer') remember(await push(local, device))
+        releaseLock(device)
+      } catch (err) {
+        console.error('[sync on close]', err)
+        dialog.showErrorBox(
+          t.app.name,
+          `${t.sync.closeFailed} ${err instanceof UserError ? err.message : ''}`,
+        )
+      } finally {
+        app.quit()
+      }
+    })()
+  })
+}
+
+function syncMessage(kind: SyncView['status']['kind']): string {
+  if (kind === 'off' || kind === 'missing-dir') return t.sync.missingDir
+  if (kind === 'incomplete') return t.sync.incomplete
+  if (kind === 'newer-schema') return t.sync.newerSchema
+  return t.sync.remoteNewer
 }
 
 function createWindow() {

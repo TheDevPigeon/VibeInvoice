@@ -4,6 +4,30 @@ import { SettingsSchema, type Settings } from './settings'
 export type BackupStatus = { dir: string | null; last: string | null; stale: boolean; error: string | null }
 export type BackupFile = { file: string; at: string }
 
+/** manifest.json in the sync folder. Written last: it describes a complete snapshot. */
+export const ManifestSchema = z.object({
+  version: z.number().int().positive(),
+  deviceId: z.string(),
+  deviceName: z.string(),
+  at: z.iso.datetime(),
+  sha256: z.string().length(64),
+  schemaVersion: z.number().int(),
+  counts: z.record(z.string(), z.number().int()),
+  attachments: z.array(z.string()),
+})
+export type Manifest = z.infer<typeof ManifestSchema>
+
+export type SyncSide = { deviceName: string; at: string | null; counts: Record<string, number> }
+export type SyncStatus =
+  | { kind: 'off' | 'missing-dir' | 'incomplete' | 'newer-schema' | 'up-to-date' | 'local-newer' }
+  | { kind: 'import'; remote: SyncSide }
+  | { kind: 'conflict'; remote: SyncSide; local: SyncSide }
+export type SyncView = {
+  dir: string | null
+  status: SyncStatus
+  openedElsewhere: { deviceName: string; at: string } | null
+}
+
 /** Every IPC channel: its input and output. Modules add theirs by declaration merging. */
 export interface Channels {
   'settings.get': { input: undefined; output: Settings }
@@ -14,10 +38,15 @@ export interface Channels {
   'backup.list': { input: undefined; output: BackupFile[] }
   'backup.restore': { input: { file: string }; output: null }
   'data.export': { input: undefined; output: string | null }
+  'sync.status': { input: undefined; output: SyncView }
+  'sync.chooseDir': { input: undefined; output: SyncView }
+  'sync.now': { input: undefined; output: SyncView }
+  'sync.import': { input: undefined; output: null }
+  'sync.resolve': { input: { keep: 'local' | 'remote' }; output: SyncView | null }
 }
 export type Channel = keyof Channels
 
-export const BACKUP_NAME = /^cea-\d{8}-\d{6}\.db$/
+export const BACKUP_NAME = /^cea-\d{8}-\d{6}(-\d{3})?\.db$/ // milliseconds since step c
 
 export const coreInputs: { [K in Channel]: z.ZodType<Channels[K]['input']> } = {
   'settings.get': z.undefined(),
@@ -28,6 +57,11 @@ export const coreInputs: { [K in Channel]: z.ZodType<Channels[K]['input']> } = {
   'backup.list': z.undefined(),
   'backup.restore': z.object({ file: z.string().regex(BACKUP_NAME) }),
   'data.export': z.undefined(),
+  'sync.status': z.undefined(),
+  'sync.chooseDir': z.undefined(),
+  'sync.now': z.undefined(),
+  'sync.import': z.undefined(),
+  'sync.resolve': z.object({ keep: z.enum(['local', 'remote']) }),
 }
 
 export type Result<T> = { ok: true; data: T } | { ok: false; error: string }

@@ -47,6 +47,45 @@ export const fr = {
     notFound: 'Cette sauvegarde est introuvable.',
     corrupt: 'Cette sauvegarde est endommagée. Choisis-en une autre.',
   },
+  sync: {
+    title: 'Synchronisation entre ordinateurs',
+    folder: 'Dossier de synchronisation',
+    folderHint:
+      'Un dossier OneDrive ou Dropbox présent sur tous tes ordinateurs, distinct du dossier de sauvegarde. Ta base reste sur cet ordinateur ; seule une copie y est déposée.',
+    choose: 'Choisir…',
+    now: 'Synchroniser maintenant',
+    pushed: 'Synchronisation terminée.',
+    missingDir: 'Le dossier de synchronisation est introuvable. Vérifie que OneDrive ou Dropbox est ouvert.',
+    incomplete: 'Synchronisation en cours, réessaie dans quelques instants.',
+    retry: 'Réessayer',
+    newerSchema:
+      'Mets l’application à jour sur ce poste : la copie synchronisée vient d’une version plus récente.',
+    remoteNewer:
+      'Une version plus récente existe dans le dossier de synchronisation. Importe-la ou règle le conflit avant de synchroniser.',
+    importAvailable: (name: string, at: string) =>
+      `Une version plus récente est disponible (${name}, ${at}).`,
+    import: 'Importer',
+    importConfirm:
+      'Importer la version synchronisée ? Tes données actuelles seront d’abord sauvegardées, puis l’application redémarrera.',
+    conflictTitle: 'Conflit de synchronisation',
+    conflictText:
+      'Les deux ordinateurs ont été modifiés depuis la dernière synchronisation. Choisis la version à garder : l’autre sera conservée comme sauvegarde datée.',
+    thisDevice: 'Cet ordinateur',
+    remote: 'Version synchronisée',
+    device: 'Poste',
+    date: 'Dernière modification',
+    totals: {
+      customers: 'Clients',
+      invoices: 'Factures',
+      payments: 'Paiements',
+      appointments: 'Rendez-vous',
+    },
+    keep: 'Garder cette version',
+    keepConfirm: 'Garder cette version ? L’autre sera conservée comme sauvegarde datée.',
+    openedElsewhere: (name: string, at: string) =>
+      `L’application semble ouverte sur ${name} depuis ${at}. Si c’est le cas, ferme-la là-bas avant de travailler ici.`,
+    closeFailed: 'La synchronisation à la fermeture a échoué. Tes données sont intactes sur cet ordinateur.',
+  },
   export: { title: 'Exporter toutes les données (CSV et JSON)', done: 'Export terminé dans :' },
   errors: {
     diskFull: 'Le disque est plein. Libère de l’espace puis réessaie. Aucune donnée n’a été perdue.',

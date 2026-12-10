@@ -8,18 +8,20 @@ import { invoke } from '../api'
 const s = t.settings
 const field = 'flex flex-col gap-1'
 
-export function SettingsPage({ onBackupChange }: { onBackupChange: () => void }) {
+export function SettingsPage({ onChange }: { onChange: () => void }) {
   const [settings, setSettings] = useState<Settings | null>(null)
   const [threshold, setThreshold] = useState('')
   const [status, setStatus] = useState<BackupStatus | null>(null)
   const [backups, setBackups] = useState<BackupFile[]>([])
+  const [syncDir, setSyncDir] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   const refreshBackups = async () => {
     setStatus(await invoke('backup.status'))
     setBackups(await invoke('backup.list'))
-    onBackupChange()
+    setSyncDir((await invoke('sync.status')).dir)
+    onChange()
   }
   useEffect(() => {
     invoke('settings.get').then(
@@ -183,6 +185,39 @@ export function SettingsPage({ onBackupChange }: { onBackupChange: () => void })
             ))}
           </ul>
         )}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">{t.sync.title}</h2>
+        <p>
+          {t.sync.folder} : <strong>{syncDir ?? t.common.none}</strong>
+        </p>
+        <p className="text-sm text-neutral-500">{t.sync.folderHint}</p>
+        <div className="flex gap-2">
+          <button
+            disabled={busy}
+            onClick={() =>
+              run(async () => {
+                await invoke('sync.chooseDir')
+                await refreshBackups()
+              })
+            }
+          >
+            {t.sync.choose}
+          </button>
+          <button
+            disabled={busy || !syncDir}
+            onClick={() =>
+              run(async () => {
+                await invoke('sync.now')
+                await refreshBackups()
+                return t.sync.pushed
+              })
+            }
+          >
+            {t.sync.now}
+          </button>
+        </div>
       </section>
 
       <section>

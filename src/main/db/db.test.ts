@@ -122,19 +122,33 @@ test('backup to a missing folder fails clearly and leaves nothing behind', async
 test('restoring a corrupt backup is refused and the database is untouched', () => {
   tx(db, () => putSetting(db, 'a', 1))
   db.$client.close()
-  const bad = join(backups, 'cea-20260101-000000.db')
+  const bad = join(backups, 'cea-20260101-000000-000.db')
   writeFileSync(bad, 'pas une base')
   expect(() => restoreFiles(bad, dbFile, join(backups, 'attachments'), attachments)).toThrow()
   db = openDb(dbFile)
   expect(getSetting(db, 'a')).toBe(1)
 })
 
+test('two backups in the same second never overwrite each other', async () => {
+  const now = new Date(2026, 0, 1)
+  await backupDb(db, backups, attachments, now)
+  await backupDb(db, backups, attachments, now)
+  expect(listBackups(backups)).toHaveLength(2)
+})
+
+test('a temp file left by a crash does not block the next backup', async () => {
+  const now = new Date(2026, 0, 1)
+  writeFileSync(join(backups, 'cea-20260101-000000-000.db.tmp'), 'moitié')
+  await backupDb(db, backups, attachments, now)
+  expect(listBackups(backups)).toHaveLength(1)
+})
+
 test('prune keeps the N most recent backups', async () => {
   for (let i = 1; i <= 4; i++) await backupDb(db, backups, attachments, new Date(2026, 0, i))
   pruneBackups(backups, 2)
   expect(listBackups(backups).map((b) => b.file)).toEqual([
-    'cea-20260104-000000.db',
-    'cea-20260103-000000.db',
+    'cea-20260104-000000-000.db',
+    'cea-20260103-000000-000.db',
   ])
 })
 

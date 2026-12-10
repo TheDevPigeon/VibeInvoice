@@ -30,3 +30,6 @@ export function appendEvent(db: Db, type: string, module: string, payload: unkno
 
 export const eventsOfType = (db: Db, type: string) =>
   db.select().from(eventLog).where(eq(eventLog.type, type)).all()
+
+export const settingUpdatedAt = (db: Db, key: string): string | null =>
+  db.select().from(settings).where(eq(settings.key, key)).get()?.updatedAt ?? null

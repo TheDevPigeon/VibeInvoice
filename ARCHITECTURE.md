@@ -30,12 +30,14 @@ L'interface ne touche jamais la base ni le disque. Tout passe par `window.api.in
 /src
 ├── main/
 │   ├── index.ts              # crée la fenêtre, durcissement, cycle de vie (ouverture/fermeture → synchro)
-│   ├── paths.ts              # dossier de données (prod / dev / test), device.json
+│   ├── device.ts             # device.json (réglages propres au poste)
 │   ├── ipc.ts                # routeur IPC : canal → { schéma Zod, handler }
-│   ├── files/                # attachments.ts, pdf.ts, backup.ts, sync.ts, csv.ts, ics.ts
+│   ├── files/                # fs.ts (écriture atomique, erreurs disque), puis attachments, pdf, sync, ics
 │   └── db/
 │       ├── client.ts         # ouverture SQLite (WAL), tx(), compteur de changements
 │       ├── migrate.ts        # sauvegarde automatique puis migrations Drizzle
+│       ├── backup.ts         # sauvegarde (API backup de SQLite), liste, rotation, restauration
+│       ├── export.ts         # export complet CSV + JSON
 │       ├── migrations/       # générées par drizzle-kit, jamais modifiées après application
 │       └── <module>/         # schema.ts + repo.ts par module (seul endroit qui connaît SQLite)
 ├── preload/index.ts          # expose { invoke, onEvent } — rien d'autre
@@ -47,8 +49,8 @@ L'interface ne touche jamais la base ni le disque. Tout passe par `window.api.in
 │   ├── bus.ts                # bus d'événements de domaine + écriture EventLog
 │   ├── registry.ts           # registre de modules (déclarations statiques ; accepte un manifeste plus tard)
 │   ├── scheduler.ts          # tâches : au démarrage (rattrapage) puis toutes les heures
-│   ├── settings.ts           # lecture/écriture typée des réglages (Zod)
-│   ├── backup.ts             # politique de sauvegarde (quotidienne, N dernières, alerte 7 jours)
+│   ├── settings.ts           # schéma Zod et valeurs par défaut des réglages
+│   ├── contract.ts           # canaux IPC du noyau (entrée/sortie, schémas Zod)
 │   └── texts/fr.ts           # TOUS les textes de l'interface, par espace de noms de module
 ├── modules/
 │   └── <nom>/                # customers, services, invoicing, payments, appointments, expenses, dashboard
@@ -178,6 +180,7 @@ Le tableau de bord n'écoute rien dans le MVP : il appelle les fonctions de lect
 ## 6. Sauvegardes
 
 - Dossier choisi (`device.json.backupDir`), distinct du dossier de synchronisation.
+- Les sauvegardes avant migration vont dans `userData/pre-migration-backups/` (toujours disponible, même sans dossier choisi).
 - Une sauvegarde = `cea-AAAAMMJJ-HHmmss.db` (API `db.backup()` de better-sqlite3, vérifiée par `PRAGMA integrity_check`) + copie des pièces jointes manquantes dans `backupDir/attachments/` (immuables, nommées par empreinte → jamais recopiées).
 - Garder les N dernières (réglage). Avant chaque migration et avant chaque import de synchro : sauvegarde automatique.
 - Restauration : sauvegarde de l'état courant → copie de la sauvegarde choisie → redémarrage de l'application.

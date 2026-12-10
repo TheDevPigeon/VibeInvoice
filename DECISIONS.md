@@ -19,10 +19,19 @@ Chaque choix important, avec sa raison. Format : date — décision — raison.
 13. **CSV : UTF-8 avec BOM, séparateur `;`.** Raison : Excel en français ouvre ces fichiers sans casser les accents ni les colonnes.
 14. **Pas de routeur, de bibliothèque de dates, d'UUID, de PDF ni d'images** : hash + `switch`, `Intl`, `crypto`, `printToPDF`, `nativeImage`. Raison : natif.
 15. **Hook pre-commit via `git config core.hooksPath .githooks`** au lieu de husky. Raison : aucune dépendance.
-16. **À vérifier à l'étape b** : better-sqlite3 compilé pour Electron ne se charge pas dans Node ; les tests Vitest tourneront avec le binaire Electron (`ELECTRON_RUN_AS_NODE=1`). Si ça échoue, je te propose une solution avant d'avancer.
+16. ~~Tests via le binaire Electron~~ → résolu à l'étape b, voir 20.
 17. **Fuseau** : `America/Toronto` (identifiant IANA de l'heure de Montréal).
 
 ## 2026-12-10 — Retour sur l'étape a
 
 18. **Tailles de véhicule modifiables** (table `vehicle_sizes`, préremplie compacte/berline/VUS/camion) et **forfaits modifiables** à tout moment dans l'écran Services. Raison : demandé. Pour éviter les bogues : « enlever » = archiver (rien ne casse), prix de base si la taille n'a pas de prix, et un forfait copie ses lignes dans le document (le modifier plus tard ne touche aucun document existant).
 19. **Autres choix de l'étape a validés** par délégation (« choisis ce qui crée le moins de bogues »).
+
+## 2026-12-10 — Étape b (squelette)
+
+20. **better-sqlite3 13** fournit des binaires précompilés (N-API) qui se chargent tels quels dans Node et dans Electron : aucune recompilation, Vitest tourne directement. Pas d'`electron-rebuild`.
+21. **TypeScript 6.0** (et non 7) : typescript-eslint ne supporte pas encore TypeScript 7.
+22. **Sauvegardes avant migration** dans `userData/pre-migration-backups/` : elles doivent exister même si aucun dossier de sauvegarde n'est choisi.
+23. **Une seule instance** de l'application à la fois (`requestSingleInstanceLock`) : deux fenêtres ne peuvent pas écrire la même base.
+24. **Le rattrapage au démarrage fait la sauvegarde quotidienne** si la dernière a plus de 24 h ; en cas d'échec, notification système + bandeau.
+25. **Délai de paiement par défaut : 0 jour** (« payable à la réception »), modifiable dans les réglages.

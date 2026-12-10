@@ -1,0 +1,7 @@
+out
+release
+node_modules
+docs
+src/main/db/migrations
+package-lock.json
+*.md

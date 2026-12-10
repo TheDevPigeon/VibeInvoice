@@ -1,0 +1,32 @@
+import { eq } from 'drizzle-orm'
+import type { Db } from '../client'
+import { eventLog, settings } from './schema'
+
+export const allSettings = (db: Db): Record<string, unknown> =>
+  Object.fromEntries(
+    db
+      .select()
+      .from(settings)
+      .all()
+      .map((r) => [r.key, r.value]),
+  )
+
+export const getSetting = (db: Db, key: string): unknown =>
+  db.select().from(settings).where(eq(settings.key, key)).get()?.value
+
+export function putSetting(db: Db, key: string, value: unknown) {
+  const updatedAt = new Date().toISOString()
+  db.insert(settings)
+    .values({ key, value, updatedAt })
+    .onConflictDoUpdate({ target: settings.key, set: { value, updatedAt } })
+    .run()
+}
+
+export function appendEvent(db: Db, type: string, module: string, payload: unknown) {
+  db.insert(eventLog)
+    .values({ id: crypto.randomUUID(), type, module, payload, occurredAt: new Date().toISOString() })
+    .run()
+}
+
+export const eventsOfType = (db: Db, type: string) =>
+  db.select().from(eventLog).where(eq(eventLog.type, type)).all()

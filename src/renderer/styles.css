@@ -1,0 +1,15 @@
+@import 'tailwindcss';
+
+@layer base {
+  input,
+  select,
+  textarea {
+    @apply rounded border border-neutral-300 bg-transparent px-2 py-1 dark:border-neutral-600;
+  }
+  button {
+    @apply cursor-pointer rounded border border-neutral-300 px-3 py-1 hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-600 dark:hover:bg-neutral-800;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-blue-600;
+  }
+}

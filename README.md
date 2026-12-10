@@ -1,2 +1,128 @@
-# VibeInvoice
-Local-first, offline desktop app (Mac &amp; Windows) for auto detailing businesses: customers, vehicles, services, quotes, invoices, payments, appointments, expenses, and dashboard. Built with local SQLite, automated backups, snapshot sync, and an extensible modular architecture.
+# Cantin Esthétique Auto — Gestion d'entreprise (Desktop)
+
+Application de bureau locale et hors ligne (**Mac** et **Windows**) conçue sur mesure pour la gestion d'une entreprise d'esthétique automobile haut de gamme. L'interface et l'ensemble des documents destinés aux clients (soumissions, factures, notes de crédit, rappels) sont en **français**.
+
+---
+
+## Aperçu du projet
+
+Inspirée de **QuickBooks** pour la rigueur comptable et de **Shopify** pour la simplicité du catalogue, cette application est pensée spécifiquement pour une entreprise de services :
+
+* **100 % locale et hors ligne :** Toutes les données résident dans une base SQLite locale sur votre poste. Aucun serveur ni abonnement requis.
+* **Multi-postes sans conflit :** Synchronisation par instantanés complets (`snapshot.db`) via un dossier partagé (OneDrive, Dropbox) entre Mac et Windows, avec détection et résolution manuelle des conflits.
+* **Intégrité financière garantie :** Factures envoyées immuables, numérotation séquentielle sans trou (`AAAA-0001`), corrections par notes de crédit et gestion complète de la TPS/TVQ (désactivée par défaut avec suivi du seuil de petit fournisseur de 30 000 $).
+* **Architecture modulaire extensible :** Noyau découplé avec bus d'événements de domaine, registre de modules et points d'extension prévus pour un futur moteur de scripts sécurisé (QuickJS WASM) et des adaptateurs d'API optionnels.
+
+---
+
+## Fonctionnalités (MVP — Phase 1)
+
+| Module | Fonctionnalités principales |
+| :--- | :--- |
+| **Clients & Véhicules** | Fiches clients (archivage logique), plusieurs véhicules par client, suivi de l'état, photos avant/après, historique des services et traitements longue durée (garantie, entretien suggéré). |
+| **Services & Forfaits** | Catalogue avec tarification par catégorie de taille de véhicule (compacte, berline, VUS, camion), suppléments et forfaits préremplis. |
+| **Soumissions & Factures** | Conversion en un clic, rabais ($ ou %), immuabilité des factures envoyées, notes de crédit, génération de PDF en français, relances et calcul optionnel TPS/TVQ. |
+| **Paiements** | Encaissements manuels (Interac, carte, comptant, virement, chèque), paiements partiels, acomptes liés aux rendez-vous et remboursements. |
+| **Rendez-vous** | Calendrier (jour, semaine, mois), détection des conflits d'horaire, rappels système, création de facture en un clic et export `.ics`. |
+| **Dépenses** | Suivi par catégorie et par mois, pièces jointes (reçus image/PDF) et ventilation TPS/TVQ lorsque inscrit. |
+| **Tableau de bord** | Revenus, encaissements, profit estimé, liste « à faire », graphique sur 12 mois, suivi du seuil de 30 000 $ et exports CSV comptables. |
+| **Sauvegardes & Sync** | Sauvegardes automatiques quotidiennes (et avant chaque migration), restauration en un clic, export complet (CSV/JSON) et synchronisation par instantanés. |
+
+---
+
+## Stack technique
+
+* **Framework Desktop :** Electron (contextIsolation activé, pont IPC typé) + Vite
+* **Interface :** React + TypeScript strict + Tailwind CSS
+* **Base de données & ORM :** SQLite (`better-sqlite3`) + Drizzle ORM (migrations versionnées)
+* **Validation :** Zod (entrées utilisateur et messages IPC)
+* **Sécurité :** `electron.safeStorage` pour le chiffrement des clés d'API optionnelles
+* **PDF & Emballage :** `webContents.printToPDF` natif, `electron-builder` (`.dmg` et `.exe`)
+* **Tests :** Vitest (logique métier, taxes, numérotation, sync) & Playwright (parcours critiques)
+
+---
+
+## Architecture du dépôt
+
+```text
+/src
+├── /main           # Processus principal Electron (base de données, fichiers, PDF, sauvegardes)
+│   └── /db         # Couche unique d'accès SQLite, dépôts (repositories) et migrations
+├── /preload        # Pont IPC minimal et typé
+├── /renderer       # Interface React (coque, navigation, raccourcis Cmd/Ctrl+K)
+├── /core           # Noyau stable (bus d'événements, registre de modules, planificateur)
+├── /modules        # Modules métier autonomes (clients, services, invoicing, payments, etc.)
+├── /integrations   # Adaptateurs d'API externes optionnels (courriel, calendrier, IA...)
+└── /shared         # Utilitaires purs (calculs financiers en cents, dates UTC/Montréal, taxes)
+```
+
+---
+
+## Démarrage rapide
+
+### Prérequis
+* **Node.js** (version LTS recommandée)
+* **npm** (ou pnpm)
+* Outils de compilation natifs pour `better-sqlite3` (Xcode Command Line Tools sur macOS, Visual Studio Build Tools sur Windows)
+
+### Installation
+
+```bash
+# Cloner le dépôt
+git clone https://github.com/<votre-utilisateur>/<nom-du-depot>.git
+cd <nom-du-depot>
+
+# Installer les dépendances
+npm install
+```
+
+### Commandes de développement et de test
+
+```bash
+# Lancer l'application en mode développement (utilise un dossier de données isolé)
+npm run dev
+
+# Générer un jeu de données fictives de démonstration
+npm run seed
+
+# Lancer les tests unitaires et d'intégration (Vitest)
+npm test
+
+# Lancer les tests de bout en bout (Playwright)
+npm run test:e2e
+
+# Vérifier le typage, le lint et le formatage
+npm run lint
+npm run typecheck
+```
+
+### Empaquetage (Mac et Windows)
+
+```bash
+# Générer l'installateur pour la plateforme courante (.dmg ou .exe)
+npm run build
+```
+
+---
+
+## Sécurité et protection des données
+
+* **Isolation des données :** En développement et durant les tests, l'application utilise exclusivement des répertoires temporaires et des données fictives. Aucune donnée réelle ni clé d'API n'est versionnée dans Git.
+* **Montants exacts :** Tous les montants financiers sont stockés et calculés en entiers (cents, CAD) afin d'éviter toute erreur d'arrondi flottant.
+* **Fuseau horaire :** Les horodatages sont enregistrés en UTC et affichés à l'heure de Montréal (`America/Toronto`).
+* **Conformité & Confidentialité :** Fonctionnalités prévues pour l'export et l'anonymisation des renseignements personnels d'un client sur demande tout en préservant l'intégrité comptable des factures.
+
+---
+
+## Feuille de route
+
+- [x] **Phase 0 :** Spécification et architecture (`ARCHITECTURE.md`)
+- [ ] **Phase 1 (MVP) :** Squelette Electron/SQLite, synchronisation par instantanés, et les 8 modules principaux
+- [ ] **Phase 2 :** Module **Scripts** (variables calculées, automatisations sur événements, extensions déclaratives exécutées dans un bac à sable isolé QuickJS WASM)
+- [ ] **Phase 3 :** Adaptateurs optionnels (envoi de courriels/SMS, liens de paiement, synchronisation serveur central et compagnon Android)
+
+---
+
+## Licence
+
+Projet privé — Tous droits réservés.

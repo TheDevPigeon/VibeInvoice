@@ -1,0 +1,260 @@
+# ARCHITECTURE — Cantin Esthétique Auto
+
+Source de vérité : `docs/PROMPT.pdf`. Ce document décrit **comment** on le construit. Toute modification d'architecture met ce fichier à jour.
+
+---
+
+## 1. Vue d'ensemble
+
+```
+┌──────────────────────────── Processus principal (Node) ────────────────────────────┐
+│  core (bus, registre, planificateur, réglages, sauvegardes, textes)                 │
+│  modules/<nom>/service.ts + ipc.ts   ──►  main/db (dépôts Drizzle) ──► SQLite local │
+│  main/files (pièces jointes, PDF, sauvegardes, synchro)                             │
+└───────────────▲─────────────────────────────────────────────────────────────────────┘
+                │ IPC : un seul canal `invoke(canal, entrée)` validé par Zod
+┌───────────────┴──── preload (contextBridge, ~30 lignes) ───┐
+└───────────────▲────────────────────────────────────────────┘
+┌───────────────┴──── Interface React (renderer, sandbox) ───────────────────────────┐
+│  coque : menu latéral, Cmd/Ctrl+K, Cmd/Ctrl+N ; modules/<nom>/ui/*                 │
+└────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+L'interface ne touche jamais la base ni le disque. Tout passe par `window.api.invoke`.
+
+---
+
+## 2. Arborescence
+
+```text
+/src
+├── main/
+│   ├── index.ts              # crée la fenêtre, durcissement, cycle de vie (ouverture/fermeture → synchro)
+│   ├── paths.ts              # dossier de données (prod / dev / test), device.json
+│   ├── ipc.ts                # routeur IPC : canal → { schéma Zod, handler }
+│   ├── files/                # attachments.ts, pdf.ts, backup.ts, sync.ts, csv.ts, ics.ts
+│   └── db/
+│       ├── client.ts         # ouverture SQLite (WAL), tx(), compteur de changements
+│       ├── migrate.ts        # sauvegarde automatique puis migrations Drizzle
+│       ├── migrations/       # générées par drizzle-kit, jamais modifiées après application
+│       └── <module>/         # schema.ts + repo.ts par module (seul endroit qui connaît SQLite)
+├── preload/index.ts          # expose { invoke, onEvent } — rien d'autre
+├── renderer/
+│   ├── main.tsx, App.tsx     # coque, menu, navigation par hash (#/clients/123)
+│   ├── print/                # gabarits HTML des PDF (soumission, facture, note de crédit)
+│   └── components/           # composants communs (table paginée, champ montant, dialog)
+├── core/
+│   ├── bus.ts                # bus d'événements de domaine + écriture EventLog
+│   ├── registry.ts           # registre de modules (déclarations statiques ; accepte un manifeste plus tard)
+│   ├── scheduler.ts          # tâches : au démarrage (rattrapage) puis toutes les heures
+│   ├── settings.ts           # lecture/écriture typée des réglages (Zod)
+│   ├── backup.ts             # politique de sauvegarde (quotidienne, N dernières, alerte 7 jours)
+│   └── texts/fr.ts           # TOUS les textes de l'interface, par espace de noms de module
+├── modules/
+│   └── <nom>/                # customers, services, invoicing, payments, appointments, expenses, dashboard
+│       ├── module.ts         # déclaration : id, menu, événements émis/écoutés, tâches planifiées
+│       ├── contract.ts       # schémas Zod des messages IPC (partagés main ↔ renderer)
+│       ├── service.ts        # logique métier, API publique du module (main)
+│       ├── ipc.ts            # handlers IPC (main)
+│       ├── ui/               # pages React (renderer)
+│       └── *.test.ts         # tests Vitest du module
+├── integrations/             # vide dans le MVP (adaptateurs optionnels plus tard)
+└── shared/                   # pur, sans E/S : money.ts, tax.ts, dates.ts, ids.ts
+/tests/e2e                    # Playwright (_electron)
+/scripts/seed.ts              # jeu de données fictives (npm run seed)
+/.githooks/pre-commit         # prettier --check + eslint (git config core.hooksPath .githooks)
+```
+
+Ajouter un module = créer `src/modules/<nom>/` + `src/main/db/<nom>/` + une ligne dans `src/core/registry.ts`. Le noyau n'importe aucun module : `main/index.ts` et `renderer/App.tsx` lisent la liste du registre.
+
+---
+
+## 3. Règles techniques
+
+| Sujet | Règle |
+|---|---|
+| Identifiants | `crypto.randomUUID()` (natif). **Générés par l'interface** pour les créations : un double clic renvoie le même id → `INSERT … ON CONFLICT DO NOTHING` → un seul document. |
+| Montants | Entiers en cents CAD. Fonctions de `shared/money.ts` uniquement. |
+| Taux | Entier en cent-millièmes : TPS 5 % = `5000`, TVQ 9,975 % = `9975`. Taxe = `round(base × taux / 100 000)`. |
+| Arrondi | Demi vers le haut, **par taxe sur le total imposable du document** (pas par ligne). TVQ non composée (calculée sur la même base que la TPS). |
+| Dates | Horodatages : ISO UTC (`2026-12-10T15:00:00.000Z`). Dates civiles (échéance, dépense) : `YYYY-MM-DD` dans le fuseau `America/Toronto` (heure de Montréal). Conversion via `Intl` (natif) dans `shared/dates.ts`. |
+| Archivage | `archivedAt` partout, jamais de `DELETE`. |
+| Transactions | better-sqlite3 est synchrone : chaque action métier = une transaction `tx()`. Les écouteurs d'événements natifs s'exécutent **dans** cette transaction (tout ou rien). |
+| Écritures fichiers | Fichier temporaire → `fsync` → `rename` (atomique). Erreur `ENOSPC`/dossier absent → message clair, fichier temporaire supprimé, rien d'écrasé. |
+| Électron | `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, CSP stricte, navigation et `window.open` bloqués, aucune page distante. |
+| Chemins | `app.getPath('userData')` + `path.join`. Dev : `…/cantin-esthetique-auto-dev`. Tests : dossier temporaire passé par `CEA_DATA_DIR`. |
+
+### Ce qui vit dans la base vs sur le poste
+
+La base est copiée d'un poste à l'autre : **tout ce qui dépend du poste reste hors base**, dans `userData/device.json` :
+
+```json
+{ "deviceId": "uuid", "deviceName": "MacBook", "syncDir": "…", "backupDir": "…", "pdfDir": "…",
+  "baseVersion": 12, "syncedChangeSeq": 4031 }
+```
+
+Dans la base (`settings`) : entreprise, logo, taxes, seuil, conditions de paiement, préfixe, catégories de dépenses, N sauvegardes à garder.
+
+---
+
+## 4. Modèle de données (MVP)
+
+Toutes les tables : `id` (UUID texte), `createdAt`, `updatedAt`, `archivedAt` (nullable). `metadata` (JSON, défaut `{}`) sur customers, vehicles, appointments, invoices, payments.
+
+| Table | Colonnes principales |
+|---|---|
+| `settings` | `key` (PK), `value` JSON validé par Zod. Contient aussi `sync.changeSeq` (compteur incrémenté à chaque transaction d'écriture). |
+| `customers` | `name`, `companyName?`, `email?`, `phone?`, `address?`, `notes?`, `searchText` (minuscules sans accents, pour la recherche) |
+| `vehicles` | `customerId`, `make`, `model`, `year?`, `color?`, `plate?`, `vin?`, `sizeCategory` (`compact`\|`sedan`\|`suv`\|`truck`), `conditionNotes?`, `searchText` |
+| `vehicle_treatments` ¹ | `vehicleId`, `appointmentId?`, `product`, `appliedOn`, `warrantyMonths?`, `nextMaintenanceOn?`, `notes?` |
+| `attachments` | `sha256`, `relativePath` (`attachments/<sha256>.<ext>`), `mimeType`, `sizeBytes`, `originalName`, `ownerType` (`vehicle`\|`appointment`\|`expense`\|`company`), `ownerId`, `label?` (`before`\|`after`\|`receipt`\|`logo`) |
+| `services` | `name`, `description?`, `category?`, `durationMin`, `basePriceCents`, `taxable`, `isAddon` (supplément) |
+| `service_prices` | `serviceId`, `sizeCategory`, `priceCents` — unique (`serviceId`, `sizeCategory`) |
+| `packages` ¹ / `package_items` ¹ | forfait : `name`, `description?` / `packageId`, `serviceId`, `quantity`, `position` |
+| `appointments` | `customerId`, `vehicleId`, `startsAt` (UTC), `durationMin`, `status` (`planned`\|`in_progress`\|`done`\|`cancelled`\|`no_show`), `notes?`, `invoiceId?` |
+| `appointment_services` | `appointmentId`, `serviceId?`, `description`, `quantity`, `unitPriceCents`, `durationMin`, `position` |
+| `quotes` | `number`, `customerId`, `vehicleId?`, `appointmentId?`, `status` (`draft`\|`sent`\|`accepted`\|`declined`), `issuedOn?`, `validUntil?`, `invoiceId?`, totaux (comme invoices) |
+| `invoices` | `kind` (`invoice`\|`credit_note`), `number?` (attribué à l'envoi), `status` (`draft`\|`sent`\|`partially_paid`\|`paid`\|`cancelled`), `customerId`, `vehicleId?`, `quoteId?`, `appointmentId?`, `creditedInvoiceId?`, `issuedOn?`, `dueOn?`, `subtotalCents`, `discountCents`, `taxableBaseCents`, `tpsCents`, `tvqCents`, `totalCents`, `paidCents`, `taxSnapshot` JSON, `billingSnapshot` JSON, `paymentTerms?`, `notes?` |
+| `invoice_lines` | `quoteId?` XOR `invoiceId?`, `position`, `serviceId?`, `description`, `quantity` (entier), `unitPriceCents`, `discountType?` (`amount`\|`percent`), `discountValue?` (cents ou points de base), `taxable`, `lineTotalCents` |
+| `payments` | `invoiceId?`, `appointmentId?`, `quoteId?` (acompte), `creditNoteId?` (remboursement), `receivedOn`, `amountCents` (négatif = remboursement), `method` (`cash`\|`interac`\|`card`\|`transfer`\|`cheque`), `reference?`, `note?` |
+| `tax_rates` | `code` (`TPS`\|`TVQ`), `rate` (cent-millièmes), `effectiveFrom` |
+| `expenses` | `spentOn`, `vendor`, `categoryId`, `totalCents` (taxes incluses), `tpsCents?`, `tvqCents?`, `method`, `receiptAttachmentId?`, `note?` |
+| `expense_categories` | `name`, `position` (liste modifiable, préremplie) |
+| `event_log` | `type`, `module`, `payload` JSON, `occurredAt` |
+
+¹ Absentes de la liste du prompt mais exigées par ses règles (traitements de longue durée, forfaits). Voir DECISIONS.md.
+
+### Règles de facturation
+
+- **Numéro** attribué au passage `draft → sent`, dans la transaction : `MAX(numéro de l'année) + 1`, index unique (`kind`, `number`). Un brouillon n'a pas de numéro → l'archiver ne crée aucun trou. Un seul écrivain (un processus, un poste) → pas de trou même après plantage (transaction annulée = numéro jamais pris). Format `{préfixe}{AAAA}-{0001}` ; notes de crédit `NC-{AAAA}-{0001}` ; soumissions `S-{AAAA}-{0001}`.
+- **Immuabilité** : le dépôt refuse toute mise à jour d'une facture `sent`+ sauf `paidCents`/`status` (paiements). Test dédié.
+- **Instantanés** : à l'envoi, `billingSnapshot` (entreprise, client, véhicule) et `taxSnapshot` (inscrit oui/non, taux, numéros) sont figés. Changer un taux ou s'inscrire ne modifie jamais une facture émise.
+- **Taxes** : appliquées seulement si `taxRegistered` **et** `issuedOn ≥ taxEffectiveFrom` ; taux = dernier `tax_rates.effectiveFrom ≤ issuedOn`.
+- **Statut payé** : `paidCents` mis à jour par l'écouteur `PaymentReceived` ; `0 < paid < total` → `partially_paid`, `paid = total` → `paid`. Paiement > solde : refusé.
+- **En retard** : calculé (`status ∈ {sent, partially_paid}` et `dueOn < aujourd'hui Montréal`), jamais stocké.
+- **Annulée** : une facture envoyée est annulée par une note de crédit du montant total.
+- **Relances** : J-3, J0, J+7. Notification envoyée une seule fois par (facture, étape) : vérifié via `event_log` (`InvoiceReminderNotified`).
+
+---
+
+## 5. Événements de domaine
+
+Livrés de façon synchrone dans la transaction de l'émetteur et écrits dans `event_log`.
+
+| Événement | Émis par | Écouté par |
+|---|---|---|
+| `CustomerCreated`, `CustomerUpdated`, `CustomerArchived` | customers | — |
+| `VehicleCreated`, `VehicleUpdated`, `AttachmentAdded` | customers | — |
+| `QuoteSent`, `QuoteAccepted` | invoicing | — |
+| `InvoiceCreated` { quoteId?, appointmentId? } | invoicing | payments (rattache les acomptes), appointments (lie `invoiceId`) |
+| `InvoiceSent`, `CreditNoteIssued`, `InvoiceReminderNotified` | invoicing | — |
+| `PaymentReceived`, `PaymentRefunded` | payments | invoicing (met à jour `paidCents`/statut) |
+| `InvoicePaid` | invoicing | — |
+| `AppointmentScheduled`, `AppointmentRescheduled`, `AppointmentStatusChanged`, `AppointmentCompleted` | appointments | — |
+| `ExpenseRecorded` | expenses | — |
+| `SettingsChanged`, `TaxRegistrationActivated` | core | — |
+| `BackupCompleted`, `BackupFailed`, `SyncPushed`, `SyncImported`, `SyncConflictDetected` | core | — |
+
+Le tableau de bord n'écoute rien dans le MVP : il appelle les fonctions de lecture publiques des services (`invoicing.revenueByMonth`, `payments.collectedBetween`, etc.).
+
+### Tâches planifiées (au démarrage, puis toutes les heures)
+
+| Tâche | Module |
+|---|---|
+| Sauvegarde quotidienne si la dernière a plus de 24 h ; alerte si aucune depuis 7 jours | core |
+| Relances de factures (J-3, J0, J+7) → notification système | invoicing |
+| Rappels de rendez-vous de demain → notification système | appointments |
+
+---
+
+## 6. Sauvegardes
+
+- Dossier choisi (`device.json.backupDir`), distinct du dossier de synchronisation.
+- Une sauvegarde = `cea-AAAAMMJJ-HHmmss.db` (API `db.backup()` de better-sqlite3, vérifiée par `PRAGMA integrity_check`) + copie des pièces jointes manquantes dans `backupDir/attachments/` (immuables, nommées par empreinte → jamais recopiées).
+- Garder les N dernières (réglage). Avant chaque migration et avant chaque import de synchro : sauvegarde automatique.
+- Restauration : sauvegarde de l'état courant → copie de la sauvegarde choisie → redémarrage de l'application.
+- Export complet : un CSV par table (UTF-8 avec BOM, séparateur `;`) + un `export.json`.
+- Les clés d'API (safeStorage) ne sont jamais dans la base, donc jamais dans les sauvegardes.
+
+---
+
+## 7. Synchronisation entre postes (niveau 1)
+
+Dossier de synchro : `snapshot.db`, `manifest.json`, `lock.json`, `attachments/`. La base active reste dans `userData` ; `-wal`/`-shm` ne quittent jamais ce dossier.
+
+**Changements locaux** = `settings['sync.changeSeq'] ≠ device.json.syncedChangeSeq` (le compteur est incrémenté par `tx()` à chaque écriture).
+
+**Pousser** (fermeture, bouton « Synchroniser maintenant ») — seulement s'il y a des changements locaux :
+1. Copier les pièces jointes absentes.
+2. `db.backup()` vers `snapshot.db.tmp`.
+3. `integrity_check` + SHA-256 → `rename` en `snapshot.db`.
+4. Écrire `manifest.json` **en dernier** (`version = baseVersion + 1`, `deviceId`, date, empreinte, `schemaVersion`, comptes par table).
+5. Supprimer `lock.json`. Mettre à jour `baseVersion` et `syncedChangeSeq`.
+
+**Ouvrir** : écrire `lock.json` (avertir s'il vient d'un autre poste), lire `manifest.json` :
+
+| Cas | Action |
+|---|---|
+| Empreinte de `snapshot.db` ≠ manifeste | Ne rien importer : « Synchronisation en cours, réessaie dans quelques instants ». |
+| `schemaVersion` distant > local | Refuser : « Mets l'application à jour sur ce poste ». |
+| `version = baseVersion` | Rien. |
+| `version > baseVersion`, aucun changement local | Proposer l'import → sauvegarde locale → copie → redémarrage. |
+| `version > baseVersion` **et** changements locaux | **Conflit** : écran avec poste, date, totaux (clients, factures, paiements, rendez-vous) des deux côtés. La version écartée est gardée comme sauvegarde datée. |
+| `version < baseVersion` (impossible sauf dossier restauré) ou local plus récent | Poussé à la fermeture. |
+
+Le code de synchro prend des chemins en paramètre : les tests simulent deux postes (deux dossiers de données) et un dossier de synchro.
+
+---
+
+## 8. Plan par étapes
+
+Chaque étape : une branche, ses tests, arrêt pour validation.
+
+| Étape | Livrable | Tests principaux |
+|---|---|---|
+| **a** | ARCHITECTURE.md, CLAUDE.md, PROGRESS.md, DECISIONS.md | — |
+| **b** | Squelette Electron + Vite + React + Tailwind ; SQLite + migrations + sauvegarde pré-migration ; réglages ; sauvegardes (auto, N dernières, restauration, export) ; bus + EventLog ; registre ; planificateur ; menu ; Cmd/Ctrl+K vide ; `npm run dev/test/lint/typecheck` ; hook pre-commit | sauvegarde → restauration identique ; disque plein/dossier absent ; écriture atomique ; bus dans la transaction ; l'app se lance (Playwright) |
+| **c** | Synchronisation niveau 1 + écran de conflit + `lock.json` | les 6 tests obligatoires du prompt avec deux postes simulés |
+| **d** | Clients et véhicules : fiches, recherche, pagination, photos (redimensionnées par `nativeImage`), traitements, archivage | client avec factures non supprimable ; recherche nom partiel/plaque ; photo persistante après redémarrage |
+| **e** | Services, prix par taille, suppléments, forfaits | bon prix selon la taille / prix de base ; forfait préremplit |
+| **f** | Soumissions, factures, notes de crédit, taxes, numérotation, PDF (`printToPDF`), « Envoyer » (`mailto:` + dossier du PDF), relances | calculs à la main validés par toi ; immuabilité ; numérotation sans trou ; conversion soumission → facture ; taux changés sans effet sur l'émis |
+| **g** | Paiements, acomptes, remboursements | partiel/payé ; dépassement refusé ; acompte appliqué |
+| **h** | Rendez-vous : calendrier (composant existant), conflits, rappels, « Créer la facture », export `.ics` | chevauchement ; facture préremplie ; `.ics` valide ; changement d'heure |
+| **i** | Dépenses, catégories, reçus, totaux | reçu persistant ; totaux par catégorie/mois |
+| **j** | Tableau de bord, seuil de petit fournisseur, exports CSV comptables | chiffres = somme des données ; seuil 80 %/100 % ; CSV avec accents |
+| **k** | Emballage electron-builder (`.dmg`, `.exe`) | installation et lancement sur les deux systèmes (manuel) |
+
+Commandes prévues : `npm run dev`, `npm test`, `npm run test:e2e`, `npm run lint`, `npm run typecheck`, `npm run seed`, `npm run build`.
+
+### Dépendances prévues (chacune justifiée à son étape)
+
+Étape b : `electron`, `electron-vite` (Vite pour main + preload + renderer), `react`, `react-dom`, `typescript`, `better-sqlite3`, `drizzle-orm`, `drizzle-kit`, `zod`, `tailwindcss` + `@tailwindcss/vite`, `vitest`, `@playwright/test`, `eslint` + `typescript-eslint`, `prettier`, `electron-builder`.
+Étape h : un composant calendrier (proposé à ce moment). Étape j : une bibliothèque de graphiques (proposée à ce moment).
+Pas de routeur (hash + `switch`), pas de bibliothèque de dates (`Intl`), pas d'UUID (`crypto`), pas de PDF (`printToPDF`), pas d'images (`nativeImage`), pas de husky (`core.hooksPath`).
+
+---
+
+## 9. Points d'extension
+
+1. **Registre de modules** (`core/registry.ts`) : `register(déclaration)` ; même forme pour `module.ts` et, plus tard, un manifeste stocké en base.
+2. **Bus + EventLog** (`core/bus.ts`).
+3. **Adaptateurs** (`src/integrations/<nom>/`) : une interface minimale, clé dans safeStorage ; l'interface affiche quelles données quittent l'ordinateur.
+4. **Textes** (`core/texts/fr.ts`) : un objet par espace de noms ; une autre langue = un autre fichier de même forme.
+5. **metadata** JSON sur 5 tables.
+6. **SDK `ctx`** : phase 2 (non codé). Les services publics des modules en sont la base.
+7. **Interface déclarative** : phase 2 (non codé).
+8. **Couche de stockage unique** (`main/db/*/repo.ts`) : remplaçable par un client serveur.
+
+### Modules futurs → point d'extension utilisé
+
+| Module futur | Point d'extension |
+|---|---|
+| Inventaire de produits | Nouveau module (registre) + écoute `InvoiceSent` pour décrémenter le stock. |
+| Rappels d'entretien automatiques | Tâche planifiée d'un module qui lit `vehicle_treatments.nextMaintenanceOn` via le service customers. |
+| Envoi de courriels et de textos | Adaptateur `integrations/email` / `integrations/sms` appelé sur `InvoiceSent` et rappels. |
+| Paiements en ligne | Adaptateur `integrations/payments` (lien par API, statut vérifié par tâche planifiée, jamais de webhook) qui émet `PaymentReceived`. |
+| Synchronisation du calendrier | Adaptateur `integrations/calendar` à l'écoute des événements `Appointment*`. |
+| Rapprochement bancaire | Nouveau module qui lit paiements et dépenses via leurs services publics. |
+| Formulaire de réservation en ligne | Petit serveur externe + adaptateur qui crée des rendez-vous via le service appointments. |
+| Application Android + serveur central (synchro niveau 3) | Remplacement de la couche de stockage (`main/db`) par un client serveur ; UUID, `updatedAt`, `archivedAt` déjà en place. |
+| Scripts (phase 2) | Registre dynamique + SDK `ctx` + bus + interface déclarative ; exécution QuickJS WASM dans un worker. |

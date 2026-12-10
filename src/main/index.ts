@@ -1,6 +1,7 @@
-import { app, BrowserWindow, dialog, Notification, shell } from 'electron'
+import { app, BrowserWindow, dialog, net, Notification, protocol, shell } from 'electron'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { createBus } from '../core/bus'
 import type { SyncView } from '../core/contract'
 import { UserError } from '../core/errors'
@@ -13,6 +14,10 @@ import { allSettings, appendEvent, getSetting, putSetting } from './db/core/repo
 import { exportAll } from './db/export'
 import { migrateWithBackup } from './db/migrate'
 import { loadDevice, saveDevice, type Device } from './device'
+import { ATTACHMENT_NAME } from './files/attachments'
+import '../modules'
+import { setupCustomers } from '../modules/customers/main'
+import { seed } from './seed'
 import { importWithBackup, keepLocal, push, releaseLock, syncStatus, takeLock } from './files/sync'
 import { handle, listenIpc } from './ipc'
 
@@ -30,6 +35,9 @@ const migrationsDir = app.isPackaged
   : join(app.getAppPath(), 'src/main/db/migrations')
 const DAY = 86_400_000
 
+// Photos and receipts are shown through this read-only scheme, never through file:// URLs.
+protocol.registerSchemesAsPrivileged([{ scheme: 'cea-file', privileges: { standard: true, secure: true } }])
+
 if (!app.requestSingleInstanceLock()) app.quit()
 else void start()
 
@@ -42,6 +50,14 @@ async function start() {
   mkdirSync(safetyDir, { recursive: true })
   const schemaVersion = await migrateWithBackup(db, migrationsDir, safetyDir, attachmentsDir)
   const bus = createBus((type, module, payload) => appendEvent(db, type, module, payload))
+  const customers = setupCustomers(db, bus, attachmentsDir)
+  if (process.argv.includes('--seed') && !app.isPackaged) seed(customers)
+
+  protocol.handle('cea-file', (request) => {
+    const name = new URL(request.url).pathname.slice(1)
+    if (!ATTACHMENT_NAME.test(name)) return new Response(null, { status: 404 })
+    return net.fetch(pathToFileURL(join(attachmentsDir, name)).toString())
+  })
 
   const readSettings = (): Settings => {
     const stored = allSettings(db)

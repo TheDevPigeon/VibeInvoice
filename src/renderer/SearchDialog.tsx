@@ -1,0 +1,60 @@
+import { forwardRef, useEffect, useState } from 'react'
+import { t } from '../core/texts/fr'
+import type { SearchHit } from '../modules/customers/contract'
+import { invoke } from './api'
+
+/** Cmd/Ctrl+K: customers and plates. */
+export const SearchDialog = forwardRef<HTMLDialogElement>(function SearchDialog(_props, ref) {
+  const [q, setQ] = useState('')
+  const [hits, setHits] = useState<SearchHit[]>([])
+  useEffect(() => {
+    let current = true
+    const timer = setTimeout(
+      () => invoke('search.quick', { q }).then((h) => current && setHits(h), console.error),
+      120,
+    )
+    return () => {
+      current = false
+      clearTimeout(timer)
+    }
+  }, [q])
+  const close = () => (ref && typeof ref === 'object' ? ref.current?.close() : undefined)
+
+  return (
+    <dialog
+      ref={ref}
+      aria-label={t.search.title}
+      className="m-auto w-[36rem] rounded p-4 backdrop:bg-black/30"
+      onClose={() => setQ('')}
+    >
+      <input
+        autoFocus
+        className="w-full"
+        placeholder={t.search.placeholder}
+        aria-label={t.search.title}
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+      />
+      {q.trim().length < 2 ? (
+        <p className="mt-3 text-sm text-neutral-500">{t.search.hint}</p>
+      ) : hits.length === 0 ? (
+        <p className="mt-3 text-sm text-neutral-500">{t.search.none}</p>
+      ) : (
+        <ul className="mt-3 space-y-1">
+          {hits.map((h) => (
+            <li key={`${h.kind}-${h.id}`}>
+              <a
+                className="block rounded px-2 py-1 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                href={`#/${h.kind === 'customer' ? 'customers' : 'vehicles'}/${h.id}`}
+                onClick={close}
+              >
+                <span className="font-medium">{h.title}</span>
+                {h.detail && <span className="ml-2 text-sm text-neutral-500">{h.detail}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </dialog>
+  )
+})

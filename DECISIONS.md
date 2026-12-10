@@ -45,3 +45,15 @@ Chaque choix important, avec sa raison. Format : date — décision — raison.
 30. **Fichier temporaire supprimé avant chaque sauvegarde/instantané.** Raison : bogue trouvé par les tests — un `.tmp` laissé par un plantage bloquait toutes les sauvegardes suivantes.
 31. **Changer de dossier de synchro** remet la version à 0 ; une base locale déjà utilisée compte comme « modifiée ». Raison : rien n'est jamais remplacé sans que tu choisisses (conflit), et un poste neuf importe directement.
 32. **Le verrou `lock.json` est indicatif** : s'il ne peut pas être écrit, l'application démarre quand même (erreur journalisée).
+
+## 2026-12-10 — Étape d (clients et véhicules)
+
+33. **La table `vehicle_sizes` appartient au module Clients** (attribut du véhicule), préremplie par la migration. L'écran pour modifier les tailles viendra avec Services (étape e), qui passera par le service public des Clients.
+34. **Enregistrer = « insérer ou mettre à jour » avec l'identifiant choisi par l'interface.** Un double clic ne crée qu'un client, un véhicule, un traitement.
+35. **Aucune suppression** : clients, véhicules, traitements et photos s'archivent (et se désarchivent pour les clients et véhicules). Un client avec factures ne peut donc jamais être supprimé.
+36. **Recherche sans accents ni majuscules** via une colonne `searchText` ; les plaques et téléphones sont aussi indexés sans espaces ni tirets ; `%` et `_` sont des caractères ordinaires. Liste paginée par 25.
+37. **Photos** : vérifiées toutes d'abord (une seule mauvaise → rien n'est ajouté), redimensionnées au-delà de 2560 px, servies par un protocole en lecture seule `cea-file`.
+38. **Cmd/Ctrl+N ouvre « Nouveau client »** pour l'instant ; il deviendra contextuel quand d'autres écrans de création existeront.
+39. **Messages de validation en français** grâce à la traduction intégrée de Zod (`frCA`), sans dépendance.
+40. **`npm run seed`** lance l'application de développement avec `--seed` : 30 clients, 45 véhicules, 8 traitements fictifs, seulement si la base n'a aucun client et jamais dans l'application installée.
+41. **Reporté** : « total facturé » et « solde dû » sur la fiche client et l'historique des services du véhicule arrivent avec les factures (f) et les rendez-vous (h).

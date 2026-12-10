@@ -15,7 +15,8 @@
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "db:generate": "drizzle-kit generate",
-    "prepare": "git config core.hooksPath .githooks"
+    "prepare": "git config core.hooksPath .githooks",
+    "seed": "install-electron && electron-vite dev -- --seed"
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0",

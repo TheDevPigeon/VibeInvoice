@@ -19,6 +19,7 @@ import { backupDb, listBackups, pruneBackups, restoreFiles } from './backup'
 import { CHANGE_SEQ, openDb, tx, type Db } from './client'
 import { allSettings, appendEvent, eventsOfType, getSetting, putSetting } from './core/repo'
 import { exportAll } from './export'
+import { readMigrationFiles } from 'drizzle-orm/migrator'
 import { migrateWithBackup, schemaVersion } from './migrate'
 
 const MIGRATIONS = join(import.meta.dirname, 'migrations')
@@ -47,19 +48,21 @@ afterEach(() => {
 const dump = (d: Db) => ({ settings: allSettings(d), events: eventsOfType(d, 'Test').length })
 
 test('fresh database is migrated without a pre-migration backup', () => {
-  expect(schemaVersion(db)).toBe(1)
+  expect(schemaVersion(db)).toBe(readMigrationFiles({ migrationsFolder: MIGRATIONS }).length)
   expect(listBackups(backups)).toEqual([])
 })
 
 test('pending migration on an existing database makes a backup first', async () => {
   const folder = join(dir, 'migrations')
   const journal = JSON.parse(readFileSync(join(folder, 'meta/_journal.json'), 'utf8'))
-  journal.entries.push({ ...journal.entries[0], idx: 1, when: journal.entries[0].when + 1, tag: '0001_test' })
+  const last = journal.entries.at(-1)
+  const before = journal.entries.length
+  journal.entries.push({ ...last, idx: before, when: last.when + 1, tag: '9999_test' })
   writeFileSync(join(folder, 'meta/_journal.json'), JSON.stringify(journal))
-  writeFileSync(join(folder, '0001_test.sql'), 'CREATE TABLE `extra` (`id` text PRIMARY KEY NOT NULL);')
+  writeFileSync(join(folder, '9999_test.sql'), 'CREATE TABLE `extra` (`id` text PRIMARY KEY NOT NULL);')
 
-  expect(await migrateWithBackup(db, folder, backups, attachments)).toBe(2)
-  expect(schemaVersion(db)).toBe(2)
+  expect(await migrateWithBackup(db, folder, backups, attachments)).toBe(before + 1)
+  expect(schemaVersion(db)).toBe(before + 1)
   expect(listBackups(backups)).toHaveLength(1)
 })
 
@@ -163,7 +166,7 @@ test('disk errors become clear French messages', () => {
 test('export writes one CSV per table with BOM, plus JSON', () => {
   tx(db, () => putSetting(db, 'company', { name: 'Éric' }))
   const out = exportAll(db, dir)
-  expect(readdirSync(out).sort()).toEqual(['event_log.csv', 'export.json', 'settings.csv'])
+  expect(readdirSync(out)).toEqual(expect.arrayContaining(['event_log.csv', 'export.json', 'settings.csv']))
   expect(readFileSync(join(out, 'settings.csv'), 'utf8')).toMatch(/^\uFEFFkey;value;updated_at/)
   expect(readFileSync(join(out, 'settings.csv'), 'utf8')).toContain('Éric')
 })

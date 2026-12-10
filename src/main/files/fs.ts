@@ -3,7 +3,7 @@ import { UserError } from '../../core/errors'
 import { t } from '../../core/texts/fr'
 
 /** Write to a temp file, flush to disk, then rename: a crash never leaves a half-written file. */
-export function writeFileAtomic(file: string, data: string) {
+export function writeFileAtomic(file: string, data: string | Buffer) {
   const tmp = `${file}.tmp`
   try {
     writeFileSync(tmp, data, { flush: true })

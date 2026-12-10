@@ -1,13 +1,14 @@
 import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import * as core from './core/schema'
+import * as customers from './customers/schema'
 import { getSetting, putSetting } from './core/repo'
 
 export function openDb(file: string) {
   const sqlite = new Database(file)
   sqlite.pragma('journal_mode = WAL')
   sqlite.pragma('foreign_keys = ON')
-  return drizzle(sqlite, { schema: { ...core } })
+  return drizzle(sqlite, { schema: { ...core, ...customers } })
 }
 export type Db = ReturnType<typeof openDb>
 

@@ -14,6 +14,7 @@ test.afterAll(() => rmSync(dataDir, { recursive: true, force: true }))
 test('settings persist, daily backup catches up at startup, Ctrl+K opens search', async () => {
   let app = await launch()
   let page = await app.firstWindow()
+  await page.getByRole('link', { name: 'Réglages' }).click()
   await expect(page.getByRole('link', { name: 'Réglages' })).toBeVisible()
   await expect(page.getByRole('alert')).toContainText('Aucun dossier de sauvegarde choisi')
 
@@ -32,6 +33,7 @@ test('settings persist, daily backup catches up at startup, Ctrl+K opens search'
 
   app = await launch()
   page = await app.firstWindow()
+  await page.getByRole('link', { name: 'Réglages' }).click()
   await expect(page.getByLabel('Nom', { exact: true })).toHaveValue(name)
   await page.getByRole('button', { name: 'Sauvegarder maintenant' }).click()
   await expect(page.getByRole('status')).toHaveText('Sauvegarde terminée.')

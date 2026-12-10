@@ -28,6 +28,7 @@ test('Mac pushes on close; PC is offered the import, warned while Mac is open, a
 
   let app = await mac()
   let page = await app.firstWindow()
+  await page.getByRole('link', { name: 'Réglages' }).click()
   await page.getByLabel('Nom', { exact: true }).fill('Garage Été')
   await page.getByRole('button', { name: 'Enregistrer' }).click()
   await expect(page.getByRole('status')).toHaveText('Enregistré.')
@@ -42,6 +43,7 @@ test('Mac pushes on close; PC is offered the import, warned while Mac is open, a
   await macApp.firstWindow()
   app = await pc()
   page = await app.firstWindow()
+  await page.getByRole('link', { name: 'Réglages' }).click()
   await expect(page.getByText('Une version plus récente est disponible (Mac,')).toBeVisible()
   await expect(page.getByText('semble ouverte sur Mac')).toBeVisible()
   await macApp.close()

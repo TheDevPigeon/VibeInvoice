@@ -1,0 +1,119 @@
+import { useEffect, useState } from 'react'
+import { t } from '../../../core/texts/fr'
+import { invoke } from '../../../renderer/api'
+import { useAction } from '../../../renderer/useAction'
+import type { Customer, CustomerInput, Size, Vehicle } from '../contract'
+import { CustomerForm, emptyVehicle, VehicleForm } from './forms'
+
+const c = t.customers
+
+const emptyCustomer = (): CustomerInput => ({
+  id: crypto.randomUUID(),
+  name: '',
+  companyName: '',
+  email: '',
+  phone: '',
+  address: '',
+  notes: '',
+})
+
+export function CustomerPage({ id }: { id: string }) {
+  const [data, setData] = useState<{ customer: Customer; vehicles: Vehicle[] } | null>(null)
+  const [sizes, setSizes] = useState<Size[]>([])
+  const [vehicleKey, setVehicleKey] = useState(0)
+  const { busy, message, setMessage, run } = useAction()
+  const isNew = id === 'new'
+
+  useEffect(() => {
+    invoke('vehicles.sizes').then(setSizes, (e: Error) => setMessage(e.message))
+    if (!isNew) invoke('customers.get', { id }).then(setData, (e: Error) => setMessage(e.message))
+  }, [id, isNew, setMessage])
+
+  const save = (input: CustomerInput) =>
+    run(async () => {
+      const customer = await invoke('customers.save', input)
+      if (isNew) location.hash = `#/customers/${customer.id}`
+      else setData(await invoke('customers.get', { id }))
+      return t.common.saved
+    })
+
+  if (isNew)
+    return (
+      <div className="space-y-4">
+        <a href="#/customers" className="underline">
+          {c.back}
+        </a>
+        <h1 className="text-2xl font-semibold">{c.new}</h1>
+        {message && <p role="status">{message}</p>}
+        <CustomerForm value={emptyCustomer()} busy={busy} onSave={save} />
+      </div>
+    )
+  if (!data) return <p>{message ?? t.common.loading}</p>
+
+  const { customer, vehicles } = data
+  const firstSize = sizes.find((s) => !s.archivedAt)?.id ?? ''
+  return (
+    <div className="space-y-6">
+      <a href="#/customers" className="underline">
+        {c.back}
+      </a>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-semibold">
+          {customer.companyName || customer.name}
+          {customer.archivedAt && <span className="ml-3 text-base text-amber-700">({c.archived})</span>}
+        </h1>
+        <button
+          disabled={busy}
+          onClick={() =>
+            (customer.archivedAt || confirm(c.archiveConfirm)) &&
+            run(async () => {
+              await invoke('customers.archive', { id, archived: !customer.archivedAt })
+              setData(await invoke('customers.get', { id }))
+            })
+          }
+        >
+          {customer.archivedAt ? c.unarchive : c.archive}
+        </button>
+      </div>
+      {message && <p role="status">{message}</p>}
+      <CustomerForm key={customer.id} value={customer} busy={busy} onSave={save} />
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">{c.vehicles}</h2>
+        {vehicles.length === 0 ? (
+          <p className="text-neutral-500">{c.noVehicles}</p>
+        ) : (
+          <ul className="space-y-1">
+            {vehicles.map((v) => (
+              <li key={v.id}>
+                <a className="underline" href={`#/vehicles/${v.id}`}>
+                  {[v.year, v.make, v.model].filter(Boolean).join(' ')} — {v.plate || t.vehicles.noPlate} (
+                  {v.sizeName})
+                </a>
+                {v.archivedAt && <span className="ml-2 text-amber-700">({c.archived})</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+        <h3 className="font-semibold">{c.addVehicle}</h3>
+        {firstSize && (
+          <VehicleForm
+            key={vehicleKey}
+            value={emptyVehicle(id, firstSize)}
+            sizes={sizes}
+            busy={busy}
+            submitLabel={c.addVehicle}
+            onSave={(v) =>
+              run(async () => {
+                await invoke('vehicles.save', v)
+                setData(await invoke('customers.get', { id }))
+                setVehicleKey((k) => k + 1)
+                return t.common.saved
+              })
+            }
+          />
+        )}
+      </section>
+    </div>
+  )
+}

@@ -1,6 +1,9 @@
 import { z } from 'zod'
 import { SettingsSchema, type Settings } from './settings'
 
+// Validation messages in French, in both processes (this file is imported by both).
+z.config(z.locales.frCA())
+
 export type BackupStatus = { dir: string | null; last: string | null; stale: boolean; error: string | null }
 export type BackupFile = { file: string; at: string }
 
@@ -28,8 +31,7 @@ export type SyncView = {
   openedElsewhere: { deviceName: string; at: string } | null
 }
 
-/** Every IPC channel: its input and output. Modules add theirs by declaration merging. */
-export interface Channels {
+interface CoreChannels {
   'settings.get': { input: undefined; output: Settings }
   'settings.update': { input: Settings; output: Settings }
   'backup.status': { input: undefined; output: BackupStatus }
@@ -44,11 +46,15 @@ export interface Channels {
   'sync.import': { input: undefined; output: null }
   'sync.resolve': { input: { keep: 'local' | 'remote' }; output: SyncView | null }
 }
+/** Every IPC channel: its input and output. Modules add theirs by declaration merging (see modules/<name>/contract.ts). */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- filled by declaration merging
+export interface Channels extends CoreChannels {}
 export type Channel = keyof Channels
+export type Inputs<C extends Channel> = { [K in C]: z.ZodType<Channels[K]['input']> }
 
 export const BACKUP_NAME = /^cea-\d{8}-\d{6}(-\d{3})?\.db$/ // milliseconds since step c
 
-export const coreInputs: { [K in Channel]: z.ZodType<Channels[K]['input']> } = {
+export const coreInputs: Inputs<keyof CoreChannels> = {
   'settings.get': z.undefined(),
   'settings.update': SettingsSchema,
   'backup.status': z.undefined(),

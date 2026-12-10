@@ -67,7 +67,12 @@ L'interface ne touche jamais la base ni le disque. Tout passe par `window.api.in
 /.githooks/pre-commit         # prettier --check + eslint (git config core.hooksPath .githooks)
 ```
 
-Ajouter un module = créer `src/modules/<nom>/` + `src/main/db/<nom>/` + une ligne dans `src/core/registry.ts`. Le noyau n'importe aucun module : `main/index.ts` et `renderer/App.tsx` lisent la liste du registre.
+Ajouter un module (modèle : `src/modules/customers/`) :
+1. `src/main/db/<nom>/schema.ts` + `repo.ts`, puis `npm run db:generate` (nouvelle migration).
+2. `src/modules/<nom>/` : `module.ts` (déclaration + événements), `contract.ts` (canaux IPC + schémas Zod), `service.ts` (API publique), `main.ts` (`registerIpc`), `ui/index.tsx` (pages par chemin), tests.
+3. Une ligne dans chaque liste : `src/modules/index.ts` (registre), `src/main/index.ts` (`setup<Nom>`), `moduleRoutes` dans `src/renderer/App.tsx`.
+
+Le noyau (`src/core`) n'importe aucun module.
 
 ---
 
@@ -85,6 +90,8 @@ Ajouter un module = créer `src/modules/<nom>/` + `src/main/db/<nom>/` + une lig
 | Écritures fichiers | Fichier temporaire → `fsync` → `rename` (atomique). Erreur `ENOSPC`/dossier absent → message clair, fichier temporaire supprimé, rien d'écrasé. |
 | Électron | `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, CSP stricte, navigation et `window.open` bloqués, aucune page distante. |
 | Chemins | `app.getPath('userData')` + `path.join`. Dev : `…/cantin-esthetique-auto-dev`. Tests : dossier temporaire passé par `CEA_DATA_DIR`. |
+| Pièces jointes à l'écran | Servies par le protocole en lecture seule `cea-file://attachments/<sha256>.<ext>` (nom vérifié), jamais par `file://`. Photos : JPEG/PNG ≤ 2560 px gardées telles quelles ; plus grandes ou autres formats → JPEG 2560 px (`nativeImage`) ; illisibles ou > 50 Mo → refusées avec un message. |
+| Validation | Zod avec messages en français (`z.config(z.locales.frCA())`). |
 
 ### Ce qui vit dans la base vs sur le poste
 
@@ -107,7 +114,7 @@ Toutes les tables : `id` (UUID texte), `createdAt`, `updatedAt`, `archivedAt` (n
 |---|---|
 | `settings` | `key` (PK), `value` JSON validé par Zod. Contient aussi `sync.changeSeq` (compteur incrémenté à chaque transaction d'écriture). |
 | `customers` | `name`, `companyName?`, `email?`, `phone?`, `address?`, `notes?`, `searchText` (minuscules sans accents, pour la recherche) |
-| `vehicles` | `customerId`, `make`, `model`, `year?`, `color?`, `plate?`, `vin?`, `sizeId`, `conditionNotes?`, `searchText` |
+| `vehicles` | `customerId`, `make`, `model`, `year?`, `color`, `plate`, `vin`, `sizeId`, `conditionNotes`, `searchText` (plaque aussi indexée sans espaces) |
 | `vehicle_sizes` ¹ | `name`, `position` (liste modifiable, préremplie : compacte, berline, VUS, camion ; « enlever » = archiver) |
 | `vehicle_treatments` ¹ | `vehicleId`, `appointmentId?`, `product`, `appliedOn`, `warrantyMonths?`, `nextMaintenanceOn?`, `notes?` |
 | `attachments` | `sha256`, `relativePath` (`attachments/<sha256>.<ext>`), `mimeType`, `sizeBytes`, `originalName`, `ownerType` (`vehicle`\|`appointment`\|`expense`\|`company`), `ownerId`, `label?` (`before`\|`after`\|`receipt`\|`logo`) |

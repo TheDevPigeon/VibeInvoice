@@ -2,11 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 import type { BackupStatus, SyncView } from '../core/contract'
 import { registeredModules } from '../core/registry'
 import { t } from '../core/texts/fr'
+import '../modules'
+import { customersRoute } from '../modules/customers/ui'
 import { invoke } from './api'
 import { SettingsPage } from './pages/Settings'
+import { SearchDialog } from './SearchDialog'
 import { SyncBanner } from './SyncBanner'
 
 const settingsItem = { label: t.nav.settings, path: 'settings', order: 1000 }
+/** Each module's pages, by hash path. One line per module with screens. */
+const moduleRoutes = [customersRoute]
 
 function useHashPath() {
   const read = () => location.hash.replace(/^#\/?/, '')
@@ -46,6 +51,10 @@ export function App() {
         e.preventDefault()
         search.current?.showModal()
       }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'n') {
+        e.preventDefault()
+        location.hash = '#/customers/new'
+      }
     }
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
@@ -73,7 +82,7 @@ export function App() {
             <li key={item.path}>
               <a
                 href={`#/${item.path}`}
-                aria-current={path?.startsWith(item.path) ? 'page' : undefined}
+                aria-current={path?.split('/')[0] === item.path ? 'page' : undefined}
                 className="block rounded px-2 py-1 hover:bg-neutral-100 aria-[current=page]:bg-neutral-200 dark:hover:bg-neutral-800 dark:aria-[current=page]:bg-neutral-700"
               >
                 {item.label}
@@ -99,16 +108,11 @@ export function App() {
               void refreshSync()
             }}
           />
-        ) : null}
+        ) : (
+          moduleRoutes.map((route) => route(path ?? '')).find(Boolean)
+        )}
       </main>
-      <dialog
-        ref={search}
-        aria-label={t.search.title}
-        className="m-auto w-[32rem] rounded p-4 backdrop:bg-black/30"
-      >
-        <input autoFocus className="w-full" placeholder={t.search.placeholder} aria-label={t.search.title} />
-        <p className="mt-3 text-sm text-neutral-500">{t.search.soon}</p>
-      </dialog>
+      <SearchDialog ref={search} />
     </div>
   )
 }

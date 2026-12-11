@@ -118,3 +118,20 @@ Chaque choix important, avec sa raison. Format : date — décision — raison.
 82. **Services les plus vendus** : lignes du catalogue des factures finalisées des 12 derniers mois, classées par montant (les notes de crédit n'y sont pas soustraites).
 83. **Export** : la période par défaut va du 1er du mois à aujourd'hui ; fichiers écrits dans un dossier choisi, puis montrés dans le Finder/l'Explorateur.
 84. **Tableau de bord = page d'accueil** (premier du menu, comme dans la spec).
+
+## Audit (après l'étape j)
+
+85. **Restaurer / importer** : la sauvegarde choisie est vérifiée avant de fermer la base ; si une erreur survient après la fermeture, le message s'affiche et l'application redémarre (le fichier de données n'est remplacé qu'à la toute fin, donc intact).
+86. **Tableau de bord** : les rendez-vous terminés sans facture sont filtrés dans la requête, pas en relisant tout l'historique.
+87. **Synchronisation** : l'empreinte du snapshot n'est recalculée que si sa taille ou sa date change ; l'import la recalcule toujours.
+88. **Reçu choisi puis non enregistré** : le fichier reste dans `attachments/` (raccourci noté dans le code ; nettoyage seulement si le dossier grossit, et avec ta confirmation).
+
+## Étape k — Emballage
+
+89. **Configuration** dans `electron-builder.yml` ; `npm run dist` construit l'installateur du système courant : `.dmg` sur Mac, `.exe` (NSIS) sur Windows. Construire le `.exe` depuis Linux exige Wine : non fait.
+90. **Pas de recompilation de SQLite** (`npmRebuild: false`) : better-sqlite3 fournit des binaires Node-API pour Mac, Windows et Linux qui fonctionnent tels quels dans Electron (déjà le cas en développement). Évite d'exiger Xcode ou Visual Studio.
+91. **Aucune publication, aucune mise à jour automatique** (`publish: null`) : sinon electron-builder détecte GitHub et ajoute un fichier de mise à jour.
+92. **Sans certificat** : signature ad hoc sur Mac (sinon refusée sur puces Apple), aucune sur Windows. Premier lancement : clic droit → Ouvrir (Mac), « Exécuter quand même » (Windows). Un certificat se branche plus tard sans changer le code.
+93. **Désinstaller ne supprime jamais les données** (`deleteAppDataOnUninstall: false`, écrit explicitement).
+94. **Migrations** copiées dans les ressources de l'installateur (`migrations/`), lues au démarrage via `process.resourcesPath`.
+95. **Icône** : celle d'Electron par défaut. Pour la tienne : déposer `build/icon.icns` (Mac) et `build/icon.ico` (Windows), emplacements par défaut d'electron-builder.

@@ -18,16 +18,21 @@
 
 - **i. Dépenses** (2026-12-11) : écran Dépenses : ajouter (date, fournisseur, catégorie, montant taxes incluses, TPS/TVQ si inscrit, mode, note, reçu image ou PDF copié localement), liste par année, totaux par catégorie et par mois, catégories modifiables (préremplies : produits, matériel, véhicule et essence, assurance, publicité, logiciels, autres). 99 tests Vitest + 8 parcours Playwright. Validée.
 
-- **j. Tableau de bord et exports** (2026-12-11) : page d'accueil avec revenus du mois, encaissé, dépenses, profit estimé, impayées, en retard ; seuil de petit fournisseur (5 trimestres, 80 % / dépassement, note sur les autres activités) ; rendez-vous d'aujourd'hui et des 7 prochains jours ; à faire (à relancer, brouillons, rendez-vous terminés sans facture) ; graphique des revenus sur 12 mois ; services les plus vendus ; export CSV pour le comptable (factures, paiements, dépenses, résumé TPS/TVQ si inscrit). 102 tests Vitest + 9 parcours Playwright. En attente de validation.
+- **j. Tableau de bord et exports** (2026-12-11) : page d'accueil avec revenus du mois, encaissé, dépenses, profit estimé, impayées, en retard ; seuil de petit fournisseur (5 trimestres, 80 % / dépassement, note sur les autres activités) ; rendez-vous d'aujourd'hui et des 7 prochains jours ; à faire (à relancer, brouillons, rendez-vous terminés sans facture) ; graphique des revenus sur 12 mois ; services les plus vendus ; export CSV pour le comptable (factures, paiements, dépenses, résumé TPS/TVQ si inscrit). 102 tests Vitest + 9 parcours Playwright. Validée.
+
+- **Audit** (2026-12-11) : restauration et import sûrs même en cas d'erreur (vérification avant fermeture, redémarrage sinon) ; tableau de bord qui ne relit plus tout l'historique des rendez-vous ; empreinte de synchro mise en cache ; un seul sélecteur de dossier (DECISIONS 85–88).
+
+- **k. Emballage** (2026-12-11) : `electron-builder.yml` + `npm run dist` (`.dmg` sur Mac, `.exe` sur Windows) ; migrations dans les ressources ; SQLite non recompilé ; pas de mise à jour automatique ; désinstaller garde les données. Application emballée testée sous Linux (démarre, enregistre, relit après redémarrage). En attente de validation : installation sur ton Mac et ton PC.
 
 ## En cours
-- Rien. Prochaine étape après validation : **k. Emballage**.
+- Rien. Toutes les étapes a → k sont livrées ; k attend ta validation sur Mac et Windows.
 
 ## Reste
-k. Emballage (copier `src/main/db/migrations` dans les ressources de l'installateur)
+Rien du plan a → k. Questions ouvertes ci-dessous.
 
 ## Non vérifié
 - Lancement réel sur Mac et Windows : testé seulement sous Linux (conteneur). À vérifier sur tes postes.
+- `.dmg` et `.exe` jamais construits ici (le `.dmg` exige un Mac ; le `.exe` depuis Linux exige Wine).
 
 ## Questions ouvertes
 - Corriger ou annuler un paiement mal saisi : à ajouter ? (DECISIONS 62)

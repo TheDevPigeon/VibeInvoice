@@ -98,10 +98,15 @@ npm run typecheck
 
 ### Empaquetage (Mac et Windows)
 
+À lancer sur le Mac pour le `.dmg`, sur Windows pour le `.exe` (chaque système construit le sien). Le fichier arrive dans `dist/`.
+
 ```bash
-# Générer l'installateur pour la plateforme courante (.dmg ou .exe)
-npm run build
+npm run dist
 ```
+
+- **Mac** : ouvrir le `.dmg`, glisser l'app dans Applications. Premier lancement : clic droit sur l'app → Ouvrir → Ouvrir (pas de certificat Apple).
+- **Windows** : lancer le `.exe`. Si SmartScreen avertit : « Informations complémentaires » → « Exécuter quand même ».
+- Désinstaller ne supprime jamais les données. Pas de mise à jour automatique : réinstaller la nouvelle version par-dessus.
 
 ---
 

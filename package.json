@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "install-electron && electron-vite dev",
     "build:app": "electron-vite build",
+    "dist": "electron-vite build && electron-builder",
     "start": "install-electron && electron-vite preview",
     "test": "vitest run",
     "test:e2e": "install-electron && electron-vite build && playwright test",

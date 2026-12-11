@@ -249,7 +249,7 @@ Chaque étape : une branche, ses tests, arrêt pour validation.
 | **j** | Tableau de bord, seuil de petit fournisseur, exports CSV comptables | chiffres = somme des données ; seuil 80 %/100 % ; CSV avec accents |
 | **k** | Emballage electron-builder (`.dmg`, `.exe`) | installation et lancement sur les deux systèmes (manuel) |
 
-Commandes prévues : `npm run dev`, `npm test`, `npm run test:e2e`, `npm run lint`, `npm run typecheck`, `npm run seed`, `npm run build`.
+Commandes prévues : `npm run dev`, `npm test`, `npm run test:e2e`, `npm run lint`, `npm run typecheck`, `npm run seed`, `npm run dist` (installateur du système courant, config dans `electron-builder.yml`).
 
 ### Dépendances prévues (chacune justifiée à son étape)
 

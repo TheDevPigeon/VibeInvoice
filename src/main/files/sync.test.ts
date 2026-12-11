@@ -154,8 +154,9 @@ test('conflict, keep the synced version: local data is backed up then replaced',
 test('import is refused when the snapshot fingerprint does not match', async () => {
   write(a, 'company', { name: 'A' })
   await pushed(a)
+  expect(syncStatus(b.local, b.device).kind).toBe('import')
   writeFileSync(join(syncDir, 'snapshot.db'), 'fichier modifié ou incomplet')
-  expect(syncStatus(b.local, b.device).kind).toBe('incomplete')
+  expect(syncStatus(b.local, b.device).kind).toBe('incomplete') // the remembered fingerprint is not reused
   write(b, 'note', 'intact')
   b.device.syncedChangeSeq = 1
   await expect(importWithBackup(b.local, b.device, b.backupDir)).rejects.toThrow(t.sync.incomplete)

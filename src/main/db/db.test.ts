@@ -16,7 +16,7 @@ import { UserError } from '../../core/errors'
 import { defaultSettings, SettingsSchema } from '../../core/settings'
 import { t } from '../../core/texts/fr'
 import { toUserError } from '../files/fs'
-import { backupDb, listBackups, pruneBackups, restoreFiles } from './backup'
+import { backupDb, checkBackup, listBackups, pruneBackups, restoreFiles } from './backup'
 import { CHANGE_SEQ, openDb, tx, type Db } from './client'
 import { allSettings, appendEvent, eventsOfType, getSetting, putSetting } from './core/repo'
 import { exportAll } from './export'
@@ -132,10 +132,13 @@ test('backup to a missing folder fails clearly and leaves nothing behind', async
 
 test('restoring a corrupt backup is refused and the database is untouched', () => {
   tx(db, () => putSetting(db, 'a', 1))
-  db.$client.close()
   const bad = join(backups, 'cea-20260101-000000-000.db')
   writeFileSync(bad, 'pas une base')
-  expect(() => restoreFiles(bad, dbFile, join(backups, 'attachments'), attachments)).toThrow()
+  // Checked while the live database is still open: a refusal never leaves the app without data.
+  expect(() => checkBackup(bad)).toThrow(t.backup.corrupt)
+  expect(() => checkBackup(join(backups, 'absent.db'))).toThrow(t.backup.notFound)
+  db.$client.close()
+  expect(() => restoreFiles(bad, dbFile, join(backups, 'attachments'), attachments)).toThrow(t.backup.corrupt)
   db = openDb(dbFile)
   expect(getSetting(db, 'a')).toBe(1)
 })

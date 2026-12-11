@@ -19,12 +19,22 @@ export function newBackupPath(dir: string, now = new Date()): string {
 }
 
 function isIntact(file: string): boolean {
-  const db = new Database(file, { readonly: true, fileMustExist: true })
+  let db: Database.Database | undefined
   try {
+    db = new Database(file, { readonly: true, fileMustExist: true })
     return db.pragma('integrity_check', { simple: true }) === 'ok'
+  } catch (e) {
+    if (e instanceof Database.SqliteError) return false // not a database, or damaged
+    throw e
   } finally {
-    db.close()
+    db?.close()
   }
+}
+
+/** Throws a clear message unless `file` is an intact database. Call it before closing the live database. */
+export function checkBackup(file: string) {
+  if (!existsSync(file)) throw new UserError(t.backup.notFound)
+  if (!isIntact(file)) throw new UserError(t.backup.corrupt)
 }
 
 /** Attachments are immutable and named by hash: copy only the ones the target lacks. */
@@ -115,8 +125,7 @@ export function restoreFiles(
   backupAttachmentsDir: string,
   attachmentsDir: string,
 ) {
-  if (!existsSync(backupFile)) throw new UserError(t.backup.notFound)
-  if (!isIntact(backupFile)) throw new UserError(t.backup.corrupt)
+  checkBackup(backupFile)
   const tmp = `${dbFile}.tmp`
   try {
     copyFileSync(backupFile, tmp)

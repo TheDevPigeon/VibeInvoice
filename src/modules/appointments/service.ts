@@ -147,6 +147,9 @@ export function createAppointmentsService(db: Db, bus: Bus, deps: AppointmentsDe
         .map(toSummary)
     },
 
+    /** Done appointments still waiting for their invoice, filtered in SQL: the history only grows. */
+    toInvoice: (): AppointmentSummary[] => repo.listAppointments(db, { uninvoiced: true }).map(toSummary),
+
     /** Creates or updates. Same id twice (double click) = one appointment. */
     save: (input: AppointmentInput): SaveResult => write(input),
 

@@ -8,7 +8,7 @@ import { UserError } from '../core/errors'
 import { SettingsSchema, defaultSettings, type Settings } from '../core/settings'
 import { startScheduler } from '../core/scheduler'
 import { t } from '../core/texts/fr'
-import { backupDb, listBackups, pruneBackups, restoreFiles } from './db/backup'
+import { backupDb, checkBackup, listBackups, pruneBackups, restoreFiles } from './db/backup'
 import { CHANGE_SEQ, openDb, tx } from './db/client'
 import { allSettings, appendEvent, getSetting, insertAttachment, putSetting } from './db/core/repo'
 import { exportAll } from './db/export'
@@ -26,6 +26,7 @@ import { setupPayments } from '../modules/payments/main'
 import { setupServices } from '../modules/services/main'
 import { seed } from './seed'
 import { importWithBackup, keepLocal, push, releaseLock, syncStatus, takeLock } from './files/sync'
+import { chooseFolder } from './dialogs'
 import { handle, listenIpc } from './ipc'
 
 // Dev and tests never touch the real data folder.
@@ -64,9 +65,8 @@ async function start() {
   const customers = setupCustomers(db, bus, attachmentsDir)
   const services = setupServices(db)
   const choosePdfDir = async () => {
-    const r = await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'] })
-    const dir = r.filePaths[0]
-    if (r.canceled || !dir) return null
+    const dir = await chooseFolder()
+    if (!dir) return null
     device.pdfDir = dir
     saveDevice(dataDir, device)
     return dir
@@ -145,12 +145,23 @@ async function start() {
     status: syncStatus(local, device),
     openedElsewhere,
   })
-  const importAndRelaunch = async () => {
-    remember(await importWithBackup(local, device, device.backupDir ?? safetyDir))
+  /** Runs a step that closes the database, then always restarts: a failure after closing would leave the app without data. */
+  const swapAndRelaunch = async (swap: () => Promise<void> | void) => {
+    try {
+      await swap()
+    } catch (e) {
+      if (db.$client.open) throw e // failed before closing: the app keeps working and shows the error
+      console.error('[swap]', e)
+      dialog.showErrorBox(t.app.name, e instanceof UserError ? e.message : t.errors.unexpected)
+    }
     app.relaunch()
     app.exit(0)
     return null
   }
+  const importAndRelaunch = () =>
+    swapAndRelaunch(async () =>
+      remember(await importWithBackup(local, device, device.backupDir ?? safetyDir)),
+    )
 
   handle('settings.get', readSettings)
   handle('settings.update', (input) => {
@@ -191,37 +202,34 @@ async function start() {
     return { dir: device.backupDir, last, stale, error: lastBackupError }
   })
   handle('backup.chooseDir', async () => {
-    const r = await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'] })
-    const dir = r.filePaths[0]
-    if (r.canceled || !dir) return null
+    const dir = await chooseFolder()
+    if (!dir) return null
     device.backupDir = dir
     saveDevice(dataDir, device)
     return dir
   })
   handle('backup.now', runBackup)
   handle('backup.list', () => (device.backupDir ? listBackups(device.backupDir) : []))
-  handle('backup.restore', async ({ file }) => {
-    const dir = requireBackupDir()
-    await backupDb(db, dir, attachmentsDir) // safety copy of the current data
-    db.$client.close()
-    restoreFiles(join(dir, file), dbFile, join(dir, 'attachments'), attachmentsDir)
-    app.relaunch()
-    app.exit(0)
-    return null
-  })
+  handle('backup.restore', ({ file }) =>
+    swapAndRelaunch(async () => {
+      const dir = requireBackupDir()
+      checkBackup(join(dir, file))
+      await backupDb(db, dir, attachmentsDir) // safety copy of the current data
+      db.$client.close()
+      restoreFiles(join(dir, file), dbFile, join(dir, 'attachments'), attachmentsDir)
+    }),
+  )
   handle('data.export', async () => {
-    const r = await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'] })
-    const dir = r.filePaths[0]
-    if (r.canceled || !dir) return null
+    const dir = await chooseFolder()
+    if (!dir) return null
     const out = exportAll(db, dir)
     void shell.openPath(out)
     return out
   })
   handle('sync.status', syncView)
   handle('sync.chooseDir', async () => {
-    const r = await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'] })
-    const dir = r.filePaths[0]
-    if (r.canceled || !dir) return syncView()
+    const dir = await chooseFolder()
+    if (!dir) return syncView()
     releaseLock(device)
     // New folder: nothing synced yet. Data typed on this computer counts as a change, so it is never silently replaced.
     const untouched = Number(getSetting(db, CHANGE_SEQ) ?? 0) === 0

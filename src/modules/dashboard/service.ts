@@ -123,9 +123,7 @@ export function createDashboardService(deps: DashboardDeps) {
         todo: {
           reminders: unpaidDocs.filter((x) => x.reminder),
           drafts,
-          appointments: deps.appointments
-            .list({ from: '2000-01-01T00:00:00.000Z', to: now().toISOString() })
-            .filter((a) => a.status === 'done' && !a.invoiceId),
+          appointments: deps.appointments.toInvoice(),
         },
         months,
         topServices: deps.invoicing.topServices(monthStart(month, -11), to, 5),

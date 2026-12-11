@@ -60,8 +60,11 @@ export function replaceServices(db: Db, appointmentId: string, lines: NewService
   )
 }
 
-/** Appointments starting in [from, to) (ISO UTC), or all of a vehicle, oldest first. */
-export const listAppointments = (db: Db, f: { from?: string; to?: string; vehicleId?: string }) =>
+/** Appointments starting in [from, to) (ISO UTC), all of a vehicle, or all done without an invoice; oldest first. */
+export const listAppointments = (
+  db: Db,
+  f: { from?: string; to?: string; vehicleId?: string; uninvoiced?: boolean },
+) =>
   db
     .select()
     .from(appointments)
@@ -71,6 +74,7 @@ export const listAppointments = (db: Db, f: { from?: string; to?: string; vehicl
         f.from ? gte(appointments.startsAt, f.from) : undefined,
         f.to ? lt(appointments.startsAt, f.to) : undefined,
         f.vehicleId ? eq(appointments.vehicleId, f.vehicleId) : undefined,
+        f.uninvoiced ? and(eq(appointments.status, 'done'), isNull(appointments.invoiceId)) : undefined,
       ),
     )
     .orderBy(asc(appointments.startsAt))

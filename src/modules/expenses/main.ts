@@ -19,6 +19,7 @@ export function setupExpenses(db: Db, bus: Bus, settings: () => Settings, attach
   const svc = createExpensesService(db, bus, settings)
 
   /** Copies the chosen receipt into the data folder (images resized like photos, PDF as is). */
+  // shortcut: a receipt picked then not saved stays in attachments/ (and its backups); add a cleanup if the folder grows.
   const chooseReceipt = async (): Promise<Receipt | null> => {
     const r = await dialog.showOpenDialog({
       properties: ['openFile'],

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { copyFileSync, existsSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { copyFileSync, existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { ManifestSchema, type Manifest, type SyncSide, type SyncStatus } from '../../core/contract'
@@ -21,6 +21,14 @@ const paths = (dir: string) => ({
   attachments: join(dir, 'attachments'),
 })
 const sha256 = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex')
+/** The status is checked every minute: re-hash the synced snapshot only when its size or date changes. */
+let lastHash: { key: string; hash: string } | null = null
+function snapshotHash(file: string) {
+  const s = statSync(file)
+  const key = `${file}|${s.size}|${s.mtimeMs}`
+  if (lastHash?.key !== key) lastHash = { key, hash: sha256(file) }
+  return lastHash.hash
+}
 const LockSchema = z.object({ deviceId: z.string(), deviceName: z.string(), at: z.string() })
 
 /** Parsed manifest; 'invalid' while the cloud client is still writing it; null when nothing was ever synced. */
@@ -37,11 +45,15 @@ export function readManifest(dir: string): Manifest | 'invalid' | null {
   return parsed.success ? parsed.data : 'invalid'
 }
 
-/** True when snapshot.db and every attachment listed in the manifest have fully arrived. */
-function isComplete(dir: string, m: Manifest, snapshot = paths(dir).snapshot): boolean {
+/**
+ * True when snapshot.db and every attachment listed in the manifest have fully arrived.
+ * `copy`: a local copy about to be imported, always fully hashed.
+ */
+function isComplete(dir: string, m: Manifest, copy?: string): boolean {
+  const snapshot = copy ?? paths(dir).snapshot
   return (
     existsSync(snapshot) &&
-    sha256(snapshot) === m.sha256 &&
+    (copy ? sha256(copy) : snapshotHash(snapshot)) === m.sha256 &&
     m.attachments.every((a) => existsSync(join(paths(dir).attachments, a)))
   )
 }

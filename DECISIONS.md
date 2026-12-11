@@ -100,3 +100,11 @@ Chaque choix important, avec sa raison. Format : date — décision — raison.
 70. **Export .ics** : ouvre le fichier avec l'agenda par défaut (un clic pour l'ajouter), sans fenêtre « Enregistrer sous ».
 71. **Historique des services du véhicule** = ses rendez-vous (date, services, statut), sur la fiche véhicule, avec « Nouveau rendez-vous ».
 72. **Bogue corrigé avant livraison** : la barre oblique inverse n'était pas échappée dans le .ics ; test ajouté.
+
+## Étape i — Dépenses
+
+73. **Catégories dans une table** (`expense_categories`) comme les tailles, et non dans `settings` : une dépense garde sa catégorie même renommée ou enlevée. Écart avec ARCHITECTURE §réglages corrigé.
+74. **Éditeur de liste partagé** (`src/renderer/NamesEditor.tsx`) pour les tailles et les catégories : même écran, même comportement, moins de code.
+75. **Ajouter seulement** (tableau des écrans : « Ajouter avec reçu ») : pas de modification ni de suppression d'une dépense. À confirmer.
+76. **Totaux par année** (sélecteur d'année) : par catégorie (du plus grand au plus petit) et par mois (12 mois, zéros compris).
+77. **Mode de paiement** : même liste que les paiements (comptant, Interac, carte, virement, chèque).

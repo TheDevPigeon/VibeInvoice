@@ -14,17 +14,20 @@
 
 - **g. Paiements** (2026-12-11) : écran Paiements (liste + formulaire) et section paiements sur chaque facture, soumission et note de crédit ; paiement partiel/complet (statuts Partiellement payée / Payée), dépassement du solde refusé, acompte sur soumission (déduit à la finalisation de la facture), remboursement sur note de crédit ; modes comptant, Interac, carte, virement, chèque ; double clic sans doublon. 84 tests Vitest + 6 parcours Playwright. Validée.
 
-- **h. Rendez-vous** (2026-12-11) : calendrier jour/semaine/mois (FullCalendar, heure de Montréal) ; créer en cliquant sur un créneau, déplacer en glissant ; client, véhicule, services et forfaits, début, durée (somme par défaut), statut, notes ; avertissement de chevauchement et de date passée (confirmer quand même) ; notification la veille + « Copier le message de rappel » ; « Créer la facture » quand terminé ; acompte sur un rendez-vous, déduit de sa facture ; export .ics ; historique des services et « Nouveau rendez-vous » sur la fiche véhicule ; « Nouveau rendez-vous » sur la fiche client. 94 tests Vitest + 7 parcours Playwright. En attente de validation.
+- **h. Rendez-vous** (2026-12-11) : calendrier jour/semaine/mois (FullCalendar, heure de Montréal) ; créer en cliquant sur un créneau, déplacer en glissant ; client, véhicule, services et forfaits, début, durée (somme par défaut), statut, notes ; avertissement de chevauchement et de date passée (confirmer quand même) ; notification la veille + « Copier le message de rappel » ; « Créer la facture » quand terminé ; acompte sur un rendez-vous, déduit de sa facture ; export .ics ; historique des services et « Nouveau rendez-vous » sur la fiche véhicule ; « Nouveau rendez-vous » sur la fiche client. 94 tests Vitest + 7 parcours Playwright. Validée.
+
+- **i. Dépenses** (2026-12-11) : écran Dépenses : ajouter (date, fournisseur, catégorie, montant taxes incluses, TPS/TVQ si inscrit, mode, note, reçu image ou PDF copié localement), liste par année, totaux par catégorie et par mois, catégories modifiables (préremplies : produits, matériel, véhicule et essence, assurance, publicité, logiciels, autres). 99 tests Vitest + 8 parcours Playwright. En attente de validation.
 
 ## En cours
-- Rien. Prochaine étape après validation : **i. Dépenses**.
+- Rien. Prochaine étape après validation : **j. Tableau de bord et exports**.
 
 ## Reste
-i. Dépenses · j. Tableau de bord et exports · k. Emballage (copier `src/main/db/migrations` dans les ressources de l'installateur)
+j. Tableau de bord et exports · k. Emballage (copier `src/main/db/migrations` dans les ressources de l'installateur)
 
 ## Non vérifié
 - Lancement réel sur Mac et Windows : testé seulement sous Linux (conteneur). À vérifier sur tes postes.
 
 ## Questions ouvertes
 - Corriger ou annuler un paiement mal saisi : à ajouter ? (DECISIONS 62)
+- Modifier ou supprimer une dépense : à ajouter ? (DECISIONS 75)
 - Loi 25 (export et anonymisation d'un client) : reportée à plus tard (DECISIONS 47).

@@ -43,6 +43,9 @@ export function insertAttachment(db: Db, row: Omit<AttachmentRow, 'createdAt' | 
     .run()
 }
 
+export const getAttachment = (db: Db, id: string) =>
+  db.select().from(attachments).where(eq(attachments.id, id)).get()
+
 export const attachmentsOf = (db: Db, ownerType: AttachmentRow['ownerType'], ownerId: string) =>
   db
     .select()

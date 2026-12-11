@@ -43,6 +43,13 @@
       "when": 1796952147681,
       "tag": "0005_appointments",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796953560987,
+      "tag": "0006_expenses",
+      "breakpoints": true
     }
   ]
 }

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { t } from '../../../core/texts/fr'
 import { invoke } from '../../../renderer/api'
+import { NamesEditor } from '../../../renderer/NamesEditor'
 import { useAction } from '../../../renderer/useAction'
 import { formatCents } from '../../../shared/money'
-import type { Size } from '../../customers/contract'
 import type { Package, Service } from '../contract'
 
 const s = t.services
@@ -100,75 +100,15 @@ export function ServicesPage() {
           </ul>
         )}
       </section>
-      <SizesSection />
+      <NamesEditor
+        title={s.sizes}
+        note={s.sizeNote}
+        nameLabel={s.sizeName}
+        addLabel={s.addSize}
+        load={() => invoke('vehicles.sizes')}
+        save={(id, name) => invoke('sizes.save', { id, name })}
+        archive={(id, archived) => invoke('sizes.archive', { id, archived })}
+      />
     </div>
-  )
-}
-
-/** Add, rename, remove (archive) and restore vehicle sizes. */
-function SizesSection() {
-  const [sizes, setSizes] = useState<Size[]>([])
-  const [names, setNames] = useState<Record<string, string>>({})
-  const [newName, setNewName] = useState('')
-  const { busy, message, setMessage, run } = useAction()
-
-  useEffect(() => {
-    invoke('vehicles.sizes').then(setSizes, (e: Error) => setMessage(e.message))
-  }, [setMessage])
-
-  const save = (id: string, name: string) =>
-    run(async () => {
-      setSizes(await invoke('sizes.save', { id, name }))
-      return t.common.saved
-    })
-
-  return (
-    <section className="space-y-2">
-      <h2 className="text-lg font-semibold">{s.sizes}</h2>
-      <p className="text-sm text-neutral-500">{s.sizeNote}</p>
-      {message && <p role="status">{message}</p>}
-      <ul className="space-y-2">
-        {sizes.map((size) => (
-          <li key={size.id} className="flex items-center gap-2">
-            <input
-              aria-label={s.sizeName}
-              value={names[size.id] ?? size.name}
-              onChange={(e) => setNames({ ...names, [size.id]: e.target.value })}
-            />
-            <button disabled={busy} onClick={() => save(size.id, names[size.id] ?? size.name)}>
-              {s.rename}
-            </button>
-            <button
-              disabled={busy}
-              onClick={() =>
-                run(async () => {
-                  setSizes(await invoke('sizes.archive', { id: size.id, archived: !size.archivedAt }))
-                })
-              }
-            >
-              {size.archivedAt ? s.restore : s.remove}
-            </button>
-            {size.archivedAt && <span className="text-amber-700">({s.archived})</span>}
-          </li>
-        ))}
-      </ul>
-      <form
-        className="flex items-center gap-2"
-        onSubmit={(e) => {
-          e.preventDefault()
-          void save(crypto.randomUUID(), newName).then(() => setNewName(''))
-        }}
-      >
-        <input
-          aria-label={s.sizeName}
-          placeholder={s.sizeName}
-          value={newName}
-          onChange={(e) => setNewName(e.target.value)}
-        />
-        <button type="submit" disabled={busy}>
-          {s.addSize}
-        </button>
-      </form>
-    </section>
   )
 }

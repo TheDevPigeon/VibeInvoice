@@ -102,7 +102,7 @@ La base est copiée d'un poste à l'autre : **tout ce qui dépend du poste reste
   "baseVersion": 12, "syncedChangeSeq": 4031 }
 ```
 
-Dans la base (`settings`) : entreprise, logo, taxes, seuil, conditions de paiement, préfixe, catégories de dépenses, N sauvegardes à garder.
+Dans la base (`settings`) : entreprise, logo, taxes, seuil, conditions de paiement, préfixe, N sauvegardes à garder. Les catégories de dépenses sont une table (`expense_categories`).
 
 ---
 
@@ -148,6 +148,7 @@ Toutes les tables : `id` (UUID texte), `createdAt`, `updatedAt`, `archivedAt` (n
 - **Note de crédit** : créée depuis une facture finalisée (lignes copiées, modifiables pour un crédit partiel). Total ≤ reste à créditer (+ 1 ¢ par taxe d'écart d'arrondi). Crédit total → facture `cancelled`.
 - **Statut payé** : le service payments appelle `invoicing.addPaid` (même transaction) ; `0 < paid < total` → `partially_paid`, `paid + crédité ≥ total` → `paid` ; `cancelled` reste `cancelled`. Paiement > solde : refusé.
 - **Rendez-vous** (`src/modules/appointments`) : `startsAt` en UTC, saisi et affiché à l'heure de Montréal (`montrealToUtc`/`utcToMontreal`, Temporal) : un changement d'heure ne déplace jamais un rendez-vous. Chevauchement (avec un rendez-vous ni annulé ni absent) ou date passée → avertissements, rien n'est écrit tant qu'ils ne sont pas confirmés ; vérifiés seulement si l'heure ou la durée change. « Créer la facture » (rendez-vous terminé) : brouillon prérempli, `invoiceId` lié, deux clics = la même facture. Acompte sur un rendez-vous planifié ou en cours, sans facture : suit la facture créée (`InvoiceCreated.appointmentId`). Rappel : notification la veille (tâche horaire, une fois par rendez-vous via `event_log`) et message à copier. `.ics` : écrit dans `tmp/` puis ouvert avec l'agenda par défaut (heures UTC, texte échappé, lignes pliées à 75 octets).
+- **Dépenses** (`src/modules/expenses`) : montant total taxes incluses ; TPS/TVQ demandées et gardées seulement si inscrit. Reçu : copié dans `attachments/` dès qu'il est choisi (image redimensionnée comme une photo, PDF vérifié par son en-tête, 50 Mo max), lié à la dépense à l'enregistrement (`attachments`, `ownerType` `expense`) ; le nom renvoyé par l'écran est revérifié (empreinte + existence). Totaux par catégorie et par mois calculés à partir des lignes de l'année. Catégories : liste modifiable (ajouter, renommer, enlever = archiver), préremplie par la migration 0006.
 - **Paiements** (`src/modules/payments`) : un seul formulaire ; le type dépend du document choisi. Facture finalisée → paiement. Soumission finalisée non refusée ni convertie, ou rendez-vous → acompte (≤ total − acomptes déjà reçus), rattaché à la facture issue de la soumission (`InvoiceCreated`) et déduit à sa finalisation (`InvoiceSent` ; acomptes > total → finalisation refusée, aucun numéro pris). Note de crédit finalisée → remboursement (≤ reste de la note et ≤ payé sur la facture), stocké en négatif. L'identifiant vient de l'écran : un double clic n'enregistre qu'un paiement.
 - **En retard** : calculé (`status ∈ {sent, partially_paid}` et `dueOn < aujourd'hui Montréal`), jamais stocké.
 - **Annulée** : une facture envoyée est annulée par une note de crédit du montant total.

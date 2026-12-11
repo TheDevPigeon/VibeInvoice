@@ -1,5 +1,6 @@
 import type { AppointmentsService } from '../modules/appointments/service'
 import type { CustomersService } from '../modules/customers/service'
+import type { ExpensesService } from '../modules/expenses/service'
 import type { InvoicingService } from '../modules/invoicing/service'
 import type { PaymentsService } from '../modules/payments/service'
 import type { ServicesService } from '../modules/services/service'
@@ -47,6 +48,7 @@ export function seed(
   invoicing: InvoicingService,
   payments: PaymentsService,
   appointments: AppointmentsService,
+  expenses: ExpensesService,
 ) {
   const sizes = customers.sizes()
   if (services.list(false).length === 0)
@@ -59,6 +61,30 @@ export function seed(
     seedDocuments(customers, services, invoicing, payments)
   if (appointments.list({ from: '2000-01-01T00:00:00Z', to: '2100-01-01T00:00:00Z' }).length === 0)
     seedAppointments(customers, services, appointments)
+  const year = Number(todayInMontreal().slice(0, 4))
+  if (expenses.year(year).rows.length === 0) seedExpenses(expenses, year)
+}
+
+/** 20 fictive expenses spread over the year, without receipts. */
+function seedExpenses(expenses: ExpensesService, year: number) {
+  const categories = expenses.categories()
+  const vendors = ['Fournitures Auto Pro', 'Esso', 'Desjardins Assurances', 'Meta', 'Bureau en Gros']
+  for (let i = 0; i < 20; i++)
+    expenses.record(
+      {
+        id: crypto.randomUUID(),
+        spentOn: `${year}-${String((i % 12) + 1).padStart(2, '0')}-${String((i % 27) + 1).padStart(2, '0')}`,
+        vendor: vendors[i % vendors.length] ?? '',
+        categoryId: categories[i % categories.length]?.id ?? '',
+        totalCents: 2500 + i * 1375,
+        tpsCents: null,
+        tvqCents: null,
+        method: i % 3 ? 'card' : 'interac',
+        receipt: null,
+        note: '',
+      },
+      null,
+    )
 }
 
 /** 10 appointments from 2 days ago to next week: past ones done, one cancelled. */

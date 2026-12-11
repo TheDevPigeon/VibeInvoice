@@ -19,6 +19,7 @@ import { prepareImage } from './files/images'
 import '../modules'
 import { setupCustomers } from '../modules/customers/main'
 import { setupAppointments } from '../modules/appointments/main'
+import { setupExpenses } from '../modules/expenses/main'
 import { setupInvoicing } from '../modules/invoicing/main'
 import { setupPayments } from '../modules/payments/main'
 import { setupServices } from '../modules/services/main'
@@ -86,8 +87,9 @@ async function start() {
     join(dataDir, 'tmp'),
   )
   const payments = setupPayments(db, bus, invoicing.svc, appointments.svc)
+  const expenses = setupExpenses(db, bus, () => readSettings(), attachmentsDir)
   if (process.argv.includes('--seed') && !app.isPackaged)
-    seed(customers, services, invoicing.svc, payments, appointments.svc)
+    seed(customers, services, invoicing.svc, payments, appointments.svc, expenses)
 
   protocol.handle('cea-file', (request) => {
     const name = new URL(request.url).pathname.slice(1)

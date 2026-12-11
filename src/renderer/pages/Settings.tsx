@@ -3,6 +3,7 @@ import type { BackupFile, BackupStatus } from '../../core/contract'
 import type { Settings } from '../../core/settings'
 import { t } from '../../core/texts/fr'
 import { centsToInput, parseDollars } from '../../shared/money'
+import { parsePercent, percentToInput } from '../../shared/tax'
 import { invoke } from '../api'
 
 const s = t.settings
@@ -14,6 +15,9 @@ export function SettingsPage({ onChange }: { onChange: () => void }) {
   const [status, setStatus] = useState<BackupStatus | null>(null)
   const [backups, setBackups] = useState<BackupFile[]>([])
   const [syncDir, setSyncDir] = useState<string | null>(null)
+  const [pdfDir, setPdfDir] = useState<string | null>(null)
+  // Tax rates as typed ("9,975"); parsed on save.
+  const [rates, setRates] = useState<{ code: 'TPS' | 'TVQ'; rate: string; effectiveFrom: string }[]>([])
   const [message, setMessage] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -28,10 +32,12 @@ export function SettingsPage({ onChange }: { onChange: () => void }) {
       (v) => {
         setSettings(v)
         setThreshold(centsToInput(v.smallSupplierThresholdCents))
+        setRates(v.tax.rates.map((r) => ({ ...r, rate: percentToInput(r.rate) })))
       },
       (e: Error) => setMessage(e.message),
     )
     refreshBackups().catch((e: Error) => setMessage(e.message))
+    invoke('pdf.dir').then(setPdfDir, (e: Error) => setMessage(e.message))
   }, [])
 
   /** Disables every button while an action runs: a double click cannot run it twice. */
@@ -51,13 +57,29 @@ export function SettingsPage({ onChange }: { onChange: () => void }) {
   if (!settings) return <p>{message ?? t.common.loading}</p>
   const company = (key: keyof Settings['company'], value: string) =>
     setSettings({ ...settings, company: { ...settings.company, [key]: value } })
+  const tax = (patch: Partial<Settings['tax']>) =>
+    setSettings({ ...settings, tax: { ...settings.tax, ...patch } })
+  const setRate = (i: number, patch: Partial<(typeof rates)[number]>) =>
+    setRates(rates.map((r, j) => (j === i ? { ...r, ...patch } : r)))
 
   const save = (e: FormEvent) => {
     e.preventDefault()
     const cents = parseDollars(threshold)
     if (cents === null) return setMessage(s.thresholdInvalid)
+    const parsedRates: Settings['tax']['rates'] = []
+    for (const r of rates) {
+      const rate = parsePercent(r.rate)
+      if (rate === null || !r.effectiveFrom) return setMessage(s.taxRateInvalid)
+      parsedRates.push({ ...r, rate })
+    }
     void run(async () => {
-      setSettings(await invoke('settings.update', { ...settings, smallSupplierThresholdCents: cents }))
+      setSettings(
+        await invoke('settings.update', {
+          ...settings,
+          smallSupplierThresholdCents: cents,
+          tax: { ...settings.tax, rates: parsedRates },
+        }),
+      )
       return t.common.saved
     })
   }
@@ -94,6 +116,70 @@ export function SettingsPage({ onChange }: { onChange: () => void }) {
               onChange={(e) => company('email', e.target.value)}
             />
           </label>
+        </fieldset>
+        <fieldset className="space-y-3">
+          <legend className="mb-2 text-lg font-semibold">{s.taxes}</legend>
+          <p className="text-sm text-neutral-500">{s.taxHint}</p>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={settings.tax.registered}
+              onChange={(e) => tax({ registered: e.target.checked })}
+            />
+            {s.taxRegistered}
+          </label>
+          <label className={field}>
+            {s.taxEffectiveFrom}
+            <input
+              type="date"
+              value={settings.tax.effectiveFrom}
+              onChange={(e) => tax({ effectiveFrom: e.target.value })}
+            />
+          </label>
+          <label className={field}>
+            {s.tpsNumber}
+            <input value={settings.tax.tpsNumber} onChange={(e) => tax({ tpsNumber: e.target.value })} />
+          </label>
+          <label className={field}>
+            {s.tvqNumber}
+            <input value={settings.tax.tvqNumber} onChange={(e) => tax({ tvqNumber: e.target.value })} />
+          </label>
+          <p>{s.taxRates}</p>
+          {rates.length === 0 && <p className="text-sm text-neutral-500">{s.taxNoRates}</p>}
+          {rates.map((r, i) => (
+            <div key={i} className="flex items-end gap-2">
+              <select
+                aria-label={`${s.taxRates} ${i + 1}`}
+                value={r.code}
+                onChange={(e) => setRate(i, { code: e.target.value as 'TPS' | 'TVQ' })}
+              >
+                <option value="TPS">TPS</option>
+                <option value="TVQ">TVQ</option>
+              </select>
+              <label className={field}>
+                {s.taxRate}
+                <input
+                  inputMode="decimal"
+                  value={r.rate}
+                  onChange={(e) => setRate(i, { rate: e.target.value })}
+                />
+              </label>
+              <label className={field}>
+                {s.taxRateFrom}
+                <input
+                  type="date"
+                  value={r.effectiveFrom}
+                  onChange={(e) => setRate(i, { effectiveFrom: e.target.value })}
+                />
+              </label>
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={() => setRates([...rates, { code: 'TPS', rate: '', effectiveFrom: '' }])}
+          >
+            {s.taxRateAdd}
+          </button>
         </fieldset>
         <fieldset className="space-y-3">
           <legend className="mb-2 text-lg font-semibold">{s.invoicing}</legend>
@@ -133,6 +219,44 @@ export function SettingsPage({ onChange }: { onChange: () => void }) {
           {busy ? t.common.saving : t.common.save}
         </button>
       </form>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">{s.logo}</h2>
+        {settings.logo ? (
+          <img src={`cea-file://attachments/${settings.logo}`} alt={s.logo} className="max-h-20" />
+        ) : (
+          <p className="text-neutral-500">{s.logoNone}</p>
+        )}
+        <button
+          disabled={busy}
+          onClick={() =>
+            run(async () => {
+              const { logo } = await invoke('settings.chooseLogo')
+              setSettings({ ...settings, logo })
+            })
+          }
+        >
+          {s.logoChoose}
+        </button>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">{s.pdfDir}</h2>
+        <p>
+          {s.pdfDir} : <strong>{pdfDir ?? t.common.none}</strong>
+        </p>
+        <button
+          disabled={busy}
+          onClick={() =>
+            run(async () => {
+              const dir = await invoke('pdf.chooseDir')
+              if (dir) setPdfDir(dir)
+            })
+          }
+        >
+          {s.pdfChoose}
+        </button>
+      </section>
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">{t.backup.title}</h2>

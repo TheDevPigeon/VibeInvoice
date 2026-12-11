@@ -53,6 +53,12 @@ export type Photo = {
   originalName: string
   createdAt: string
 }
+/** Shared by the UI, the PDF and other modules. */
+export const customerLabel = (c: { name: string; companyName: string }) =>
+  c.companyName && c.name ? `${c.companyName} (${c.name})` : c.companyName || c.name
+export const vehicleLabel = (v: { year: number | null; make: string; model: string }) =>
+  [v.year, v.make, v.model].filter(Boolean).join(' ')
+
 export type SearchHit =
   | { kind: 'customer'; id: string; title: string; detail: string }
   | { kind: 'vehicle'; id: string; title: string; detail: string }

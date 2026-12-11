@@ -22,6 +22,13 @@
       "when": 1796948213180,
       "tag": "0002_services",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796949111639,
+      "tag": "0003_invoicing",
+      "breakpoints": true
     }
   ]
 }

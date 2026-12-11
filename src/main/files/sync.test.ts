@@ -37,6 +37,7 @@ async function computer(name: string): Promise<Computer> {
       deviceName: name,
       backupDir,
       syncDir,
+      pdfDir: null,
       baseVersion: 0,
       syncedChangeSeq: 0,
     },

@@ -13,6 +13,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { createBus } from '../../core/bus'
 import { UserError } from '../../core/errors'
+import { defaultSettings, SettingsSchema } from '../../core/settings'
 import { t } from '../../core/texts/fr'
 import { toUserError } from '../files/fs'
 import { backupDb, listBackups, pruneBackups, restoreFiles } from './backup'
@@ -77,6 +78,13 @@ test('tx commits and bumps the change counter, or rolls everything back', () => 
   ).toThrow('boom')
   expect(getSetting(db, 'a')).toBe(1)
   expect(getSetting(db, CHANGE_SEQ)).toBe(1)
+})
+
+test('every default setting can be saved and read back', () => {
+  tx(db, () => {
+    for (const [key, value] of Object.entries(defaultSettings)) putSetting(db, key, value)
+  })
+  expect(SettingsSchema.parse({ ...defaultSettings, ...allSettings(db) })).toEqual(defaultSettings)
 })
 
 test('a failing listener rolls back the action and its event', () => {

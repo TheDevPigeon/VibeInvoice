@@ -4,6 +4,7 @@ import { registeredModules } from '../core/registry'
 import { t } from '../core/texts/fr'
 import '../modules'
 import { customersRoute } from '../modules/customers/ui'
+import { documentsRoute } from '../modules/invoicing/ui'
 import { servicesRoute } from '../modules/services/ui'
 import { invoke } from './api'
 import { SettingsPage } from './pages/Settings'
@@ -12,9 +13,13 @@ import { SyncBanner } from './SyncBanner'
 
 const settingsItem = { label: t.nav.settings, path: 'settings', order: 1000 }
 /** Each module's pages, by hash path. One line per module with screens. */
-const moduleRoutes = [customersRoute, servicesRoute]
+const moduleRoutes = [customersRoute, documentsRoute, servicesRoute]
 /** Cmd/Ctrl+N creates what the current page lists. */
-const newPaths: Record<string, string> = { services: '#/services/new', packages: '#/packages/new' }
+const newPaths: Record<string, string> = {
+  services: '#/services/new',
+  packages: '#/packages/new',
+  documents: '#/documents/new/invoice',
+}
 
 function useHashPath() {
   const read = () => location.hash.replace(/^#\/?/, '')

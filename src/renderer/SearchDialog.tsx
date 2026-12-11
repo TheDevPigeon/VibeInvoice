@@ -1,16 +1,21 @@
 import { forwardRef, useEffect, useState } from 'react'
 import { t } from '../core/texts/fr'
 import type { SearchHit } from '../modules/customers/contract'
+import type { DocumentHit } from '../modules/invoicing/contract'
 import { invoke } from './api'
 
-/** Cmd/Ctrl+K: customers and plates. */
+/** Cmd/Ctrl+K: customers, plates and document numbers. */
 export const SearchDialog = forwardRef<HTMLDialogElement>(function SearchDialog(_props, ref) {
   const [q, setQ] = useState('')
-  const [hits, setHits] = useState<SearchHit[]>([])
+  const [hits, setHits] = useState<(SearchHit | DocumentHit)[]>([])
   useEffect(() => {
     let current = true
     const timer = setTimeout(
-      () => invoke('search.quick', { q }).then((h) => current && setHits(h), console.error),
+      () =>
+        Promise.all([invoke('search.quick', { q }), invoke('documents.search', { q })]).then(
+          ([people, documents]) => current && setHits([...people, ...documents]),
+          console.error,
+        ),
       120,
     )
     return () => {
@@ -45,7 +50,7 @@ export const SearchDialog = forwardRef<HTMLDialogElement>(function SearchDialog(
             <li key={`${h.kind}-${h.id}`}>
               <a
                 className="block rounded px-2 py-1 hover:bg-neutral-100 dark:hover:bg-neutral-800"
-                href={`#/${h.kind === 'customer' ? 'customers' : 'vehicles'}/${h.id}`}
+                href={`#/${{ customer: 'customers', vehicle: 'vehicles', document: 'documents' }[h.kind]}/${h.id}`}
                 onClick={close}
               >
                 <span className="font-medium">{h.title}</span>

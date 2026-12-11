@@ -10,6 +10,7 @@ const DeviceSchema = z.object({
   deviceName: z.string(),
   backupDir: z.string().nullable().default(null),
   syncDir: z.string().nullable().default(null),
+  pdfDir: z.string().nullable().default(null),
   /** Last sync version this computer pushed or imported. */
   baseVersion: z.number().int().default(0),
   /** Value of the database change counter at that moment: anything above it is a local change. */

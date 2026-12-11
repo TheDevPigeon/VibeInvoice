@@ -34,6 +34,9 @@ export type SyncView = {
 interface CoreChannels {
   'settings.get': { input: undefined; output: Settings }
   'settings.update': { input: Settings; output: Settings }
+  'settings.chooseLogo': { input: undefined; output: Settings }
+  'pdf.dir': { input: undefined; output: string | null }
+  'pdf.chooseDir': { input: undefined; output: string | null }
   'backup.status': { input: undefined; output: BackupStatus }
   'backup.chooseDir': { input: undefined; output: string | null }
   'backup.now': { input: undefined; output: string }
@@ -57,6 +60,9 @@ export const BACKUP_NAME = /^cea-\d{8}-\d{6}(-\d{3})?\.db$/ // milliseconds sinc
 export const coreInputs: Inputs<keyof CoreChannels> = {
   'settings.get': z.undefined(),
   'settings.update': SettingsSchema,
+  'settings.chooseLogo': z.undefined(),
+  'pdf.dir': z.undefined(),
+  'pdf.chooseDir': z.undefined(),
   'backup.status': z.undefined(),
   'backup.chooseDir': z.undefined(),
   'backup.now': z.undefined(),

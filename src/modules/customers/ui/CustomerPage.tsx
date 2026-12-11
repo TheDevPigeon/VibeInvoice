@@ -3,6 +3,7 @@ import { t } from '../../../core/texts/fr'
 import { invoke } from '../../../renderer/api'
 import { useAction } from '../../../renderer/useAction'
 import type { Customer, CustomerInput, Size, Vehicle } from '../contract'
+import { CustomerDocuments } from '../../invoicing/ui/CustomerDocuments'
 import { CustomerForm, emptyVehicle, VehicleForm } from './forms'
 
 const c = t.customers
@@ -77,6 +78,8 @@ export function CustomerPage({ id }: { id: string }) {
       </div>
       {message && <p role="status">{message}</p>}
       <CustomerForm key={customer.id} value={customer} busy={busy} onSave={save} />
+
+      <CustomerDocuments customerId={id} />
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">{c.vehicles}</h2>

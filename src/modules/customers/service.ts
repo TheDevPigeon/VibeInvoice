@@ -6,6 +6,7 @@ import { archiveAttachment, attachmentsOf, insertAttachment } from '../../main/d
 import * as repo from '../../main/db/customers/repo'
 import { attachmentUrl, type StoredFile } from '../../main/files/attachments'
 import { normalize, searchText } from '../../shared/text'
+import { customerLabel, vehicleLabel } from './contract'
 import type {
   Customer,
   CustomerInput,
@@ -39,10 +40,6 @@ const toTreatment = (r: repo.TreatmentRow): Treatment => ({
   nextMaintenanceOn: r.nextMaintenanceOn,
   notes: r.notes,
 })
-export const customerLabel = (c: { name: string; companyName: string }) =>
-  c.companyName && c.name ? `${c.companyName} (${c.name})` : c.companyName || c.name
-export const vehicleLabel = (v: { year: number | null; make: string; model: string }) =>
-  [v.year, v.make, v.model].filter(Boolean).join(' ')
 
 /** Public API of the Clients module. Other modules use this, never the tables. */
 export function createCustomersService(db: Db, bus: Bus) {

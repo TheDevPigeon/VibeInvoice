@@ -51,10 +51,12 @@ declare module '../../core/contract' {
     'services.get': { input: { id: string }; output: Service }
     'services.save': { input: ServiceInput; output: Service }
     'services.archive': { input: { id: string; archived: boolean }; output: Service }
+    'services.line': { input: { serviceId: string; sizeId: string | null }; output: ServiceLine }
     'packages.list': { input: { archived: boolean }; output: Package[] }
     'packages.get': { input: { id: string }; output: Package }
     'packages.save': { input: PackageInput; output: Package }
     'packages.archive': { input: { id: string; archived: boolean }; output: Package }
+    'packages.lines': { input: { packageId: string; sizeId: string | null }; output: ServiceLine[] }
   }
 }
 
@@ -66,17 +68,21 @@ export const servicesInputs: Inputs<
   | 'services.get'
   | 'services.save'
   | 'services.archive'
+  | 'services.line'
   | 'packages.list'
   | 'packages.get'
   | 'packages.save'
   | 'packages.archive'
+  | 'packages.lines'
 > = {
   'services.list': list,
   'services.get': z.object({ id }),
   'services.save': ServiceInput,
   'services.archive': archive,
+  'services.line': z.object({ serviceId: id, sizeId: id.nullable() }),
   'packages.list': list,
   'packages.get': z.object({ id }),
   'packages.save': PackageInput,
   'packages.archive': archive,
+  'packages.lines': z.object({ packageId: id, sizeId: id.nullable() }),
 }

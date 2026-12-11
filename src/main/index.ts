@@ -10,13 +10,15 @@ import { startScheduler } from '../core/scheduler'
 import { t } from '../core/texts/fr'
 import { backupDb, listBackups, pruneBackups, restoreFiles } from './db/backup'
 import { CHANGE_SEQ, openDb, tx } from './db/client'
-import { allSettings, appendEvent, getSetting, putSetting } from './db/core/repo'
+import { allSettings, appendEvent, getSetting, insertAttachment, putSetting } from './db/core/repo'
 import { exportAll } from './db/export'
 import { migrateWithBackup } from './db/migrate'
 import { loadDevice, saveDevice, type Device } from './device'
-import { ATTACHMENT_NAME } from './files/attachments'
+import { ATTACHMENT_NAME, storeFile } from './files/attachments'
+import { prepareImage } from './files/images'
 import '../modules'
 import { setupCustomers } from '../modules/customers/main'
+import { setupInvoicing } from '../modules/invoicing/main'
 import { setupServices } from '../modules/services/main'
 import { seed } from './seed'
 import { importWithBackup, keepLocal, push, releaseLock, syncStatus, takeLock } from './files/sync'
@@ -53,6 +55,24 @@ async function start() {
   const bus = createBus((type, module, payload) => appendEvent(db, type, module, payload))
   const customers = setupCustomers(db, bus, attachmentsDir)
   const services = setupServices(db)
+  const choosePdfDir = async () => {
+    const r = await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'] })
+    const dir = r.filePaths[0]
+    if (r.canceled || !dir) return null
+    device.pdfDir = dir
+    saveDevice(dataDir, device)
+    return dir
+  }
+  const invoicing = setupInvoicing(
+    db,
+    bus,
+    { customers, settings: () => readSettings() },
+    {
+      attachmentsDir,
+      tmpDir: join(dataDir, 'tmp'),
+      pdfDir: async () => device.pdfDir ?? (await choosePdfDir()),
+    },
+  )
   if (process.argv.includes('--seed') && !app.isPackaged) seed(customers, services)
 
   protocol.handle('cea-file', (request) => {
@@ -120,6 +140,31 @@ async function start() {
     })
     return readSettings()
   })
+  handle('settings.chooseLogo', async () => {
+    const r = await dialog.showOpenDialog({
+      properties: ['openFile'],
+      filters: [{ name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'] }],
+    })
+    const path = r.filePaths[0]
+    if (r.canceled || !path) return readSettings()
+    const image = prepareImage(path)
+    const file = storeFile(image.bytes, image.ext, image.mimeType, image.name, attachmentsDir)
+    const logo = `${file.sha256}.${image.ext}`
+    tx(db, () => {
+      insertAttachment(db, {
+        id: crypto.randomUUID(),
+        ...file,
+        ownerType: 'company',
+        ownerId: 'company',
+        label: 'logo',
+      })
+      putSetting(db, 'logo', logo)
+      bus.emit('core', 'SettingsChanged', {})
+    })
+    return readSettings()
+  })
+  handle('pdf.dir', () => device.pdfDir)
+  handle('pdf.chooseDir', choosePdfDir)
   handle('backup.status', () => {
     const last = device.backupDir ? (listBackups(device.backupDir)[0]?.at ?? null) : null
     const stale = !last || Date.now() - Date.parse(last) > 7 * DAY
@@ -183,6 +228,7 @@ async function start() {
   listenIpc()
 
   startScheduler([
+    ...invoicing.jobs,
     {
       id: 'backup.daily',
       run: async () => {

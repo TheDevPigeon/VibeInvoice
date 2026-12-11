@@ -122,7 +122,7 @@ Toutes les tables : `id` (UUID texte), `createdAt`, `updatedAt`, `archivedAt` (n
 | `service_prices` | `serviceId`, `sizeId`, `priceCents` — unique (`serviceId`, `sizeId`) |
 | `packages` ¹ | forfait : `name`, `description?`, `items` JSON `[{serviceId, quantity}]` (ordre = position) |
 | `appointments` | `customerId`, `vehicleId`, `startsAt` (UTC), `durationMin`, `status` (`planned`\|`in_progress`\|`done`\|`cancelled`\|`no_show`), `notes?`, `invoiceId?` |
-| `appointment_services` | `appointmentId`, `serviceId?`, `description`, `quantity`, `unitPriceCents`, `durationMin`, `position` |
+| `appointment_services` | `appointmentId`, `serviceId?`, `description`, `quantity`, `unitPriceCents`, `durationMin`, `taxable`, `position` |
 | `invoices` | soumissions, factures et notes de crédit (une table, voir DECISIONS 48) : `kind` (`quote`\|`invoice`\|`credit_note`), `status` (`draft`\|`sent`\|`accepted`\|`declined`\|`partially_paid`\|`paid`\|`cancelled`), `numberYear`/`numberSeq`/`number` (attribués à la finalisation, unique par type et année), `customerId`, `vehicleId?`, `quoteId?`, `creditedInvoiceId?`, `issuedOn?`, `dueOn?`, `subtotalCents`, `discountCents`, `taxableBaseCents`, `tpsCents`, `tvqCents`, `totalCents`, `paidCents`, `creditedCents`, `taxSnapshot` JSON, `billingSnapshot` JSON, `notes` |
 | `invoice_lines` | `invoiceId`, `position`, `serviceId?`, `description`, `quantity` (entier), `unitPriceCents`, `discountType?` (`amount`\|`percent`), `discountValue` (cents, ou millièmes de % : 10 % = 10000), `taxable`, `lineTotalCents`. Brouillon modifié → anciennes lignes archivées. |
 | `payments` | `invoiceId?`, `appointmentId?` (étape h), `quoteId?` (acompte), `creditNoteId?` (remboursement), `receivedOn`, `amountCents` (négatif = remboursement), `method` (`cash`\|`interac`\|`card`\|`transfer`\|`cheque`), `reference?`, `note?` |
@@ -147,7 +147,8 @@ Toutes les tables : `id` (UUID texte), `createdAt`, `updatedAt`, `archivedAt` (n
 - **Taxes** : appliquées seulement si `tax.registered` **et** `issuedOn ≥ tax.effectiveFrom` ; taux = dernier taux de chaque taxe en vigueur à `issuedOn`. Une note de crédit reprend les taxes de la facture qu'elle crédite.
 - **Note de crédit** : créée depuis une facture finalisée (lignes copiées, modifiables pour un crédit partiel). Total ≤ reste à créditer (+ 1 ¢ par taxe d'écart d'arrondi). Crédit total → facture `cancelled`.
 - **Statut payé** : le service payments appelle `invoicing.addPaid` (même transaction) ; `0 < paid < total` → `partially_paid`, `paid + crédité ≥ total` → `paid` ; `cancelled` reste `cancelled`. Paiement > solde : refusé.
-- **Paiements** (`src/modules/payments`) : un seul formulaire ; le type dépend du document choisi. Facture finalisée → paiement. Soumission finalisée non refusée ni convertie → acompte (≤ total − acomptes déjà reçus), rattaché à la facture issue de la soumission (`InvoiceCreated`) et déduit à sa finalisation (`InvoiceSent` ; acomptes > total → finalisation refusée, aucun numéro pris). Note de crédit finalisée → remboursement (≤ reste de la note et ≤ payé sur la facture), stocké en négatif. L'identifiant vient de l'écran : un double clic n'enregistre qu'un paiement.
+- **Rendez-vous** (`src/modules/appointments`) : `startsAt` en UTC, saisi et affiché à l'heure de Montréal (`montrealToUtc`/`utcToMontreal`, Temporal) : un changement d'heure ne déplace jamais un rendez-vous. Chevauchement (avec un rendez-vous ni annulé ni absent) ou date passée → avertissements, rien n'est écrit tant qu'ils ne sont pas confirmés ; vérifiés seulement si l'heure ou la durée change. « Créer la facture » (rendez-vous terminé) : brouillon prérempli, `invoiceId` lié, deux clics = la même facture. Acompte sur un rendez-vous planifié ou en cours, sans facture : suit la facture créée (`InvoiceCreated.appointmentId`). Rappel : notification la veille (tâche horaire, une fois par rendez-vous via `event_log`) et message à copier. `.ics` : écrit dans `tmp/` puis ouvert avec l'agenda par défaut (heures UTC, texte échappé, lignes pliées à 75 octets).
+- **Paiements** (`src/modules/payments`) : un seul formulaire ; le type dépend du document choisi. Facture finalisée → paiement. Soumission finalisée non refusée ni convertie, ou rendez-vous → acompte (≤ total − acomptes déjà reçus), rattaché à la facture issue de la soumission (`InvoiceCreated`) et déduit à sa finalisation (`InvoiceSent` ; acomptes > total → finalisation refusée, aucun numéro pris). Note de crédit finalisée → remboursement (≤ reste de la note et ≤ payé sur la facture), stocké en négatif. L'identifiant vient de l'écran : un double clic n'enregistre qu'un paiement.
 - **En retard** : calculé (`status ∈ {sent, partially_paid}` et `dueOn < aujourd'hui Montréal`), jamais stocké.
 - **Annulée** : une facture envoyée est annulée par une note de crédit du montant total.
 - **Relances** : J-3, J0, J+7 (jamais le jour d'émission). Notification envoyée une seule fois par (facture, étape) : vérifié via `event_log` (`InvoiceReminderNotified`). Rien n'est écrit s'il n'y a rien à notifier (sinon la synchro verrait un faux changement).
@@ -164,12 +165,12 @@ Livrés de façon synchrone dans la transaction de l'émetteur et écrits dans `
 | `CustomerCreated`, `CustomerUpdated`, `CustomerArchived` | customers | — |
 | `VehicleCreated`, `VehicleUpdated`, `AttachmentAdded` | customers | — |
 | `QuoteSent`, `QuoteAccepted` | invoicing | — |
-| `InvoiceCreated` { quoteId?, appointmentId? } | invoicing | payments (rattache les acomptes), appointments (lie `invoiceId`) |
+| `InvoiceCreated` { quoteId?, appointmentId? } | invoicing | payments (rattache les acomptes de la soumission ou du rendez-vous) |
 | `CreditNoteIssued`, `InvoiceReminderNotified` | invoicing | — |
 | `InvoiceSent` | invoicing | payments (applique les acomptes) |
 | `PaymentReceived`, `PaymentRefunded` | payments | — (le solde est mis à jour par appel direct à `invoicing.addPaid`) |
 | `InvoicePaid` | invoicing | — |
-| `AppointmentScheduled`, `AppointmentRescheduled`, `AppointmentStatusChanged`, `AppointmentCompleted` | appointments | — |
+| `AppointmentScheduled`, `AppointmentRescheduled`, `AppointmentStatusChanged`, `AppointmentCompleted`, `AppointmentReminderNotified` | appointments | — |
 | `ExpenseRecorded` | expenses | — |
 | `SettingsChanged`, `TaxRegistrationActivated` | core | — |
 | `BackupCompleted`, `BackupFailed`, `SyncPushed`, `SyncImported`, `SyncConflictDetected` | core | — |
@@ -251,7 +252,7 @@ Commandes prévues : `npm run dev`, `npm test`, `npm run test:e2e`, `npm run lin
 ### Dépendances prévues (chacune justifiée à son étape)
 
 Étape b : `electron`, `electron-vite` (Vite pour main + preload + renderer), `react`, `react-dom`, `typescript`, `better-sqlite3`, `drizzle-orm`, `drizzle-kit`, `zod`, `tailwindcss` + `@tailwindcss/vite`, `vitest`, `@playwright/test`, `eslint` + `typescript-eslint`, `prettier`, `electron-builder`.
-Étape h : un composant calendrier (proposé à ce moment). Étape j : une bibliothèque de graphiques (proposée à ce moment).
+Étape h : `@fullcalendar/react` 7 (calendrier jour/semaine/mois, MIT ; v7 regroupe les vues et le glisser-déposer dans un seul paquet) et `temporal-polyfill` (exigé par FullCalendar 7 ; sert aussi à convertir l'heure de Montréal en UTC, changements d'heure compris). Étape j : une bibliothèque de graphiques (proposée à ce moment).
 Pas de routeur (hash + `switch`), pas de bibliothèque de dates (`Intl`), pas d'UUID (`crypto`), pas de PDF (`printToPDF`), pas d'images (`nativeImage`), pas de husky (`core.hooksPath`).
 
 ---

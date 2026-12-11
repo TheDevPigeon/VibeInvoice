@@ -88,3 +88,15 @@ Chaque choix important, avec sa raison. Format : date — décision — raison.
 61. **Acompte** : refusé sur une soumission brouillon, refusée ou déjà convertie (le paiement va alors sur la facture). Appliqué à la finalisation de la facture ; s'il dépasse le total, la finalisation est refusée.
 62. **Pas de correction ni d'annulation d'un paiement** : non demandé dans le tableau des écrans. Une erreur de saisie se corrige aujourd'hui par une note de crédit + remboursement. À confirmer.
 63. **Seed** : paiements fictifs (2 factures payées, 2 partiellement), d'autres laissées « Envoyée ».
+
+## Étape h — Rendez-vous
+
+64. **Calendrier : FullCalendar 7** (`@fullcalendar/react`) + `temporal-polyfill`. Raison : la spec exige un composant existant ; c'est le plus répandu, MIT, et la v7 gère le fuseau `America/Toronto` sans autre extension. Alternative native : aucune (pas de calendrier jour/semaine/mois dans le navigateur).
+65. **Heure de Montréal partout** (`timeZone: 'America/Toronto'`), quel que soit le fuseau de l'ordinateur. Une heure qui n'existe pas (02 h 30 au printemps) est avancée d'une heure.
+66. **Avertissements, pas des refus** : chevauchement et date passée demandent une confirmation (boîte de dialogue), à la création, à la modification de l'heure et au glisser-déposer. Changer seulement le statut ou les notes ne redemande rien.
+67. **Pas d'archivage d'un rendez-vous** : le statut « Annulé » le libère (non demandé dans le tableau des écrans).
+68. **Lignes d'un rendez-vous** : services et forfaits du catalogue (prix de la taille du véhicule) ; seule la quantité se modifie. Les prix et rabais s'ajustent sur la facture créée. Durée par défaut = somme des durées (60 min sans service).
+69. **« Créer la facture »** ouvre le brouillon prérempli ; l'appel direct `invoicing.save(…, appointmentId)` remplace l'écouteur prévu dans ARCHITECTURE (plus simple, même transaction).
+70. **Export .ics** : ouvre le fichier avec l'agenda par défaut (un clic pour l'ajouter), sans fenêtre « Enregistrer sous ».
+71. **Historique des services du véhicule** = ses rendez-vous (date, services, statut), sur la fiche véhicule, avec « Nouveau rendez-vous ».
+72. **Bogue corrigé avant livraison** : la barre oblique inverse n'était pas échappée dans le .ics ; test ajouté.

@@ -1,3 +1,4 @@
+import { VehicleAppointments } from '../../appointments/ui/VehicleAppointments'
 import { useEffect, useState, type FormEvent } from 'react'
 import { t } from '../../../core/texts/fr'
 import { invoke } from '../../../renderer/api'
@@ -86,6 +87,8 @@ export function VehiclePage({ id }: { id: string }) {
           })
         }
       />
+
+      <VehicleAppointments vehicleId={id} customerId={customer.id} />
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">{v.photos}</h2>

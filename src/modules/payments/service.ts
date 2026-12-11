@@ -2,19 +2,26 @@ import type { Bus } from '../../core/bus'
 import { UserError } from '../../core/errors'
 import { t } from '../../core/texts/fr'
 import { tx, type Db } from '../../main/db/client'
+import { formatDay, todayInMontreal } from '../../shared/dates'
 import * as repo from '../../main/db/payments/repo'
 import { formatCents } from '../../shared/money'
-import type { Document } from '../invoicing/contract'
+import type { AppointmentsService } from '../appointments/service'
 import type { InvoicingService } from '../invoicing/service'
 import type { Payment, PaymentInput } from './contract'
 
 const p = t.payments
 
 /** Public API of the Paiements module. Invoices are read and updated only through the invoicing service. */
-export function createPaymentsService(db: Db, bus: Bus, invoicing: InvoicingService) {
-  // A deposit taken on a quote follows the invoice it becomes…
-  bus.on('InvoiceCreated', ({ id, quoteId }) => {
-    if (quoteId) repo.linkQuoteDeposits(db, quoteId, id)
+export function createPaymentsService(
+  db: Db,
+  bus: Bus,
+  invoicing: InvoicingService,
+  appointments: AppointmentsService,
+) {
+  // A deposit taken on a quote or an appointment follows the invoice made from it…
+  bus.on('InvoiceCreated', ({ id, quoteId, appointmentId }) => {
+    if (quoteId) repo.linkDeposits(db, { quoteId }, id)
+    if (appointmentId) repo.linkDeposits(db, { appointmentId }, id)
   })
   // …and counts as paid when that invoice is finalized (same transaction: all or nothing).
   bus.on('InvoiceSent', ({ id }) => {
@@ -26,14 +33,16 @@ export function createPaymentsService(db: Db, bus: Bus, invoicing: InvoicingServ
     invoicing.addPaid(id, deposits)
   })
 
-  const toPayment = (r: repo.PaymentRow, doc: (id: string) => Document): Payment => {
-    const documentId = r.creditNoteId ?? r.quoteId ?? r.invoiceId ?? ''
-    const d = doc(documentId)
+  type Target = { path: string; label: string; customerId: string; customerName: string }
+  const toPayment = (r: repo.PaymentRow, target: (id: string, appointment: boolean) => Target): Payment => {
+    const documentId = r.creditNoteId ?? r.quoteId ?? r.appointmentId ?? r.invoiceId ?? ''
+    const d = target(documentId, !!r.appointmentId && !r.creditNoteId)
     return {
       id: r.id,
-      kind: r.creditNoteId ? 'refund' : r.quoteId ? 'deposit' : 'payment',
+      kind: r.creditNoteId ? 'refund' : r.quoteId || r.appointmentId ? 'deposit' : 'payment',
       documentId,
-      documentLabel: `${t.documents.kinds[d.kind]} ${d.number ?? t.documents.draftNumber}`,
+      documentPath: d.path,
+      documentLabel: d.label,
       invoiceId: r.invoiceId,
       customerId: d.customerId,
       customerName: d.customerName,
@@ -44,15 +53,24 @@ export function createPaymentsService(db: Db, bus: Bus, invoicing: InvoicingServ
       note: r.note,
     }
   }
-  /** Each document read once per call. */
+  /** Each document or appointment read once per call. */
   const documents = () => {
-    const cache = new Map<string, Document>()
-    return (id: string) => {
+    const cache = new Map<string, Target>()
+    return (id: string, appointment: boolean) => {
       const cached = cache.get(id)
       if (cached) return cached
-      const d = invoicing.get(id)
-      cache.set(id, d)
-      return d
+      let target: Target
+      if (appointment) {
+        const ap = appointments.get(id)
+        const day = formatDay(todayInMontreal(new Date(ap.startsAt)))
+        target = { ...ap, path: `appointments/${id}`, label: p.appointmentLabel(day) }
+      } else {
+        const d = invoicing.get(id)
+        const label = `${t.documents.kinds[d.kind]} ${d.number ?? t.documents.draftNumber}`
+        target = { ...d, path: `documents/${id}`, label }
+      }
+      cache.set(id, target)
+      return target
     }
   }
 
@@ -68,15 +86,36 @@ export function createPaymentsService(db: Db, bus: Bus, invoicing: InvoicingServ
       return tx(db, () => {
         const existing = repo.getPayment(db, input.id)
         if (existing) return toPayment(existing, documents())
-        const doc = invoicing.get(input.documentId)
         const row = {
           id: input.id,
           receivedOn: input.receivedOn,
           method: input.method,
           reference: input.reference,
           note: input.note,
+          appointmentId: null,
         }
         const amount = input.amountCents
+        const appointment = appointments.find(input.documentId)
+        if (appointment) {
+          if (appointment.invoiceId) throw new UserError(p.appointmentInvoiced)
+          if (appointment.status !== 'planned' && appointment.status !== 'in_progress')
+            throw new UserError(p.appointmentDepositTarget)
+          const saved = repo.insertPayment(db, {
+            ...row,
+            appointmentId: appointment.id,
+            invoiceId: null,
+            quoteId: null,
+            creditNoteId: null,
+            amountCents: amount,
+          })
+          bus.emit('payments', 'PaymentReceived', {
+            id: input.id,
+            documentId: appointment.id,
+            amountCents: amount,
+          })
+          return toPayment(saved, documents())
+        }
+        const doc = invoicing.get(input.documentId)
         let saved: repo.PaymentRow
 
         if (doc.kind === 'invoice') {

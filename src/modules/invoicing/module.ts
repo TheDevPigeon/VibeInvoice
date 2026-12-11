@@ -3,7 +3,7 @@ import { t } from '../../core/texts/fr'
 
 declare module '../../core/bus' {
   interface DomainEvents {
-    InvoiceCreated: { id: string; quoteId: string | null }
+    InvoiceCreated: { id: string; quoteId: string | null; appointmentId: string | null }
     InvoiceSent: { id: string; number: string }
     QuoteSent: { id: string; number: string }
     QuoteAccepted: { id: string }

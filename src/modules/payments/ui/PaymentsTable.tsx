@@ -25,7 +25,7 @@ export function PaymentsTable({ rows }: { rows: Payment[] }) {
             <td className="py-1">{formatDay(r.receivedOn)}</td>
             <td>{p.kinds[r.kind]}</td>
             <td>
-              <a className="underline" href={`#/documents/${r.documentId}`}>
+              <a className="underline" href={`#/${r.documentPath}`}>
                 {r.documentLabel}
               </a>
             </td>

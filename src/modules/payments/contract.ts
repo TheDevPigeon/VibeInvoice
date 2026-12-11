@@ -8,7 +8,8 @@ export const PAYMENT_METHODS = ['cash', 'interac', 'card', 'transfer', 'cheque']
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number]
 
 /**
- * What the document is decides the kind: an invoice → payment, a quote → deposit, a credit note → refund.
+ * What the document is decides the kind: an invoice → payment, a quote or an appointment → deposit,
+ * a credit note → refund.
  * The amount is always typed positive.
  */
 export const PaymentInput = z.object({
@@ -29,8 +30,10 @@ export type PaymentInput = z.input<typeof PaymentInput>
 export type Payment = {
   id: string
   kind: 'payment' | 'deposit' | 'refund'
-  /** The document it was recorded on (invoice, quote or credit note). */
+  /** The document it was recorded on (invoice, quote, credit note) or the appointment (deposit). */
   documentId: string
+  /** Hash path of that document or appointment. */
+  documentPath: string
   documentLabel: string
   invoiceId: string | null
   customerId: string

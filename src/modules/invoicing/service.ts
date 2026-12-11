@@ -148,8 +148,13 @@ export function createInvoicingService(db: Db, bus: Bus, deps: InvoicingDeps) {
     )
   }
 
-  const emitCreated = (id: string, kind: Kind, quoteId: string | null) => {
-    if (kind === 'invoice') bus.emit('invoicing', 'InvoiceCreated', { id, quoteId })
+  const emitCreated = (
+    id: string,
+    kind: Kind,
+    quoteId: string | null,
+    appointmentId: string | null = null,
+  ) => {
+    if (kind === 'invoice') bus.emit('invoicing', 'InvoiceCreated', { id, quoteId, appointmentId })
   }
 
   return {
@@ -174,7 +179,7 @@ export function createInvoicingService(db: Db, bus: Bus, deps: InvoicingDeps) {
     },
 
     /** Creates or updates a draft. Same id twice (double click) = one document. */
-    save(input: DocumentInput): Document {
+    save(input: DocumentInput, appointmentId: string | null = null): Document {
       return tx(db, () => {
         const existing = repo.getDocument(db, input.id)
         if (existing && existing.status !== 'draft') throw new UserError(t.documents.immutable)
@@ -197,7 +202,7 @@ export function createInvoicingService(db: Db, bus: Bus, deps: InvoicingDeps) {
           input.lines.map((l) => ({ ...l })),
           !existing,
         )
-        if (!existing) emitCreated(input.id, input.kind, null)
+        if (!existing) emitCreated(input.id, input.kind, null, appointmentId)
         return get(input.id)
       })
     },

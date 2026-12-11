@@ -355,7 +355,7 @@ export function Totals(props: {
   )
 }
 
-function CustomerPicker({ onPick }: { onPick: (id: string) => void }) {
+export function CustomerPicker({ onPick }: { onPick: (id: string) => void }) {
   const [q, setQ] = useState('')
   const [rows, setRows] = useState<Customer[]>([])
   useEffect(() => {

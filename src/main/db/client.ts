@@ -1,5 +1,6 @@
 import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
+import * as appointments from './appointments/schema'
 import * as core from './core/schema'
 import * as customers from './customers/schema'
 import * as invoicing from './invoicing/schema'
@@ -11,7 +12,9 @@ export function openDb(file: string) {
   const sqlite = new Database(file)
   sqlite.pragma('journal_mode = WAL')
   sqlite.pragma('foreign_keys = ON')
-  return drizzle(sqlite, { schema: { ...core, ...customers, ...services, ...invoicing, ...payments } })
+  return drizzle(sqlite, {
+    schema: { ...core, ...customers, ...services, ...invoicing, ...payments, ...appointments },
+  })
 }
 export type Db = ReturnType<typeof openDb>
 

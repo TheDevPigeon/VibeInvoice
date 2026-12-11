@@ -1,7 +1,9 @@
+import type { AppointmentsService } from '../modules/appointments/service'
 import type { CustomersService } from '../modules/customers/service'
 import type { InvoicingService } from '../modules/invoicing/service'
 import type { PaymentsService } from '../modules/payments/service'
 import type { ServicesService } from '../modules/services/service'
+import { addDays, montrealToUtc, todayInMontreal } from '../shared/dates'
 
 const first = [
   'Éric',
@@ -44,6 +46,7 @@ export function seed(
   services: ServicesService,
   invoicing: InvoicingService,
   payments: PaymentsService,
+  appointments: AppointmentsService,
 ) {
   const sizes = customers.sizes()
   if (services.list(false).length === 0)
@@ -54,6 +57,40 @@ export function seed(
   if (customers.search({ q: '', archived: false, page: 0 }).total === 0) seedCustomers(customers, sizes)
   if (invoicing.list({ kind: null, status: null, customerId: null, archived: false }).length === 0)
     seedDocuments(customers, services, invoicing, payments)
+  if (appointments.list({ from: '2000-01-01T00:00:00Z', to: '2100-01-01T00:00:00Z' }).length === 0)
+    seedAppointments(customers, services, appointments)
+}
+
+/** 10 appointments from 2 days ago to next week: past ones done, one cancelled. */
+function seedAppointments(
+  customers: CustomersService,
+  services: ServicesService,
+  appointments: AppointmentsService,
+) {
+  const packages = services.listPackages(false)
+  const people = customers.search({ q: '', archived: false, page: 0 }).rows.slice(0, 10)
+  const today = todayInMontreal()
+  people.forEach((c, i) => {
+    const vehicle = customers.get(c.id).vehicles[0]
+    const pkg = packages[i % packages.length]
+    if (!pkg) return
+    const lines = services.packageLines(pkg.id, vehicle?.sizeId ?? null)
+    const offset = (i % 10) - 2
+    appointments.save({
+      id: crypto.randomUUID(),
+      customerId: c.id,
+      vehicleId: vehicle?.id ?? null,
+      startsAt: montrealToUtc(`${addDays(today, offset)}T${['08:00', '13:00'][i % 2] ?? '08:00'}`),
+      durationMin: Math.max(
+        30,
+        lines.reduce((sum, l) => sum + l.durationMin * l.quantity, 0),
+      ),
+      status: offset < 0 ? 'done' : i === 5 ? 'cancelled' : 'planned',
+      notes: '',
+      lines,
+      confirmed: true,
+    })
+  })
 }
 
 /** 12 documents (quotes, drafts, invoices, one with a 10 % discount) dated today; some paid in full or in part. */

@@ -12,13 +12,15 @@
 
 - **f. Soumissions et factures** (2026-12-11) : soumissions, factures, notes de crédit ; lignes (catalogue au prix de la taille, forfait, ligne libre), rabais $ ou %, imposable ; brouillon → finaliser (numéro sans trou, immuable, verrou dans la base) ; soumission acceptée → facture en un clic ; note de crédit (totale = facture annulée, ou partielle) ; taxes TPS/TVQ désactivées par défaut, activables avec date, numéros et taux datés ; PDF français (logo, coordonnées, véhicule, taxes, conditions) ; « Envoyer » (courriel prérempli + PDF dans son dossier) ; relances J-3/J0/J+7 (notification + message à copier) ; en retard calculé ; historique et solde sur la fiche client ; Cmd/Ctrl+K trouve les numéros. 76 tests Vitest + 5 parcours Playwright. Validée (calculs de taxes à la main non confirmés explicitement).
 
-- **g. Paiements** (2026-12-11) : écran Paiements (liste + formulaire) et section paiements sur chaque facture, soumission et note de crédit ; paiement partiel/complet (statuts Partiellement payée / Payée), dépassement du solde refusé, acompte sur soumission (déduit à la finalisation de la facture), remboursement sur note de crédit ; modes comptant, Interac, carte, virement, chèque ; double clic sans doublon. 84 tests Vitest + 6 parcours Playwright. En attente de validation.
+- **g. Paiements** (2026-12-11) : écran Paiements (liste + formulaire) et section paiements sur chaque facture, soumission et note de crédit ; paiement partiel/complet (statuts Partiellement payée / Payée), dépassement du solde refusé, acompte sur soumission (déduit à la finalisation de la facture), remboursement sur note de crédit ; modes comptant, Interac, carte, virement, chèque ; double clic sans doublon. 84 tests Vitest + 6 parcours Playwright. Validée.
+
+- **h. Rendez-vous** (2026-12-11) : calendrier jour/semaine/mois (FullCalendar, heure de Montréal) ; créer en cliquant sur un créneau, déplacer en glissant ; client, véhicule, services et forfaits, début, durée (somme par défaut), statut, notes ; avertissement de chevauchement et de date passée (confirmer quand même) ; notification la veille + « Copier le message de rappel » ; « Créer la facture » quand terminé ; acompte sur un rendez-vous, déduit de sa facture ; export .ics ; historique des services et « Nouveau rendez-vous » sur la fiche véhicule ; « Nouveau rendez-vous » sur la fiche client. 94 tests Vitest + 7 parcours Playwright. En attente de validation.
 
 ## En cours
-- Rien. Prochaine étape après validation : **h. Rendez-vous**.
+- Rien. Prochaine étape après validation : **i. Dépenses**.
 
 ## Reste
-h. Rendez-vous · i. Dépenses · j. Tableau de bord et exports · k. Emballage (copier `src/main/db/migrations` dans les ressources de l'installateur)
+i. Dépenses · j. Tableau de bord et exports · k. Emballage (copier `src/main/db/migrations` dans les ressources de l'installateur)
 
 ## Non vérifié
 - Lancement réel sur Mac et Windows : testé seulement sous Linux (conteneur). À vérifier sur tes postes.

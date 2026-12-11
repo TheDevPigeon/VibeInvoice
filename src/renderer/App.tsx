@@ -3,6 +3,7 @@ import type { BackupStatus, SyncView } from '../core/contract'
 import { registeredModules } from '../core/registry'
 import { t } from '../core/texts/fr'
 import '../modules'
+import { appointmentsRoute } from '../modules/appointments/ui'
 import { customersRoute } from '../modules/customers/ui'
 import { documentsRoute } from '../modules/invoicing/ui'
 import { paymentsRoute } from '../modules/payments/ui'
@@ -14,12 +15,13 @@ import { SyncBanner } from './SyncBanner'
 
 const settingsItem = { label: t.nav.settings, path: 'settings', order: 1000 }
 /** Each module's pages, by hash path. One line per module with screens. */
-const moduleRoutes = [customersRoute, documentsRoute, paymentsRoute, servicesRoute]
+const moduleRoutes = [appointmentsRoute, customersRoute, documentsRoute, paymentsRoute, servicesRoute]
 /** Cmd/Ctrl+N creates what the current page lists. */
 const newPaths: Record<string, string> = {
   services: '#/services/new',
   packages: '#/packages/new',
   documents: '#/documents/new/invoice',
+  appointments: '#/appointments/new',
 }
 
 function useHashPath() {

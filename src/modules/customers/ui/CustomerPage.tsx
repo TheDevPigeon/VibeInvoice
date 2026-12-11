@@ -4,6 +4,7 @@ import { invoke } from '../../../renderer/api'
 import { useAction } from '../../../renderer/useAction'
 import type { Customer, CustomerInput, Size, Vehicle } from '../contract'
 import { CustomerDocuments } from '../../invoicing/ui/CustomerDocuments'
+import { button } from '../../invoicing/ui/labels'
 import { CustomerForm, emptyVehicle, VehicleForm } from './forms'
 
 const c = t.customers
@@ -63,18 +64,23 @@ export function CustomerPage({ id }: { id: string }) {
           {customer.companyName || customer.name}
           {customer.archivedAt && <span className="ml-3 text-base text-amber-700">({c.archived})</span>}
         </h1>
-        <button
-          disabled={busy}
-          onClick={() =>
-            (customer.archivedAt || confirm(c.archiveConfirm)) &&
-            run(async () => {
-              await invoke('customers.archive', { id, archived: !customer.archivedAt })
-              setData(await invoke('customers.get', { id }))
-            })
-          }
-        >
-          {customer.archivedAt ? c.unarchive : c.archive}
-        </button>
+        <div className="flex gap-2">
+          <a className={button} href={`#/appointments/new?customer=${id}`}>
+            {t.appointments.new}
+          </a>
+          <button
+            disabled={busy}
+            onClick={() =>
+              (customer.archivedAt || confirm(c.archiveConfirm)) &&
+              run(async () => {
+                await invoke('customers.archive', { id, archived: !customer.archivedAt })
+                setData(await invoke('customers.get', { id }))
+              })
+            }
+          >
+            {customer.archivedAt ? c.unarchive : c.archive}
+          </button>
+        </div>
       </div>
       {message && <p role="status">{message}</p>}
       <CustomerForm key={customer.id} value={customer} busy={busy} onSave={save} />

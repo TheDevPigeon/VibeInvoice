@@ -18,6 +18,7 @@ import { ATTACHMENT_NAME, storeFile } from './files/attachments'
 import { prepareImage } from './files/images'
 import '../modules'
 import { setupCustomers } from '../modules/customers/main'
+import { setupAppointments } from '../modules/appointments/main'
 import { setupInvoicing } from '../modules/invoicing/main'
 import { setupPayments } from '../modules/payments/main'
 import { setupServices } from '../modules/services/main'
@@ -78,8 +79,15 @@ async function start() {
       pdfDir: async () => device.pdfDir ?? (await choosePdfDir()),
     },
   )
-  const payments = setupPayments(db, bus, invoicing.svc)
-  if (process.argv.includes('--seed') && !app.isPackaged) seed(customers, services, invoicing.svc, payments)
+  const appointments = setupAppointments(
+    db,
+    bus,
+    { customers, invoicing: invoicing.svc, settings: () => readSettings() },
+    join(dataDir, 'tmp'),
+  )
+  const payments = setupPayments(db, bus, invoicing.svc, appointments.svc)
+  if (process.argv.includes('--seed') && !app.isPackaged)
+    seed(customers, services, invoicing.svc, payments, appointments.svc)
 
   protocol.handle('cea-file', (request) => {
     const name = new URL(request.url).pathname.slice(1)
@@ -231,6 +239,7 @@ async function start() {
 
   startScheduler([
     ...invoicing.jobs,
+    ...appointments.jobs,
     {
       id: 'backup.daily',
       run: async () => {

@@ -3,6 +3,7 @@ import { defaultSettings } from '../../core/settings'
 import { t } from '../../core/texts/fr'
 import { testDb } from '../../main/db/testing'
 import { formatCents } from '../../shared/money'
+import { createAppointmentsService, type AppointmentsService } from '../appointments/service'
 import { createCustomersService } from '../customers/service'
 import type { DocumentInput } from '../invoicing/contract'
 import { createInvoicingService, type InvoicingService } from '../invoicing/service'
@@ -13,6 +14,7 @@ const p = t.payments
 let env: Awaited<ReturnType<typeof testDb>>
 let invoicing: InvoicingService
 let payments: PaymentsService
+let appointments: AppointmentsService
 let customerId: string
 
 beforeEach(async () => {
@@ -32,7 +34,13 @@ beforeEach(async () => {
     settings: () => defaultSettings,
     today: () => '2026-12-11',
   })
-  payments = createPaymentsService(env.db, env.bus, invoicing)
+  appointments = createAppointmentsService(env.db, env.bus, {
+    customers,
+    invoicing,
+    settings: () => defaultSettings,
+    now: () => new Date('2026-12-11T15:00:00Z'),
+  })
+  payments = createPaymentsService(env.db, env.bus, invoicing, appointments)
 })
 afterEach(() => env.cleanup())
 
@@ -177,4 +185,45 @@ test('cancelled invoice: refund what was paid, never more', () => {
   expect(() => pay(note.id, 1)).toThrow(p.refundOverPaid(formatCents(0)))
   expect(() => pay(invoice.id, 1)).toThrow(p.overBalance(formatCents(0)))
   expect(() => pay(draft(100, { kind: 'quote' }).id, 1)).toThrow(p.depositTarget)
+})
+
+test('a deposit on an appointment is on the invoice created from it, and paid at finalization', () => {
+  const id = crypto.randomUUID()
+  appointments.save({
+    id,
+    customerId,
+    vehicleId: null,
+    startsAt: '2026-12-12T14:00:00.000Z',
+    durationMin: 60,
+    status: 'planned',
+    notes: '',
+    lines: [
+      {
+        serviceId: null,
+        description: 'Lavage',
+        quantity: 1,
+        unitPriceCents: 10000,
+        durationMin: 60,
+        taxable: true,
+      },
+    ],
+    confirmed: false,
+  })
+  const deposit = pay(id, 3000)
+  expect(deposit).toMatchObject({
+    kind: 'deposit',
+    documentPath: `appointments/${id}`,
+    documentLabel: p.appointmentLabel('12 décembre 2026'),
+  })
+  expect(() => appointments.createInvoice(id)).toThrow(t.appointments.invoiceNotDone)
+  appointments.setStatus(id, 'done')
+  expect(() => pay(id, 100)).toThrow(p.appointmentDepositTarget)
+  const invoiceId = appointments.createInvoice(id)
+  expect(() => pay(id, 100)).toThrow(p.appointmentInvoiced)
+  expect(payments.list(invoiceId).map((x) => x.id)).toEqual([deposit.id])
+  expect(invoicing.finalize(invoiceId)).toMatchObject({
+    status: 'partially_paid',
+    paidCents: 3000,
+    balanceCents: 7000,
+  })
 })

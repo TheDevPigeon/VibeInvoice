@@ -1,0 +1,28 @@
+# Installers: `npm run dist` on a Mac gives the .dmg, on Windows the .exe. No automatic updates.
+appId: com.cantin.esthetiqueauto
+productName: Cantin Esthétique Auto
+# better-sqlite3 ships Node-API binaries for every system that already run in Electron: never compile.
+npmRebuild: false
+# No automatic updates (spec): nothing is published, no update file in the app.
+publish: null
+directories:
+  output: dist
+files:
+  - out/**
+  # SQLite sources: only the prebuilt binary is needed at run time.
+  - '!node_modules/better-sqlite3/{deps,src}/**'
+# Read by the app from process.resourcesPath/migrations (src/main/index.ts).
+extraResources:
+  - from: src/main/db/migrations
+    to: migrations
+mac:
+  target: dmg
+  category: public.app-category.business
+  # Ad-hoc signature: no Apple certificate. First launch: right-click → Ouvrir.
+  identity: '-'
+  hardenedRuntime: false
+win:
+  target: nsis
+nsis:
+  # Risk n° 1 is data loss: uninstalling never deletes the data folder.
+  deleteAppDataOnUninstall: false

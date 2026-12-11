@@ -4,6 +4,7 @@ import { registeredModules } from '../core/registry'
 import { t } from '../core/texts/fr'
 import '../modules'
 import { customersRoute } from '../modules/customers/ui'
+import { servicesRoute } from '../modules/services/ui'
 import { invoke } from './api'
 import { SettingsPage } from './pages/Settings'
 import { SearchDialog } from './SearchDialog'
@@ -11,7 +12,9 @@ import { SyncBanner } from './SyncBanner'
 
 const settingsItem = { label: t.nav.settings, path: 'settings', order: 1000 }
 /** Each module's pages, by hash path. One line per module with screens. */
-const moduleRoutes = [customersRoute]
+const moduleRoutes = [customersRoute, servicesRoute]
+/** Cmd/Ctrl+N creates what the current page lists. */
+const newPaths: Record<string, string> = { services: '#/services/new', packages: '#/packages/new' }
 
 function useHashPath() {
   const read = () => location.hash.replace(/^#\/?/, '')
@@ -53,7 +56,7 @@ export function App() {
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'n') {
         e.preventDefault()
-        location.hash = '#/customers/new'
+        location.hash = newPaths[location.hash.split('/')[1] ?? ''] ?? '#/customers/new'
       }
     }
     addEventListener('keydown', onKey)

@@ -1,4 +1,4 @@
-import { and, asc, count, eq, inArray, isNotNull, isNull, or, sql, type SQL } from 'drizzle-orm'
+import { and, asc, count, eq, inArray, isNotNull, isNull, max, or, sql, type SQL } from 'drizzle-orm'
 import type { SQLiteColumn } from 'drizzle-orm/sqlite-core'
 import type { Db } from '../client'
 import { customers, vehicles, vehicleSizes, vehicleTreatments } from './schema'
@@ -123,5 +123,26 @@ export function archiveTreatment(db: Db, id: string) {
   db.update(vehicleTreatments)
     .set({ archivedAt: now(), updatedAt: now() })
     .where(eq(vehicleTreatments.id, id))
+    .run()
+}
+
+/** New sizes go to the end of the list. */
+export function upsertSize(db: Db, id: string, name: string) {
+  const t = now()
+  const position =
+    (db
+      .select({ p: max(vehicleSizes.position) })
+      .from(vehicleSizes)
+      .get()?.p ?? 0) + 1
+  db.insert(vehicleSizes)
+    .values({ id, name, position, createdAt: t, updatedAt: t })
+    .onConflictDoUpdate({ target: vehicleSizes.id, set: { name, updatedAt: t } })
+    .run()
+}
+
+export function setSizeArchived(db: Db, id: string, archived: boolean) {
+  db.update(vehicleSizes)
+    .set({ archivedAt: archived ? now() : null, updatedAt: now() })
+    .where(eq(vehicleSizes.id, id))
     .run()
 }

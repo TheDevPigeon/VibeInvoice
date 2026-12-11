@@ -67,6 +67,8 @@ declare module '../../core/contract' {
     'customers.save': { input: CustomerInput; output: Customer }
     'customers.archive': { input: { id: string; archived: boolean }; output: Customer }
     'vehicles.sizes': { input: undefined; output: Size[] }
+    'sizes.save': { input: { id: string; name: string }; output: Size[] }
+    'sizes.archive': { input: { id: string; archived: boolean }; output: Size[] }
     'vehicles.get': {
       input: { id: string }
       output: { vehicle: Vehicle; customer: Customer; treatments: Treatment[]; photos: Photo[] }
@@ -90,6 +92,8 @@ export const customerInputs: Inputs<
   | 'customers.save'
   | 'customers.archive'
   | 'vehicles.sizes'
+  | 'sizes.save'
+  | 'sizes.archive'
   | 'vehicles.get'
   | 'vehicles.save'
   | 'vehicles.archive'
@@ -104,6 +108,8 @@ export const customerInputs: Inputs<
   'customers.save': CustomerInput,
   'customers.archive': archive,
   'vehicles.sizes': z.undefined(),
+  'sizes.save': z.object({ id, name: text(50).min(1, 'Indique le nom de la taille.') }),
+  'sizes.archive': archive,
   'vehicles.get': idOnly,
   'vehicles.save': VehicleInput,
   'vehicles.archive': archive,

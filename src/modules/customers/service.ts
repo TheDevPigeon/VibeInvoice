@@ -122,6 +122,20 @@ export function createCustomersService(db: Db, bus: Bus) {
       return repo.listSizes(db).map((s) => ({ id: s.id, name: s.name, archivedAt: s.archivedAt }))
     },
 
+    saveSize(id: string, name: string): Size[] {
+      tx(db, () => repo.upsertSize(db, id, name))
+      return this.sizes()
+    },
+
+    /** "Remove" a size: it is no longer offered; vehicles and prices that use it keep working. */
+    archiveSize(id: string, archived: boolean): Size[] {
+      tx(db, () => {
+        if (!repo.getSize(db, id)) throw new UserError(t.vehicles.sizeNotFound)
+        repo.setSizeArchived(db, id, archived)
+      })
+      return this.sizes()
+    },
+
     getVehicle(id: string) {
       const vehicle = vehicleRow(id)
       return {

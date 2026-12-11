@@ -1,4 +1,5 @@
 import type { CustomersService } from '../modules/customers/service'
+import type { ServicesService } from '../modules/services/service'
 
 const first = [
   'Éric',
@@ -35,10 +36,15 @@ const cars = [
   ['Hyundai', 'Kona'],
 ] as const
 
-/** Fictive demo data (npm run seed). Only in development, and only into an empty database. */
-export function seed(customers: CustomersService) {
-  if (customers.search({ q: '', archived: false, page: 0 }).total > 0) return
+/** Fictive demo data (npm run seed). Only in development; each part only if its tables are empty. */
+export function seed(customers: CustomersService, services: ServicesService) {
   const sizes = customers.sizes()
+  if (services.list(false).length === 0)
+    seedServices(
+      services,
+      sizes.map((s) => s.id),
+    )
+  if (customers.search({ q: '', archived: false, page: 0 }).total > 0) return
   for (let i = 0; i < 30; i++) {
     const name = `${first[i % first.length]} ${last[(i * 3) % last.length]}`
     const c = customers.save({
@@ -76,4 +82,53 @@ export function seed(customers: CustomersService) {
         })
     }
   }
+}
+
+// [name, category, minutes, base price, price per size (compacte, berline, VUS, camion) or null, addon]
+const catalogue = [
+  ['Lavage extérieur complet', 'Extérieur', 60, 6000, [5000, 6000, 7500, 9000], false],
+  ['Nettoyage intérieur en profondeur', 'Intérieur', 120, 15000, [12500, 15000, 18000, 20000], false],
+  ['Polissage une étape', 'Correction', 240, 35000, [30000, 35000, 42500, 50000], false],
+  ['Protection céramique 3 ans', 'Protection', 480, 90000, [80000, 90000, 110000, 125000], false],
+  ['Shampoing des sièges', 'Intérieur', 60, 8000, null, true],
+  ['Traitement anti-odeurs', 'Intérieur', 30, 4500, null, true],
+] as const
+
+function seedServices(services: ServicesService, sizeIds: string[]) {
+  const ids = catalogue.map(([name, category, durationMin, basePriceCents, perSize, isAddon]) => {
+    const prices = perSize
+      ? Object.fromEntries(sizeIds.map((id, i) => [id, perSize[i] ?? basePriceCents]))
+      : {}
+    return services.save({
+      id: crypto.randomUUID(),
+      name,
+      description: '',
+      category,
+      durationMin,
+      basePriceCents,
+      taxable: true,
+      isAddon,
+      prices,
+    }).id
+  })
+  const [wash, interior, polish, ceramic, seats] = ids as [string, string, string, string, string]
+  services.savePackage({
+    id: crypto.randomUUID(),
+    name: 'Forfait Printemps',
+    description: 'Lavage complet, intérieur en profondeur et shampoing des sièges.',
+    items: [
+      { serviceId: wash, quantity: 1 },
+      { serviceId: interior, quantity: 1 },
+      { serviceId: seats, quantity: 1 },
+    ],
+  })
+  services.savePackage({
+    id: crypto.randomUUID(),
+    name: 'Forfait Showroom',
+    description: 'Polissage puis protection céramique.',
+    items: [
+      { serviceId: polish, quantity: 1 },
+      { serviceId: ceramic, quantity: 1 },
+    ],
+  })
 }

@@ -17,6 +17,7 @@ import { loadDevice, saveDevice, type Device } from './device'
 import { ATTACHMENT_NAME } from './files/attachments'
 import '../modules'
 import { setupCustomers } from '../modules/customers/main'
+import { setupServices } from '../modules/services/main'
 import { seed } from './seed'
 import { importWithBackup, keepLocal, push, releaseLock, syncStatus, takeLock } from './files/sync'
 import { handle, listenIpc } from './ipc'
@@ -51,7 +52,8 @@ async function start() {
   const schemaVersion = await migrateWithBackup(db, migrationsDir, safetyDir, attachmentsDir)
   const bus = createBus((type, module, payload) => appendEvent(db, type, module, payload))
   const customers = setupCustomers(db, bus, attachmentsDir)
-  if (process.argv.includes('--seed') && !app.isPackaged) seed(customers)
+  const services = setupServices(db)
+  if (process.argv.includes('--seed') && !app.isPackaged) seed(customers, services)
 
   protocol.handle('cea-file', (request) => {
     const name = new URL(request.url).pathname.slice(1)

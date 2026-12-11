@@ -15,6 +15,8 @@ export function setupCustomers(db: Db, bus: Bus, attachmentsDir: string) {
     'customers.save': (input) => svc.save(input),
     'customers.archive': ({ id, archived }) => svc.archive(id, archived),
     'vehicles.sizes': () => svc.sizes(),
+    'sizes.save': ({ id, name }) => svc.saveSize(id, name),
+    'sizes.archive': ({ id, archived }) => svc.archiveSize(id, archived),
     'vehicles.get': ({ id }) => svc.getVehicle(id),
     'vehicles.save': (input) => svc.saveVehicle(input),
     'vehicles.archive': ({ id, archived }) => svc.archiveVehicle(id, archived),

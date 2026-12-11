@@ -6,7 +6,7 @@ Chaque choix important, avec sa raison. Format : date — décision — raison.
 
 1. **Contradiction : schéma dans le module ou dans `/src/main/db` ?** Le prompt dit « chaque module contient son schéma » et « rien d'autre que `/src/main/db` ne connaît SQLite ». Choix : `schema.ts` + `repo.ts` dans `src/main/db/<module>/` ; le module garde service, IPC, interface, tests et `module.ts`. Raison : la couche de stockage unique est la règle la plus forte (elle conditionne le niveau 3 de synchro).
 2. **Contradiction : textes dans le module ou dans un seul fichier ?** Choix : un seul fichier `src/core/texts/fr.ts`, une section par module. Raison : point d'extension n° 4 explicite (une autre langue = un autre fichier).
-3. **Tables ajoutées** à la liste du modèle : `vehicle_treatments`, `packages`, `package_items` (+ `vehicle_sizes`, voir 18). Raison : exigées par « traitements de longue durée » et « forfaits ». Les suppléments sont des services avec `isAddon = true` (pas de table).
+3. **Tables ajoutées** à la liste du modèle : `vehicle_treatments`, `packages` (+ `vehicle_sizes`, voir 18 ; lignes du forfait en JSON, voir 42). Raison : exigées par « traitements de longue durée » et « forfaits ». Les suppléments sont des services avec `isAddon = true` (pas de table).
 4. **Arrondi des taxes : sur le total imposable du document, par taxe, demi vers le haut.** TVQ calculée sur la même base que la TPS (non composée). Raison : une seule opération d'arrondi par taxe, total facile à vérifier à la main.
 5. **Taux en cent-millièmes** (9,975 % = 9975). Raison : entiers exacts, aucun nombre décimal.
 6. **Numéro attribué à l'envoi, pas à la création du brouillon.** Raison : un brouillon abandonné ne laisse aucun trou.
@@ -57,3 +57,12 @@ Chaque choix important, avec sa raison. Format : date — décision — raison.
 39. **Messages de validation en français** grâce à la traduction intégrée de Zod (`frCA`), sans dépendance.
 40. **`npm run seed`** lance l'application de développement avec `--seed` : 30 clients, 45 véhicules, 8 traitements fictifs, seulement si la base n'a aucun client et jamais dans l'application installée.
 41. **Reporté** : « total facturé » et « solde dû » sur la fiche client et l'historique des services du véhicule arrivent avec les factures (f) et les rendez-vous (h).
+
+## 2026-12-11 — Étape e (services)
+
+42. **Lignes d'un forfait dans une colonne JSON** (`packages.items`) au lieu d'une table `package_items`. Raison : toujours lues et écrites ensemble ; une table de moins. Validées par Zod et vérifiées à l'enregistrement (chaque service doit exister).
+43. **Une taille archivée garde ses prix.** Corrige ma propre contradiction (ARCHITECTURE disait à la fois « prix intacts » et « prix de base ») : un véhicule d'une taille enlevée est toujours facturé au prix de cette taille ; sans prix défini → prix de base.
+44. **Prix par taille facultatif** : champ vide = prix de base ; vider un prix l'archive (jamais supprimé).
+45. **Cmd/Ctrl+N contextuel** : nouveau service sur Services, nouveau forfait sur un forfait, sinon nouveau client.
+46. **Les tailles se gèrent dans l'écran Services** (ajouter, renommer, enlever, remettre), via le service public du module Clients.
+47. **Loi 25 (export/anonymisation d'un client) : plus tard**, à ta demande.

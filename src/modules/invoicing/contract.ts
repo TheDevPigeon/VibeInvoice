@@ -60,10 +60,15 @@ export type DocumentSummary = {
   issuedOn: string | null
   dueOn: string | null
   totalCents: number
+  tpsCents: number
+  tvqCents: number
+  paidCents: number
   /** Invoices: total − paid − credited. */
   balanceCents: number
   creditedCents: number
   overdue: boolean
+  /** Invoice to follow up: before the due date, on it, or 7+ days late. */
+  reminder: Reminder | null
   createdAt: string
   archivedAt: string | null
 }
@@ -74,17 +79,12 @@ export type Document = DocumentSummary & {
   subtotalCents: number
   discountCents: number
   taxableBaseCents: number
-  tpsCents: number
-  tvqCents: number
-  paidCents: number
   notes: string
   lines: Line[]
   taxSnapshot: TaxSnapshot
   billingSnapshot: BillingSnapshot | null
   /** Draft only: rates the totals are previewed with ('missing' = registered but a rate is not entered). */
   draftRates: TaxRates | 'missing'
-  /** Invoice to follow up: before the due date, on it, or 7+ days late. */
-  reminder: Reminder | null
   /** Quote: the invoice it was converted to. Invoice: its credit notes. */
   related: { id: string; kind: Kind; number: string | null; status: Status }[]
 }

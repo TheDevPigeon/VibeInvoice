@@ -60,6 +60,7 @@ export function createAppointmentsService(db: Db, bus: Bus, deps: AppointmentsDe
         .servicesOf(db, r.id)
         .map((l) => (l.quantity > 1 ? `${l.description} ×${l.quantity}` : l.description))
         .join(', '),
+      invoiceId: r.invoiceId,
     }
   }
   const get = (id: string): Appointment => {
@@ -67,7 +68,6 @@ export function createAppointmentsService(db: Db, bus: Bus, deps: AppointmentsDe
     return {
       ...toSummary(r),
       notes: r.notes,
-      invoiceId: r.invoiceId,
       lines: repo.servicesOf(db, id).map((l) => ({
         serviceId: l.serviceId,
         description: l.description,

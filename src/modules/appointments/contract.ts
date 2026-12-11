@@ -45,11 +45,11 @@ export type AppointmentSummary = {
   status: AppointmentStatus
   /** Services, comma-separated. */
   services: string
+  invoiceId: string | null
 }
 export type Appointment = AppointmentSummary & {
   notes: string
   lines: AppointmentLine[]
-  invoiceId: string | null
 }
 /** Saved, or not saved because of warnings to confirm. */
 export type SaveResult =

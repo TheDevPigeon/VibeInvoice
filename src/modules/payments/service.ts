@@ -81,6 +81,12 @@ export function createPaymentsService(
       return rows.map((r) => toPayment(r, doc))
     },
 
+    /** Payments received in [from, to) (YYYY-MM-DD), refunds negative. */
+    between(from: string, to: string): Payment[] {
+      const doc = documents()
+      return repo.listPayments(db, { from, to }).map((r) => toPayment(r, doc))
+    },
+
     /** Records a payment, a deposit or a refund. Same id twice (double click) = recorded once. */
     record(input: PaymentInput): Payment {
       return tx(db, () => {

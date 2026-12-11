@@ -68,12 +68,16 @@ export function createInvoicingService(db: Db, bus: Bus, deps: InvoicingDeps) {
     issuedOn: r.issuedOn,
     dueOn: r.dueOn,
     totalCents: r.totalCents,
+    tpsCents: r.tpsCents,
+    tvqCents: r.tvqCents,
+    paidCents: r.paidCents,
     balanceCents:
       r.kind === 'invoice' && UNPAID.includes(r.status)
         ? Math.max(0, r.totalCents - r.paidCents - r.creditedCents)
         : 0,
     creditedCents: r.creditedCents,
     overdue: r.kind === 'invoice' && UNPAID.includes(r.status) && !!r.dueOn && r.dueOn < today(),
+    reminder: reminderOf(r, today()),
     createdAt: r.createdAt,
     archivedAt: r.archivedAt,
   })
@@ -112,15 +116,11 @@ export function createInvoicingService(db: Db, bus: Bus, deps: InvoicingDeps) {
       subtotalCents: r.subtotalCents,
       discountCents: r.discountCents,
       taxableBaseCents: r.taxableBaseCents,
-      tpsCents: r.tpsCents,
-      tvqCents: r.tvqCents,
-      paidCents: r.paidCents,
       notes: r.notes,
       lines,
       taxSnapshot: r.taxSnapshot,
       billingSnapshot: r.billingSnapshot,
       draftRates: r.status === 'draft' ? draftRates(r) : null,
-      reminder: reminderOf(r, today()),
       related: related.map((x) => ({ id: x.id, kind: x.kind, number: x.number, status: x.status })),
     }
   }
@@ -389,6 +389,16 @@ export function createInvoicingService(db: Db, bus: Bus, deps: InvoicingDeps) {
         title: `${t.documents.kinds[r.kind]} ${r.number ?? ''}`,
         detail: r.billingSnapshot ? customerLabel(r.billingSnapshot.customer) : '',
       }))
+    },
+
+    /** Finalized invoices and credit notes issued in [from, to) (YYYY-MM-DD), oldest first. */
+    issuedBetween(from: string, to: string): DocumentSummary[] {
+      return repo.listIssued(db, from, to).map((r) => toSummary(r, ''))
+    },
+
+    /** Catalogue services on finalized invoices issued in [from, to): quantity and amount, best sellers first. */
+    topServices(from: string, to: string, limit: number) {
+      return repo.serviceSales(db, from, to, limit)
     },
 
     /** Invoices reaching a new reminder stage (3 days before, due date, 7 days late), each notified once. */

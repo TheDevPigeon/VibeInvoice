@@ -19,6 +19,7 @@ import { prepareImage } from './files/images'
 import '../modules'
 import { setupCustomers } from '../modules/customers/main'
 import { setupAppointments } from '../modules/appointments/main'
+import { setupDashboard } from '../modules/dashboard/main'
 import { setupExpenses } from '../modules/expenses/main'
 import { setupInvoicing } from '../modules/invoicing/main'
 import { setupPayments } from '../modules/payments/main'
@@ -88,6 +89,13 @@ async function start() {
   )
   const payments = setupPayments(db, bus, invoicing.svc, appointments.svc)
   const expenses = setupExpenses(db, bus, () => readSettings(), attachmentsDir)
+  setupDashboard({
+    invoicing: invoicing.svc,
+    payments,
+    expenses,
+    appointments: appointments.svc,
+    settings: () => readSettings(),
+  })
   if (process.argv.includes('--seed') && !app.isPackaged)
     seed(customers, services, invoicing.svc, payments, appointments.svc, expenses)
 

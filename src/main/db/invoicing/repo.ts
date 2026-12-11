@@ -1,4 +1,19 @@
-import { and, asc, desc, eq, inArray, isNotNull, isNull, max, sql, type SQL } from 'drizzle-orm'
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  max,
+  ne,
+  sql,
+  sum,
+  type SQL,
+} from 'drizzle-orm'
 import type { Db } from '../client'
 import { invoiceLines, invoices } from './schema'
 
@@ -153,5 +168,47 @@ export const searchByNumber = (db: Db, q: string, limit: number) =>
     .from(invoices)
     .where(sql`${invoices.number} LIKE ${`%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`} ESCAPE '\\'`)
     .orderBy(desc(invoices.createdAt))
+    .limit(limit)
+    .all()
+
+/** Finalized invoices and credit notes issued in [from, to) (YYYY-MM-DD). Finalized documents always have a billing snapshot. */
+export const listIssued = (db: Db, from: string, to: string) =>
+  db
+    .select()
+    .from(invoices)
+    .where(
+      and(
+        inArray(invoices.kind, ['invoice', 'credit_note']),
+        ne(invoices.status, 'draft'),
+        gte(invoices.issuedOn, from),
+        lt(invoices.issuedOn, to),
+      ),
+    )
+    .orderBy(asc(invoices.issuedOn), asc(invoices.number))
+    .all()
+
+/** Sales by catalogue service on finalized invoices issued in [from, to): best sellers (by amount) first. */
+export const serviceSales = (db: Db, from: string, to: string, limit: number) =>
+  db
+    .select({
+      serviceId: sql<string>`${invoiceLines.serviceId}`,
+      name: sql<string>`max(${invoiceLines.description})`,
+      quantity: sql<number>`sum(${invoiceLines.quantity})`,
+      cents: sql<number>`sum(${invoiceLines.lineTotalCents})`,
+    })
+    .from(invoiceLines)
+    .innerJoin(invoices, eq(invoiceLines.invoiceId, invoices.id))
+    .where(
+      and(
+        eq(invoices.kind, 'invoice'),
+        ne(invoices.status, 'draft'),
+        gte(invoices.issuedOn, from),
+        lt(invoices.issuedOn, to),
+        isNull(invoiceLines.archivedAt),
+        isNotNull(invoiceLines.serviceId),
+      ),
+    )
+    .groupBy(invoiceLines.serviceId)
+    .orderBy(desc(sum(invoiceLines.lineTotalCents)))
     .limit(limit)
     .all()

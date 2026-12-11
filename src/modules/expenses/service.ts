@@ -91,6 +91,12 @@ export function createExpensesService(db: Db, bus: Bus, settings: () => Settings
       })
     },
 
+    /** Expenses spent in [from, to) (YYYY-MM-DD). */
+    between(from: string, to: string): Expense[] {
+      const n = names()
+      return repo.listExpenses(db, from, to).map((r) => toExpense(r, n))
+    },
+
     /** The year's expenses with totals by category and by month (each total = sum of the rows). */
     year(year: number): ExpenseYear {
       const rows = repo.listExpenses(db, `${year}-01-01`, `${year + 1}-01-01`)

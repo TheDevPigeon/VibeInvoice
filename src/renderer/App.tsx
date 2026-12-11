@@ -5,6 +5,7 @@ import { t } from '../core/texts/fr'
 import '../modules'
 import { appointmentsRoute } from '../modules/appointments/ui'
 import { customersRoute } from '../modules/customers/ui'
+import { dashboardRoute } from '../modules/dashboard/ui'
 import { expensesRoute } from '../modules/expenses/ui'
 import { documentsRoute } from '../modules/invoicing/ui'
 import { paymentsRoute } from '../modules/payments/ui'
@@ -19,6 +20,7 @@ const settingsItem = { label: t.nav.settings, path: 'settings', order: 1000 }
 const moduleRoutes = [
   appointmentsRoute,
   customersRoute,
+  dashboardRoute,
   expensesRoute,
   documentsRoute,
   paymentsRoute,

@@ -16,13 +16,15 @@
 
 - **h. Rendez-vous** (2026-12-11) : calendrier jour/semaine/mois (FullCalendar, heure de Montréal) ; créer en cliquant sur un créneau, déplacer en glissant ; client, véhicule, services et forfaits, début, durée (somme par défaut), statut, notes ; avertissement de chevauchement et de date passée (confirmer quand même) ; notification la veille + « Copier le message de rappel » ; « Créer la facture » quand terminé ; acompte sur un rendez-vous, déduit de sa facture ; export .ics ; historique des services et « Nouveau rendez-vous » sur la fiche véhicule ; « Nouveau rendez-vous » sur la fiche client. 94 tests Vitest + 7 parcours Playwright. Validée.
 
-- **i. Dépenses** (2026-12-11) : écran Dépenses : ajouter (date, fournisseur, catégorie, montant taxes incluses, TPS/TVQ si inscrit, mode, note, reçu image ou PDF copié localement), liste par année, totaux par catégorie et par mois, catégories modifiables (préremplies : produits, matériel, véhicule et essence, assurance, publicité, logiciels, autres). 99 tests Vitest + 8 parcours Playwright. En attente de validation.
+- **i. Dépenses** (2026-12-11) : écran Dépenses : ajouter (date, fournisseur, catégorie, montant taxes incluses, TPS/TVQ si inscrit, mode, note, reçu image ou PDF copié localement), liste par année, totaux par catégorie et par mois, catégories modifiables (préremplies : produits, matériel, véhicule et essence, assurance, publicité, logiciels, autres). 99 tests Vitest + 8 parcours Playwright. Validée.
+
+- **j. Tableau de bord et exports** (2026-12-11) : page d'accueil avec revenus du mois, encaissé, dépenses, profit estimé, impayées, en retard ; seuil de petit fournisseur (5 trimestres, 80 % / dépassement, note sur les autres activités) ; rendez-vous d'aujourd'hui et des 7 prochains jours ; à faire (à relancer, brouillons, rendez-vous terminés sans facture) ; graphique des revenus sur 12 mois ; services les plus vendus ; export CSV pour le comptable (factures, paiements, dépenses, résumé TPS/TVQ si inscrit). 102 tests Vitest + 9 parcours Playwright. En attente de validation.
 
 ## En cours
-- Rien. Prochaine étape après validation : **j. Tableau de bord et exports**.
+- Rien. Prochaine étape après validation : **k. Emballage**.
 
 ## Reste
-j. Tableau de bord et exports · k. Emballage (copier `src/main/db/migrations` dans les ressources de l'installateur)
+k. Emballage (copier `src/main/db/migrations` dans les ressources de l'installateur)
 
 ## Non vérifié
 - Lancement réel sur Mac et Windows : testé seulement sous Linux (conteneur). À vérifier sur tes postes.

@@ -108,3 +108,13 @@ Chaque choix important, avec sa raison. Format : date — décision — raison.
 75. **Ajouter seulement** (tableau des écrans : « Ajouter avec reçu ») : pas de modification ni de suppression d'une dépense. À confirmer.
 76. **Totaux par année** (sélecteur d'année) : par catégorie (du plus grand au plus petit) et par mois (12 mois, zéros compris).
 77. **Mode de paiement** : même liste que les paiements (comptant, Interac, carte, virement, chèque).
+
+## Étape j — Tableau de bord et exports
+
+78. **Pas de bibliothèque de graphiques** : 12 barres en HTML/CSS suffisent (une série). La spec limite à « une seule bibliothèque » ; zéro est plus simple et sans risque. Une bibliothèque reste possible plus tard si d'autres graphiques sont demandés.
+79. **Revenus avant taxes**, à la date d'émission ; une note de crédit les réduit à sa propre date. Même définition pour le seuil de petit fournisseur.
+80. **Seuil** : le plus élevé des totaux de 4 trimestres consécutifs (les 4 précédents, ou les 3 derniers + celui en cours). Avertissement dès 80 % ; « Tu dois t'inscrire… » au-delà de 100 %. À faire confirmer par un comptable.
+81. **Rendez-vous de la semaine** = les 7 jours suivant aujourd'hui (sans ambiguïté sur le premier jour de la semaine).
+82. **Services les plus vendus** : lignes du catalogue des factures finalisées des 12 derniers mois, classées par montant (les notes de crédit n'y sont pas soustraites).
+83. **Export** : la période par défaut va du 1er du mois à aujourd'hui ; fichiers écrits dans un dossier choisi, puis montrés dans le Finder/l'Explorateur.
+84. **Tableau de bord = page d'accueil** (premier du menu, comme dans la spec).

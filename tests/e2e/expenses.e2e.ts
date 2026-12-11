@@ -19,7 +19,7 @@ const launch = async () => {
     shell.openPath = (p) => (g.opened?.push(p), Promise.resolve(''))
   }, receiptFile)
   const page = await app.firstWindow()
-  await page.getByRole('link', { name: 'Dépenses' }).click()
+  await page.getByRole('link', { name: 'Dépenses', exact: true }).click()
   return { app, page }
 }
 

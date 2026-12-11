@@ -1,4 +1,4 @@
-import { desc, eq, or, sum } from 'drizzle-orm'
+import { and, desc, eq, gte, lt, or, sum } from 'drizzle-orm'
 import type { Db } from '../client'
 import { payments } from './schema'
 
@@ -36,8 +36,14 @@ export const paymentsOf = (db: Db, documentId: string) =>
     .orderBy(desc(payments.receivedOn), desc(payments.createdAt))
     .all()
 
-export const listPayments = (db: Db) =>
-  db.select().from(payments).orderBy(desc(payments.receivedOn), desc(payments.createdAt)).all()
+/** All payments, or those received in [from, to) (YYYY-MM-DD), newest first. */
+export const listPayments = (db: Db, range?: { from: string; to: string }) =>
+  db
+    .select()
+    .from(payments)
+    .where(range && and(gte(payments.receivedOn, range.from), lt(payments.receivedOn, range.to)))
+    .orderBy(desc(payments.receivedOn), desc(payments.createdAt))
+    .all()
 
 type IdColumn =
   | typeof payments.invoiceId

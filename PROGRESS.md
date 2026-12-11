@@ -22,10 +22,12 @@
 
 - **Audit** (2026-12-11) : restauration et import sûrs même en cas d'erreur (vérification avant fermeture, redémarrage sinon) ; tableau de bord qui ne relit plus tout l'historique des rendez-vous ; empreinte de synchro mise en cache ; un seul sélecteur de dossier (DECISIONS 85–88).
 
-- **k. Emballage** (2026-12-11) : `electron-builder.yml` + `npm run dist` (`.dmg` sur Mac, `.exe` sur Windows) ; migrations dans les ressources ; SQLite non recompilé ; pas de mise à jour automatique ; désinstaller garde les données. Application emballée testée sous Linux (démarre, enregistre, relit après redémarrage). En attente de validation : installation sur ton Mac et ton PC.
+- **k. Emballage** (2026-12-11) : `electron-builder.yml` + `npm run dist` (`.dmg` sur Mac, `.exe` sur Windows) ; migrations dans les ressources ; SQLite non recompilé ; pas de mise à jour automatique ; désinstaller garde les données. Application emballée testée sous Linux. `.dmg` construit et lancé sur ton Mac après le correctif du nom sans accent (DECISIONS 96). Validée sur Mac ; Windows non vérifié.
+
+- **Loi 25** (2026-12-11) : « Exporter ses données » (dossier JSON + photos) et « Anonymiser » (données personnelles retirées, factures émises intactes) sur la fiche client. 104 tests Vitest + 10 parcours Playwright.
 
 ## En cours
-- Rien. Toutes les étapes a → k sont livrées ; k attend ta validation sur Mac et Windows.
+- Rien. Les étapes a → k et la Loi 25 sont livrées. Reste à vérifier : le `.exe` sur Windows.
 
 ## Reste
 Rien du plan a → k. Questions ouvertes ci-dessous.
@@ -37,4 +39,4 @@ Rien du plan a → k. Questions ouvertes ci-dessous.
 ## Questions ouvertes
 - Corriger ou annuler un paiement mal saisi : à ajouter ? (DECISIONS 62)
 - Modifier ou supprimer une dépense : à ajouter ? (DECISIONS 75)
-- Loi 25 (export et anonymisation d'un client) : reportée à plus tard (DECISIONS 47).
+- Loi 25 : faite (export + anonymisation). Les limites (photos gardées sur disque, anciennes sauvegardes) sont à faire valider par un conseiller (DECISIONS 97–101).

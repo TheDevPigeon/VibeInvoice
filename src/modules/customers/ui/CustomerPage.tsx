@@ -23,6 +23,7 @@ export function CustomerPage({ id }: { id: string }) {
   const [data, setData] = useState<{ customer: Customer; vehicles: Vehicle[] } | null>(null)
   const [sizes, setSizes] = useState<Size[]>([])
   const [vehicleKey, setVehicleKey] = useState(0)
+  const [formKey, setFormKey] = useState(0)
   const { busy, message, setMessage, run } = useAction()
   const isNew = id === 'new'
 
@@ -80,10 +81,34 @@ export function CustomerPage({ id }: { id: string }) {
           >
             {customer.archivedAt ? c.unarchive : c.archive}
           </button>
+          <button
+            disabled={busy}
+            onClick={() =>
+              run(async () => {
+                const dir = await invoke('customers.export', { id })
+                return dir && c.exported(dir)
+              })
+            }
+          >
+            {c.exportData}
+          </button>
+          <button
+            disabled={busy}
+            onClick={() =>
+              confirm(c.anonymizeConfirm) &&
+              run(async () => {
+                await invoke('customers.anonymize', { id })
+                setData(await invoke('customers.get', { id }))
+                setFormKey((k) => k + 1) // the form shows the emptied fields, never the old ones
+              })
+            }
+          >
+            {c.anonymize}
+          </button>
         </div>
       </div>
       {message && <p role="status">{message}</p>}
-      <CustomerForm key={customer.id} value={customer} busy={busy} onSave={save} />
+      <CustomerForm key={`${customer.id}-${formKey}`} value={customer} busy={busy} onSave={save} />
 
       <CustomerDocuments customerId={id} />
 

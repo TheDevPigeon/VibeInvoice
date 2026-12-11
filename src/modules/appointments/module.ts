@@ -22,6 +22,6 @@ export const appointmentsModule: ModuleDecl = {
     'AppointmentCompleted',
     'AppointmentReminderNotified',
   ],
-  listens: [],
+  listens: ['CustomerAnonymized'],
   jobs: ['appointments.reminders'],
 }

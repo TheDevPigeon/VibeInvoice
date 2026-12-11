@@ -136,3 +136,11 @@ Chaque choix important, avec sa raison. Format : date — décision — raison.
 94. **Migrations** copiées dans les ressources de l'installateur (`migrations/`), lues au démarrage via `process.resourcesPath`.
 95. **Icône** : celle d'Electron par défaut. Pour la tienne : déposer `build/icon.icns` (Mac) et `build/icon.ico` (Windows), emplacements par défaut d'electron-builder.
 96. **Nom de fichier sans accent** (`Cantin Esthetique Auto.app`) : sur Mac, Electron retrouve ses programmes auxiliaires par ce nom, et le « é » faisait planter l'app au lancement (« trace trap »). Le nom affiché dans la fenêtre et le dossier de données gardent l'accent (ils viennent de `package.json`) ; le raccourci Windows aussi.
+
+## Loi 25 — export et anonymisation d'un client
+
+97. **Deux boutons sur la fiche client** : « Exporter ses données » et « Anonymiser ». C'est l'action prévue par la spec (Sécurité : « export et suppression ou anonymisation d'un client sur demande »), reportée à l'étape d puis faite maintenant.
+98. **Export** : un dossier `client-AAAA-MM-JJ-xxxxxxxx` avec `donnees-client.json` (client, véhicules, traitements, photos, rendez-vous, documents, paiements) et une copie des photos.
+99. **Anonymiser plutôt que supprimer** : nom remplacé par « Client anonymisé » ; courriel, téléphone, adresse et notes vidés ; plaques, NIV et notes des véhicules vidés ; notes des traitements, des rendez-vous et des brouillons vidées ; photos archivées ; client et véhicules archivés. Marque, modèle et année restent (non identifiants seuls). Irréversible, confirmé par une question.
+100. **Factures émises intactes** : elles gardent leur copie figée du nom et de l'adresse (obligation comptable ; la spec dit « sans supprimer les factures »). Les paiements aussi.
+101. **Limites** : les fichiers photo restent dans le dossier de données (pièces jointes jamais réécrites, seulement masquées) ; les anciennes sauvegardes et le dossier de synchro gardent les données jusqu'à leur remplacement. À faire valider par un comptable ou un conseiller (Loi 25), comme le demande la spec.

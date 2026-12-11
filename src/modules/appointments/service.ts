@@ -36,6 +36,7 @@ export type AppointmentsDeps = {
 /** Public API of the Rendez-vous module. */
 export function createAppointmentsService(db: Db, bus: Bus, deps: AppointmentsDeps) {
   const now = deps.now ?? (() => new Date())
+  bus.on('CustomerAnonymized', ({ id }) => repo.clearNotesOf(db, id))
   const row = (id: string) => {
     const r = repo.getAppointment(db, id)
     if (!r) throw new UserError(a.notFound)
@@ -137,9 +138,12 @@ export function createAppointmentsService(db: Db, bus: Bus, deps: AppointmentsDe
     /** The appointment, or null if the id is not one (used by payments to tell deposits apart). */
     find: (id: string): Appointment | null => (repo.getAppointment(db, id) ? get(id) : null),
 
-    /** Appointments overlapping [from, to), or all of a vehicle (its service history). */
-    list(f: { from: string; to: string } | { vehicleId: string }): AppointmentSummary[] {
+    /** Appointments overlapping [from, to), or all of a vehicle (its service history) or of a customer. */
+    list(
+      f: { from: string; to: string } | { vehicleId: string } | { customerId: string },
+    ): AppointmentSummary[] {
       if ('vehicleId' in f) return repo.listAppointments(db, { vehicleId: f.vehicleId }).map(toSummary)
+      if ('customerId' in f) return repo.listAppointments(db, { customerId: f.customerId }).map(toSummary)
       const from = new Date(Date.parse(f.from) - DAY).toISOString()
       return repo
         .listAppointments(db, { from, to: f.to })

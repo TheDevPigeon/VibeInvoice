@@ -60,10 +60,10 @@ export function replaceServices(db: Db, appointmentId: string, lines: NewService
   )
 }
 
-/** Appointments starting in [from, to) (ISO UTC), all of a vehicle, or all done without an invoice; oldest first. */
+/** Appointments starting in [from, to) (ISO UTC), all of a vehicle or a customer, or all done without an invoice; oldest first. */
 export const listAppointments = (
   db: Db,
-  f: { from?: string; to?: string; vehicleId?: string; uninvoiced?: boolean },
+  f: { from?: string; to?: string; vehicleId?: string; customerId?: string; uninvoiced?: boolean },
 ) =>
   db
     .select()
@@ -74,8 +74,17 @@ export const listAppointments = (
         f.from ? gte(appointments.startsAt, f.from) : undefined,
         f.to ? lt(appointments.startsAt, f.to) : undefined,
         f.vehicleId ? eq(appointments.vehicleId, f.vehicleId) : undefined,
+        f.customerId ? eq(appointments.customerId, f.customerId) : undefined,
         f.uninvoiced ? and(eq(appointments.status, 'done'), isNull(appointments.invoiceId)) : undefined,
       ),
     )
     .orderBy(asc(appointments.startsAt))
     .all()
+
+/** Loi 25: empties the notes of a customer's appointments. */
+export function clearNotesOf(db: Db, customerId: string) {
+  db.update(appointments)
+    .set({ notes: '', updatedAt: now() })
+    .where(eq(appointments.customerId, customerId))
+    .run()
+}

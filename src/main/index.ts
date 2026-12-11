@@ -17,7 +17,7 @@ import { loadDevice, saveDevice, type Device } from './device'
 import { ATTACHMENT_NAME, storeFile } from './files/attachments'
 import { prepareImage } from './files/images'
 import '../modules'
-import { setupCustomers } from '../modules/customers/main'
+import { setupCustomerExport, setupCustomers } from '../modules/customers/main'
 import { setupAppointments } from '../modules/appointments/main'
 import { setupDashboard } from '../modules/dashboard/main'
 import { setupExpenses } from '../modules/expenses/main'
@@ -89,6 +89,10 @@ async function start() {
   )
   const payments = setupPayments(db, bus, invoicing.svc, appointments.svc)
   const expenses = setupExpenses(db, bus, () => readSettings(), attachmentsDir)
+  setupCustomerExport(
+    { customers, invoicing: invoicing.svc, appointments: appointments.svc, payments },
+    attachmentsDir,
+  )
   setupDashboard({
     invoicing: invoicing.svc,
     payments,

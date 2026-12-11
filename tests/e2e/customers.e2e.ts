@@ -1,5 +1,5 @@
 import { _electron as electron, expect, test } from '@playwright/test'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -66,5 +66,35 @@ test('create a customer and a vehicle, find it by plate, add a photo that surviv
   const img = page.getByRole('img', { name: /Avant — avant.png/ })
   await expect(img).toBeVisible()
   expect(await img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(1) // really loaded from disk
+  await app.close()
+})
+
+test('Loi 25: export a customer’s data, then anonymize them', async () => {
+  const exportDir = join(dataDir, 'export-loi25')
+  mkdirSync(exportDir)
+  const app = await launch()
+  const page = await app.firstWindow()
+  await page.getByRole('link', { name: 'Clients' }).click()
+  await page.keyboard.press('Control+n')
+  await page.getByLabel('Nom', { exact: true }).fill('Client Loi Fictif')
+  await page.getByLabel('Courriel').fill('loi25@example.com')
+  await page.getByRole('button', { name: 'Enregistrer' }).click()
+  await expect(page.getByRole('heading', { name: 'Client Loi Fictif' })).toBeVisible()
+
+  // Stands in for the native folder picker; the file manager is not opened in tests.
+  await app.evaluate(({ dialog, shell }, dir) => {
+    dialog.showOpenDialog = () => Promise.resolve({ canceled: false, filePaths: [dir] })
+    shell.showItemInFolder = () => undefined
+  }, exportDir)
+  await page.getByRole('button', { name: 'Exporter ses données' }).click()
+  await expect(page.getByRole('status')).toContainText('Données du client exportées')
+  const [folder] = readdirSync(exportDir)
+  const data = JSON.parse(readFileSync(join(exportDir, folder ?? '', 'donnees-client.json'), 'utf8'))
+  expect(data.client.email).toBe('loi25@example.com')
+
+  page.once('dialog', (d) => void d.accept())
+  await page.getByRole('button', { name: 'Anonymiser' }).click()
+  await expect(page.getByRole('heading', { name: 'Client anonymisé' })).toBeVisible()
+  await expect(page.getByLabel('Courriel')).toHaveValue('')
   await app.close()
 })

@@ -115,6 +115,16 @@ export function createCustomersService(db: Db, bus: Bus) {
       })
     },
 
+    /** Loi 25, on request: personal information removed for good; invoices keep their frozen copy. */
+    anonymize(id: string): Customer {
+      return tx(db, () => {
+        customerRow(id)
+        repo.anonymizeCustomer(db, id, t.customers.anonymized, searchText(t.customers.anonymized))
+        bus.emit('customers', 'CustomerAnonymized', { id }) // other modules empty their own notes
+        return toCustomer(customerRow(id))
+      })
+    },
+
     sizes(): Size[] {
       return repo.listSizes(db).map((s) => ({ id: s.id, name: s.name, archivedAt: s.archivedAt }))
     },

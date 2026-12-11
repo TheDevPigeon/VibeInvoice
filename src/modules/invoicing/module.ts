@@ -25,6 +25,6 @@ export const invoicingModule: ModuleDecl = {
     'InvoicePaid',
     'InvoiceReminderNotified',
   ],
-  listens: [],
+  listens: ['CustomerAnonymized'],
   jobs: ['invoicing.reminders'],
 }

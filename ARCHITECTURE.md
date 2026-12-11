@@ -165,6 +165,7 @@ Livrés de façon synchrone dans la transaction de l'émetteur et écrits dans `
 | Événement | Émis par | Écouté par |
 |---|---|---|
 | `CustomerCreated`, `CustomerUpdated`, `CustomerArchived` | customers | — |
+| `CustomerAnonymized` | customers | appointments (vide les notes), invoicing (vide les notes des brouillons) |
 | `VehicleCreated`, `VehicleUpdated`, `AttachmentAdded` | customers | — |
 | `QuoteSent`, `QuoteAccepted` | invoicing | — |
 | `InvoiceCreated` { quoteId?, appointmentId? } | invoicing | payments (rattache les acomptes de la soumission ou du rendez-vous) |

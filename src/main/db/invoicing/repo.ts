@@ -212,3 +212,11 @@ export const serviceSales = (db: Db, from: string, to: string, limit: number) =>
     .orderBy(desc(sum(invoiceLines.lineTotalCents)))
     .limit(limit)
     .all()
+
+/** Loi 25: empties the notes of a customer's drafts (finalized documents are immutable). */
+export function clearDraftNotes(db: Db, customerId: string) {
+  db.update(invoices)
+    .set({ notes: '', updatedAt: now() })
+    .where(and(eq(invoices.customerId, customerId), eq(invoices.status, 'draft')))
+    .run()
+}

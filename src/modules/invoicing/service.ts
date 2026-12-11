@@ -40,6 +40,7 @@ export type InvoicingDeps = {
 /** Public API of the Soumissions et factures module. */
 export function createInvoicingService(db: Db, bus: Bus, deps: InvoicingDeps) {
   const today = deps.today ?? (() => todayInMontreal())
+  bus.on('CustomerAnonymized', ({ id }) => repo.clearDraftNotes(db, id))
 
   const documentRow = (id: string) => {
     const row = repo.getDocument(db, id)

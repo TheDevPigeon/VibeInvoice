@@ -97,6 +97,12 @@ export const fr = {
     unarchive: 'Désarchiver',
     archived: 'Archivé',
     archiveConfirm: 'Archiver ce client ? Il n’apparaîtra plus dans la liste, mais rien n’est supprimé.',
+    exportData: 'Exporter ses données',
+    exported: (dir: string) => `Données du client exportées dans ${dir}`,
+    anonymize: 'Anonymiser',
+    anonymizeConfirm:
+      'Anonymiser ce client (Loi 25) ? Son nom, ses coordonnées, ses notes, les plaques et NIV de ses véhicules et leurs photos sont retirés pour de bon. Les factures déjà émises gardent leur copie (obligation comptable). Les anciennes sauvegardes contiennent encore ces données jusqu’à leur remplacement. Exporte d’abord ses données si le client les demande.',
+    anonymized: 'Client anonymisé',
     back: '← Clients',
     notFound: 'Ce client est introuvable.',
     vehicles: 'Véhicules',

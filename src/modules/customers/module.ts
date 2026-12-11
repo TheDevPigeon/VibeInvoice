@@ -6,6 +6,7 @@ declare module '../../core/bus' {
     CustomerCreated: { id: string }
     CustomerUpdated: { id: string }
     CustomerArchived: { id: string; archived: boolean }
+    CustomerAnonymized: { id: string }
     VehicleCreated: { id: string; customerId: string }
     VehicleUpdated: { id: string }
     VehicleArchived: { id: string; archived: boolean }
@@ -20,6 +21,7 @@ export const customersModule: ModuleDecl = {
     'CustomerCreated',
     'CustomerUpdated',
     'CustomerArchived',
+    'CustomerAnonymized',
     'VehicleCreated',
     'VehicleUpdated',
     'VehicleArchived',

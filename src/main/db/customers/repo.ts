@@ -1,6 +1,7 @@
 import { and, asc, count, eq, inArray, isNotNull, isNull, max, or, sql, type SQL } from 'drizzle-orm'
 import type { SQLiteColumn } from 'drizzle-orm/sqlite-core'
 import type { Db } from '../client'
+import { attachments } from '../core/schema'
 import { customers, vehicles, vehicleSizes, vehicleTreatments } from './schema'
 
 export type CustomerRow = typeof customers.$inferSelect
@@ -144,5 +145,56 @@ export function setSizeArchived(db: Db, id: string, archived: boolean) {
   db.update(vehicleSizes)
     .set({ archivedAt: archived ? now() : null, updatedAt: now() })
     .where(eq(vehicleSizes.id, id))
+    .run()
+}
+
+/**
+ * Loi 25: removes a customer's personal information, keeps the rows (finalized documents keep their frozen copy).
+ * Customer: name replaced, contact and notes emptied, archived. Vehicles: plate, VIN and notes emptied, archived.
+ * Treatment notes emptied; photos archived (files are immutable, never rewritten).
+ */
+export function anonymizeCustomer(db: Db, id: string, name: string, nameSearchText: string) {
+  const t = now()
+  db.update(customers)
+    .set({
+      name,
+      companyName: '',
+      email: '',
+      phone: '',
+      address: '',
+      notes: '',
+      searchText: nameSearchText,
+      metadata: {},
+      archivedAt: sql`coalesce(${customers.archivedAt}, ${t})`,
+      updatedAt: t,
+    })
+    .where(eq(customers.id, id))
+    .run()
+  const vehicleIds = db
+    .select({ id: vehicles.id })
+    .from(vehicles)
+    .where(eq(vehicles.customerId, id))
+    .all()
+    .map((v) => v.id)
+  if (vehicleIds.length === 0) return
+  db.update(vehicles)
+    .set({
+      plate: '',
+      vin: '',
+      conditionNotes: '',
+      searchText: '',
+      metadata: {},
+      archivedAt: sql`coalesce(${vehicles.archivedAt}, ${t})`,
+      updatedAt: t,
+    })
+    .where(inArray(vehicles.id, vehicleIds))
+    .run()
+  db.update(vehicleTreatments)
+    .set({ notes: '', updatedAt: t })
+    .where(inArray(vehicleTreatments.vehicleId, vehicleIds))
+    .run()
+  db.update(attachments)
+    .set({ archivedAt: sql`coalesce(${attachments.archivedAt}, ${t})`, updatedAt: t })
+    .where(and(eq(attachments.ownerType, 'vehicle'), inArray(attachments.ownerId, vehicleIds)))
     .run()
 }

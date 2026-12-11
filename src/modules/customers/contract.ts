@@ -72,6 +72,9 @@ declare module '../../core/contract' {
     'customers.get': { input: { id: string }; output: { customer: Customer; vehicles: Vehicle[] } }
     'customers.save': { input: CustomerInput; output: Customer }
     'customers.archive': { input: { id: string; archived: boolean }; output: Customer }
+    'customers.anonymize': { input: { id: string }; output: Customer }
+    /** Folder created with the customer's data, or null if cancelled. */
+    'customers.export': { input: { id: string }; output: string | null }
     'vehicles.sizes': { input: undefined; output: Size[] }
     'sizes.save': { input: { id: string; name: string }; output: Size[] }
     'sizes.archive': { input: { id: string; archived: boolean }; output: Size[] }
@@ -97,6 +100,7 @@ export const customerInputs: Inputs<
   | 'customers.get'
   | 'customers.save'
   | 'customers.archive'
+  | 'customers.anonymize'
   | 'vehicles.sizes'
   | 'sizes.save'
   | 'sizes.archive'
@@ -113,6 +117,7 @@ export const customerInputs: Inputs<
   'customers.get': idOnly,
   'customers.save': CustomerInput,
   'customers.archive': archive,
+  'customers.anonymize': idOnly,
   'vehicles.sizes': z.undefined(),
   'sizes.save': z.object({ id, name: text(50).min(1, 'Indique le nom de la taille.') }),
   'sizes.archive': archive,
@@ -125,3 +130,6 @@ export const customerInputs: Inputs<
   'photos.archive': idOnly,
   'search.quick': z.object({ q: text(200) }),
 }
+
+/** Registered after the other modules: the export reads their services. */
+export const customerExportInputs: Inputs<'customers.export'> = { 'customers.export': idOnly }

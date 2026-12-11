@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* Module screens live outside the renderer folder: scan them too. */
+@source '../modules';
 
 @layer base {
   input,

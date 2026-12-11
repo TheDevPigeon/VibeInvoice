@@ -53,6 +53,10 @@ async function start() {
   mkdirSync(safetyDir, { recursive: true })
   const schemaVersion = await migrateWithBackup(db, migrationsDir, safetyDir, attachmentsDir)
   const bus = createBus((type, module, payload) => appendEvent(db, type, module, payload))
+  const readSettings = (): Settings => {
+    const stored = allSettings(db)
+    return SettingsSchema.parse({ ...defaultSettings, ...stored })
+  }
   const customers = setupCustomers(db, bus, attachmentsDir)
   const services = setupServices(db)
   const choosePdfDir = async () => {
@@ -73,7 +77,7 @@ async function start() {
       pdfDir: async () => device.pdfDir ?? (await choosePdfDir()),
     },
   )
-  if (process.argv.includes('--seed') && !app.isPackaged) seed(customers, services)
+  if (process.argv.includes('--seed') && !app.isPackaged) seed(customers, services, invoicing.svc)
 
   protocol.handle('cea-file', (request) => {
     const name = new URL(request.url).pathname.slice(1)
@@ -81,10 +85,6 @@ async function start() {
     return net.fetch(pathToFileURL(join(attachmentsDir, name)).toString())
   })
 
-  const readSettings = (): Settings => {
-    const stored = allSettings(db)
-    return SettingsSchema.parse({ ...defaultSettings, ...stored })
-  }
   const requireBackupDir = () => {
     if (!device.backupDir) throw new UserError(t.backup.noFolder)
     return device.backupDir

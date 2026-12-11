@@ -82,7 +82,7 @@ Le noyau (`src/core`) n'importe aucun module.
 |---|---|
 | Identifiants | `crypto.randomUUID()` (natif). **Générés par l'interface** pour les créations : un double clic renvoie le même id → `INSERT … ON CONFLICT DO NOTHING` → un seul document. |
 | Montants | Entiers en cents CAD. Fonctions de `shared/money.ts` uniquement. |
-| Taux | Entier en cent-millièmes : TPS 5 % = `5000`, TVQ 9,975 % = `9975`. Taxe = `round(base × taux / 100 000)`. |
+| Taux | Entier en millièmes de pour cent : TPS 5 % = `5000`, TVQ 9,975 % = `9975`, rabais 10 % = `10000`. Taxe ou rabais = `round(montant × taux / 100 000)` (`shared/tax.ts`). Taux saisis dans les Réglages avec leur date (`settings.tax.rates`), jamais en dur. |
 | Arrondi | Demi vers le haut, **par taxe sur le total imposable du document** (pas par ligne). TVQ non composée (calculée sur la même base que la TPS). |
 | Dates | Horodatages : ISO UTC (`2026-12-10T15:00:00.000Z`). Dates civiles (échéance, dépense) : `YYYY-MM-DD` dans le fuseau `America/Toronto` (heure de Montréal). Conversion via `Intl` (natif) dans `shared/dates.ts`. |
 | Archivage | `archivedAt` partout, jamais de `DELETE`. |
@@ -123,11 +123,9 @@ Toutes les tables : `id` (UUID texte), `createdAt`, `updatedAt`, `archivedAt` (n
 | `packages` ¹ | forfait : `name`, `description?`, `items` JSON `[{serviceId, quantity}]` (ordre = position) |
 | `appointments` | `customerId`, `vehicleId`, `startsAt` (UTC), `durationMin`, `status` (`planned`\|`in_progress`\|`done`\|`cancelled`\|`no_show`), `notes?`, `invoiceId?` |
 | `appointment_services` | `appointmentId`, `serviceId?`, `description`, `quantity`, `unitPriceCents`, `durationMin`, `position` |
-| `quotes` | `number`, `customerId`, `vehicleId?`, `appointmentId?`, `status` (`draft`\|`sent`\|`accepted`\|`declined`), `issuedOn?`, `validUntil?`, `invoiceId?`, totaux (comme invoices) |
-| `invoices` | `kind` (`invoice`\|`credit_note`), `number?` (attribué à l'envoi), `status` (`draft`\|`sent`\|`partially_paid`\|`paid`\|`cancelled`), `customerId`, `vehicleId?`, `quoteId?`, `appointmentId?`, `creditedInvoiceId?`, `issuedOn?`, `dueOn?`, `subtotalCents`, `discountCents`, `taxableBaseCents`, `tpsCents`, `tvqCents`, `totalCents`, `paidCents`, `taxSnapshot` JSON, `billingSnapshot` JSON, `paymentTerms?`, `notes?` |
-| `invoice_lines` | `quoteId?` XOR `invoiceId?`, `position`, `serviceId?`, `description`, `quantity` (entier), `unitPriceCents`, `discountType?` (`amount`\|`percent`), `discountValue?` (cents ou points de base), `taxable`, `lineTotalCents` |
+| `invoices` | soumissions, factures et notes de crédit (une table, voir DECISIONS 48) : `kind` (`quote`\|`invoice`\|`credit_note`), `status` (`draft`\|`sent`\|`accepted`\|`declined`\|`partially_paid`\|`paid`\|`cancelled`), `numberYear`/`numberSeq`/`number` (attribués à la finalisation, unique par type et année), `customerId`, `vehicleId?`, `quoteId?`, `creditedInvoiceId?`, `issuedOn?`, `dueOn?`, `subtotalCents`, `discountCents`, `taxableBaseCents`, `tpsCents`, `tvqCents`, `totalCents`, `paidCents`, `creditedCents`, `taxSnapshot` JSON, `billingSnapshot` JSON, `notes` |
+| `invoice_lines` | `invoiceId`, `position`, `serviceId?`, `description`, `quantity` (entier), `unitPriceCents`, `discountType?` (`amount`\|`percent`), `discountValue` (cents, ou millièmes de % : 10 % = 10000), `taxable`, `lineTotalCents`. Brouillon modifié → anciennes lignes archivées. |
 | `payments` | `invoiceId?`, `appointmentId?`, `quoteId?` (acompte), `creditNoteId?` (remboursement), `receivedOn`, `amountCents` (négatif = remboursement), `method` (`cash`\|`interac`\|`card`\|`transfer`\|`cheque`), `reference?`, `note?` |
-| `tax_rates` | `code` (`TPS`\|`TVQ`), `rate` (cent-millièmes), `effectiveFrom` |
 | `expenses` | `spentOn`, `vendor`, `categoryId`, `totalCents` (taxes incluses), `tpsCents?`, `tvqCents?`, `method`, `receiptAttachmentId?`, `note?` |
 | `expense_categories` | `name`, `position` (liste modifiable, préremplie) |
 | `event_log` | `type`, `module`, `payload` JSON, `occurredAt` |
@@ -144,13 +142,15 @@ Toutes les tables : `id` (UUID texte), `createdAt`, `updatedAt`, `archivedAt` (n
 ### Règles de facturation
 
 - **Numéro** attribué au passage `draft → sent`, dans la transaction : `MAX(numéro de l'année) + 1`, index unique (`kind`, `number`). Un brouillon n'a pas de numéro → l'archiver ne crée aucun trou. Un seul écrivain (un processus, un poste) → pas de trou même après plantage (transaction annulée = numéro jamais pris). Format `{préfixe}{AAAA}-{0001}` ; notes de crédit `NC-{AAAA}-{0001}` ; soumissions `S-{AAAA}-{0001}`.
-- **Immuabilité** : le dépôt refuse toute mise à jour d'une facture `sent`+ sauf `paidCents`/`status` (paiements). Test dédié.
+- **Immuabilité** : des déclencheurs SQLite (migration 0003) refusent toute modification d'un document finalisé (sauf `status`, `paidCents`, `creditedCents`, archivage), de ses lignes, et toute suppression. Le service le refuse aussi avec un message clair. Tests dédiés.
 - **Instantanés** : à l'envoi, `billingSnapshot` (entreprise, client, véhicule) et `taxSnapshot` (inscrit oui/non, taux, numéros) sont figés. Changer un taux ou s'inscrire ne modifie jamais une facture émise.
-- **Taxes** : appliquées seulement si `taxRegistered` **et** `issuedOn ≥ taxEffectiveFrom` ; taux = dernier `tax_rates.effectiveFrom ≤ issuedOn`.
+- **Taxes** : appliquées seulement si `tax.registered` **et** `issuedOn ≥ tax.effectiveFrom` ; taux = dernier taux de chaque taxe en vigueur à `issuedOn`. Une note de crédit reprend les taxes de la facture qu'elle crédite.
+- **Note de crédit** : créée depuis une facture finalisée (lignes copiées, modifiables pour un crédit partiel). Total ≤ reste à créditer (+ 1 ¢ par taxe d'écart d'arrondi). Crédit total → facture `cancelled`.
 - **Statut payé** : `paidCents` mis à jour par l'écouteur `PaymentReceived` ; `0 < paid < total` → `partially_paid`, `paid = total` → `paid`. Paiement > solde : refusé.
 - **En retard** : calculé (`status ∈ {sent, partially_paid}` et `dueOn < aujourd'hui Montréal`), jamais stocké.
 - **Annulée** : une facture envoyée est annulée par une note de crédit du montant total.
-- **Relances** : J-3, J0, J+7. Notification envoyée une seule fois par (facture, étape) : vérifié via `event_log` (`InvoiceReminderNotified`).
+- **Relances** : J-3, J0, J+7 (jamais le jour d'émission). Notification envoyée une seule fois par (facture, étape) : vérifié via `event_log` (`InvoiceReminderNotified`). Rien n'est écrit s'il n'y a rien à notifier (sinon la synchro verrait un faux changement).
+- **PDF** : HTML échappé (`modules/invoicing/pdf.ts`) imprimé par une fenêtre cachée (`printToPDF`, JavaScript désactivé) dans le dossier PDF du poste (`device.json`). « Envoyer » = PDF + `mailto:` + dossier ouvert ; désactivé sans courriel.
 
 ---
 

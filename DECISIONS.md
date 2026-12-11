@@ -66,3 +66,16 @@ Chaque choix important, avec sa raison. Format : date — décision — raison.
 45. **Cmd/Ctrl+N contextuel** : nouveau service sur Services, nouveau forfait sur un forfait, sinon nouveau client.
 46. **Les tailles se gèrent dans l'écran Services** (ajouter, renommer, enlever, remettre), via le service public du module Clients.
 47. **Loi 25 (export/anonymisation d'un client) : plus tard**, à ta demande.
+
+## 2026-12-11 — Étape f (soumissions et factures)
+
+48. **Soumissions, factures et notes de crédit dans une seule table `invoices`** (colonne `kind`) au lieu de `quotes` + `invoices`. Raison : mêmes colonnes, mêmes lignes, même numérotation, même immuabilité → un seul code, un seul éditeur, moins de bogues. Les entités Quote/Invoice du prompt existent toujours (`kind`). Numéros : `S-AAAA-0001`, `{préfixe}AAAA-0001`, `NC-AAAA-0001`.
+49. **Immuabilité garantie par la base elle-même** (déclencheurs SQLite), en plus du service. Raison : règle n° 1 de la facturation ; aucun code futur (ni script) ne peut la contourner.
+50. **Taux de taxes dans les réglages** (`settings.tax.rates`, chacun avec sa date) au lieu d'une table `tax_rates`. Raison : saisis dans l'écran Réglages, validés par Zod, copiés dans chaque facture à la finalisation. Aucun taux par défaut : tu les entres en activant l'inscription.
+51. **Rabais en % dans la même unité que les taux** (millièmes de %). Raison : une seule fonction d'arrondi, `percentOf`.
+52. **« Finaliser » = numéro + date + échéance + instantanés**, document immuable. « Envoyer » et « Ouvrir le PDF » s'utilisent ensuite. Un brouillon n'a pas de PDF (pas de numéro).
+53. **Note de crédit partielle** permise (lignes modifiables). Écart d'arrondi : jusqu'à 1 ¢ par taxe au-delà du reste, pour qu'un crédit en deux fois puisse fermer la facture. Le solde dû ne descend jamais sous 0.
+54. **Pas de relance le jour d'émission.** Raison : « payable à la réception » (défaut) notifierait chaque facture dès sa finalisation.
+55. **Logo** : stocké comme pièce jointe (empreinte SHA-256), réglage `logo` = nom du fichier (`''` = aucun : une valeur de réglage n'est jamais NULL). **Dossier des PDF** : propre au poste (`device.json`), demandé au premier PDF.
+56. **Bogue corrigé (présent depuis l'étape d)** : Tailwind ne lisait que `src/renderer` ; les classes des écrans de modules manquaient (formulaires en 2 colonnes, couleurs). Ajout de `@source '../modules'`.
+57. **Reporté** : enregistrer un paiement (étape g), liste « à relancer » du tableau de bord (j), historique des services du véhicule (h), validité d'une soumission (non demandée).

@@ -50,6 +50,8 @@ export function createInvoicingService(db: Db, bus: Bus, deps: InvoicingDeps) {
 
   const reminderOf = (r: repo.DocumentRow, day: string): Reminder | null => {
     if (r.kind !== 'invoice' || !UNPAID.includes(r.status) || !r.dueOn) return null
+    // Never on the issue day itself: « payable à la réception » would otherwise notify at once.
+    if (r.issuedOn && day <= r.issuedOn) return null
     if (day >= addDays(r.dueOn, 7)) return 'late'
     if (day >= r.dueOn) return 'due'
     if (day >= addDays(r.dueOn, -3)) return 'before'

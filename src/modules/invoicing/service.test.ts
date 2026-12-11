@@ -201,6 +201,14 @@ test('due date = issue date + payment terms; overdue and reminder stages are com
   expect(svc.newReminders()).toEqual([{ id: doc.id, number: '2026-0001', stage: 'late' }])
 })
 
+test('payable on receipt: no reminder on the issue day, a reminder the day after', () => {
+  const doc = svc.finalize(draft().id)
+  expect(doc).toMatchObject({ dueOn: '2026-12-11', reminder: null })
+  expect(svc.newReminders()).toEqual([])
+  day = '2026-12-12'
+  expect(svc.get(doc.id)).toMatchObject({ reminder: 'due', overdue: true })
+})
+
 test('accepted quote converts to an invoice with the same lines, once', () => {
   const lines = [
     line({ description: 'Cire', quantity: 2, discountType: 'percent', discountValue: 10000 }),

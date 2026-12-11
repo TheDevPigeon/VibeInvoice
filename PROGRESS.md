@@ -8,13 +8,15 @@
 
 - **d. Clients et véhicules** (2026-12-10) : liste paginée et recherchable, fiche client (créer, modifier, archiver/désarchiver), véhicules (plusieurs par client, taille, archivage), traitements de longue durée, photos avant/après, Cmd/Ctrl+K (clients et plaques), Cmd/Ctrl+N, `npm run seed`. 39 tests Vitest + 3 parcours Playwright. Validée.
 
-- **e. Services** (2026-12-11) : catalogue et suppléments (nom, catégorie, durée, prix de base, imposable), prix par taille facultatifs, forfaits modifiables (services + quantités), tailles de véhicule (ajouter, renommer, enlever, remettre), archivage partout, Cmd/Ctrl+N contextuel, seed (6 services, 2 forfaits). 48 tests Vitest + 4 parcours Playwright. En attente de validation.
+- **e. Services** (2026-12-11) : catalogue et suppléments (nom, catégorie, durée, prix de base, imposable), prix par taille facultatifs, forfaits modifiables (services + quantités), tailles de véhicule (ajouter, renommer, enlever, remettre), archivage partout, Cmd/Ctrl+N contextuel, seed (6 services, 2 forfaits). 48 tests Vitest + 4 parcours Playwright. Validée.
+
+- **f. Soumissions et factures** (2026-12-11) : soumissions, factures, notes de crédit ; lignes (catalogue au prix de la taille, forfait, ligne libre), rabais $ ou %, imposable ; brouillon → finaliser (numéro sans trou, immuable, verrou dans la base) ; soumission acceptée → facture en un clic ; note de crédit (totale = facture annulée, ou partielle) ; taxes TPS/TVQ désactivées par défaut, activables avec date, numéros et taux datés ; PDF français (logo, coordonnées, véhicule, taxes, conditions) ; « Envoyer » (courriel prérempli + PDF dans son dossier) ; relances J-3/J0/J+7 (notification + message à copier) ; en retard calculé ; historique et solde sur la fiche client ; Cmd/Ctrl+K trouve les numéros. 76 tests Vitest + 5 parcours Playwright. En attente de validation (dont les calculs à la main).
 
 ## En cours
-- Rien. Prochaine étape après validation : **f. Soumissions et factures** (+ taxes et logo dans les réglages, PDF).
+- Rien. Prochaine étape après validation : **g. Paiements** (paiement partiel, acompte, remboursement).
 
 ## Reste
-f. Soumissions et factures (+ taxes et logo dans les réglages) · g. Paiements · h. Rendez-vous · i. Dépenses · j. Tableau de bord et exports · k. Emballage (copier `src/main/db/migrations` dans les ressources de l'installateur)
+g. Paiements · h. Rendez-vous · i. Dépenses · j. Tableau de bord et exports · k. Emballage (copier `src/main/db/migrations` dans les ressources de l'installateur)
 
 ## Non vérifié
 - Lancement réel sur Mac et Windows : testé seulement sous Linux (conteneur). À vérifier sur tes postes.

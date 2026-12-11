@@ -65,7 +65,7 @@ export function DocumentPage({ id }: { id: string }) {
   }, [id, setMessage])
 
   if (!doc) return <p>{message ?? t.common.loading}</p>
-  const title = `${d.kinds[doc.kind]} ${doc.number ?? d.draftNumber}`
+  const title = `${d.kinds[doc.kind]} ${doc.number ?? ''}`
   return (
     <div className="space-y-4">
       <a href="#/documents" className="underline">

@@ -1,4 +1,5 @@
 import type { CustomersService } from '../modules/customers/service'
+import type { InvoicingService } from '../modules/invoicing/service'
 import type { ServicesService } from '../modules/services/service'
 
 const first = [
@@ -37,14 +38,48 @@ const cars = [
 ] as const
 
 /** Fictive demo data (npm run seed). Only in development; each part only if its tables are empty. */
-export function seed(customers: CustomersService, services: ServicesService) {
+export function seed(customers: CustomersService, services: ServicesService, invoicing: InvoicingService) {
   const sizes = customers.sizes()
   if (services.list(false).length === 0)
     seedServices(
       services,
       sizes.map((s) => s.id),
     )
-  if (customers.search({ q: '', archived: false, page: 0 }).total > 0) return
+  if (customers.search({ q: '', archived: false, page: 0 }).total === 0) seedCustomers(customers, sizes)
+  if (invoicing.list({ kind: null, status: null, customerId: null, archived: false }).length === 0)
+    seedDocuments(customers, services, invoicing)
+}
+
+/** 12 documents: quotes, drafts and finalized invoices (one with a 10 % discount), dated today. */
+function seedDocuments(customers: CustomersService, services: ServicesService, invoicing: InvoicingService) {
+  const packages = services.listPackages(false)
+  const people = customers.search({ q: '', archived: false, page: 0 }).rows.slice(0, 12)
+  people.forEach((c, i) => {
+    const vehicle = customers.get(c.id).vehicles[0]
+    const pkg = packages[i % packages.length]
+    if (!pkg) return
+    const lines = services.packageLines(pkg.id, vehicle?.sizeId ?? null).map((l) => ({
+      serviceId: l.serviceId,
+      description: l.description,
+      quantity: l.quantity,
+      unitPriceCents: l.unitPriceCents,
+      discountType: i === 2 ? ('percent' as const) : null,
+      discountValue: i === 2 ? 10000 : 0,
+      taxable: l.taxable,
+    }))
+    const doc = invoicing.save({
+      id: crypto.randomUUID(),
+      kind: i % 4 === 0 ? 'quote' : 'invoice',
+      customerId: c.id,
+      vehicleId: vehicle?.id ?? null,
+      notes: '',
+      lines,
+    })
+    if (i % 4 !== 1) invoicing.finalize(doc.id)
+  })
+}
+
+function seedCustomers(customers: CustomersService, sizes: { id: string }[]) {
   for (let i = 0; i < 30; i++) {
     const name = `${first[i % first.length]} ${last[(i * 3) % last.length]}`
     const c = customers.save({

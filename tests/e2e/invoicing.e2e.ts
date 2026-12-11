@@ -45,7 +45,7 @@ test('invoice: create, finalize, PDF, send, credit note cancels it, found by num
   await page.getByLabel('Valeur du rabais 1').fill('10')
   await expect(page.getByRole('table', { name: 'Total' })).toContainText('90,00')
   await page.getByRole('button', { name: 'Enregistrer le brouillon' }).click()
-  await expect(page.getByRole('heading', { name: /Facture \(brouillon\)/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Facture \(Brouillon\)/ })).toBeVisible()
 
   await page.getByRole('button', { name: 'Finaliser' }).click()
   const heading = page.getByRole('heading', { name: /Facture \d{4}-0001/ })
@@ -64,7 +64,7 @@ test('invoice: create, finalize, PDF, send, credit note cancels it, found by num
     .toBe(true)
 
   await page.getByRole('button', { name: 'Créer une note de crédit' }).click()
-  await expect(page.getByRole('heading', { name: /Note de crédit \(brouillon\)/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Note de crédit \(Brouillon\)/ })).toBeVisible()
   await page.getByRole('button', { name: 'Finaliser' }).click()
   await expect(page.getByRole('heading', { name: /Note de crédit NC-\d{4}-0001/ })).toBeVisible()
   await page.getByRole('link', { name: new RegExp(`Facture ${number}`) }).click()

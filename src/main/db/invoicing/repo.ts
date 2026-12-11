@@ -105,6 +105,10 @@ export function setStatus(db: Db, id: string, status: Status) {
   db.update(invoices).set({ status, updatedAt: now() }).where(eq(invoices.id, id)).run()
 }
 
+export function setPaid(db: Db, id: string, paidCents: number, status: Status) {
+  db.update(invoices).set({ paidCents, status, updatedAt: now() }).where(eq(invoices.id, id)).run()
+}
+
 export function setCredited(db: Db, id: string, creditedCents: number, status: Status) {
   db.update(invoices).set({ creditedCents, status, updatedAt: now() }).where(eq(invoices.id, id)).run()
 }

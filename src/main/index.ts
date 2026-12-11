@@ -19,6 +19,7 @@ import { prepareImage } from './files/images'
 import '../modules'
 import { setupCustomers } from '../modules/customers/main'
 import { setupInvoicing } from '../modules/invoicing/main'
+import { setupPayments } from '../modules/payments/main'
 import { setupServices } from '../modules/services/main'
 import { seed } from './seed'
 import { importWithBackup, keepLocal, push, releaseLock, syncStatus, takeLock } from './files/sync'
@@ -77,7 +78,8 @@ async function start() {
       pdfDir: async () => device.pdfDir ?? (await choosePdfDir()),
     },
   )
-  if (process.argv.includes('--seed') && !app.isPackaged) seed(customers, services, invoicing.svc)
+  const payments = setupPayments(db, bus, invoicing.svc)
+  if (process.argv.includes('--seed') && !app.isPackaged) seed(customers, services, invoicing.svc, payments)
 
   protocol.handle('cea-file', (request) => {
     const name = new URL(request.url).pathname.slice(1)

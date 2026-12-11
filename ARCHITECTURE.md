@@ -125,7 +125,7 @@ Toutes les tables : `id` (UUID texte), `createdAt`, `updatedAt`, `archivedAt` (n
 | `appointment_services` | `appointmentId`, `serviceId?`, `description`, `quantity`, `unitPriceCents`, `durationMin`, `position` |
 | `invoices` | soumissions, factures et notes de crédit (une table, voir DECISIONS 48) : `kind` (`quote`\|`invoice`\|`credit_note`), `status` (`draft`\|`sent`\|`accepted`\|`declined`\|`partially_paid`\|`paid`\|`cancelled`), `numberYear`/`numberSeq`/`number` (attribués à la finalisation, unique par type et année), `customerId`, `vehicleId?`, `quoteId?`, `creditedInvoiceId?`, `issuedOn?`, `dueOn?`, `subtotalCents`, `discountCents`, `taxableBaseCents`, `tpsCents`, `tvqCents`, `totalCents`, `paidCents`, `creditedCents`, `taxSnapshot` JSON, `billingSnapshot` JSON, `notes` |
 | `invoice_lines` | `invoiceId`, `position`, `serviceId?`, `description`, `quantity` (entier), `unitPriceCents`, `discountType?` (`amount`\|`percent`), `discountValue` (cents, ou millièmes de % : 10 % = 10000), `taxable`, `lineTotalCents`. Brouillon modifié → anciennes lignes archivées. |
-| `payments` | `invoiceId?`, `appointmentId?`, `quoteId?` (acompte), `creditNoteId?` (remboursement), `receivedOn`, `amountCents` (négatif = remboursement), `method` (`cash`\|`interac`\|`card`\|`transfer`\|`cheque`), `reference?`, `note?` |
+| `payments` | `invoiceId?`, `appointmentId?` (étape h), `quoteId?` (acompte), `creditNoteId?` (remboursement), `receivedOn`, `amountCents` (négatif = remboursement), `method` (`cash`\|`interac`\|`card`\|`transfer`\|`cheque`), `reference?`, `note?` |
 | `expenses` | `spentOn`, `vendor`, `categoryId`, `totalCents` (taxes incluses), `tpsCents?`, `tvqCents?`, `method`, `receiptAttachmentId?`, `note?` |
 | `expense_categories` | `name`, `position` (liste modifiable, préremplie) |
 | `event_log` | `type`, `module`, `payload` JSON, `occurredAt` |
@@ -146,7 +146,8 @@ Toutes les tables : `id` (UUID texte), `createdAt`, `updatedAt`, `archivedAt` (n
 - **Instantanés** : à l'envoi, `billingSnapshot` (entreprise, client, véhicule) et `taxSnapshot` (inscrit oui/non, taux, numéros) sont figés. Changer un taux ou s'inscrire ne modifie jamais une facture émise.
 - **Taxes** : appliquées seulement si `tax.registered` **et** `issuedOn ≥ tax.effectiveFrom` ; taux = dernier taux de chaque taxe en vigueur à `issuedOn`. Une note de crédit reprend les taxes de la facture qu'elle crédite.
 - **Note de crédit** : créée depuis une facture finalisée (lignes copiées, modifiables pour un crédit partiel). Total ≤ reste à créditer (+ 1 ¢ par taxe d'écart d'arrondi). Crédit total → facture `cancelled`.
-- **Statut payé** : `paidCents` mis à jour par l'écouteur `PaymentReceived` ; `0 < paid < total` → `partially_paid`, `paid = total` → `paid`. Paiement > solde : refusé.
+- **Statut payé** : le service payments appelle `invoicing.addPaid` (même transaction) ; `0 < paid < total` → `partially_paid`, `paid + crédité ≥ total` → `paid` ; `cancelled` reste `cancelled`. Paiement > solde : refusé.
+- **Paiements** (`src/modules/payments`) : un seul formulaire ; le type dépend du document choisi. Facture finalisée → paiement. Soumission finalisée non refusée ni convertie → acompte (≤ total − acomptes déjà reçus), rattaché à la facture issue de la soumission (`InvoiceCreated`) et déduit à sa finalisation (`InvoiceSent` ; acomptes > total → finalisation refusée, aucun numéro pris). Note de crédit finalisée → remboursement (≤ reste de la note et ≤ payé sur la facture), stocké en négatif. L'identifiant vient de l'écran : un double clic n'enregistre qu'un paiement.
 - **En retard** : calculé (`status ∈ {sent, partially_paid}` et `dueOn < aujourd'hui Montréal`), jamais stocké.
 - **Annulée** : une facture envoyée est annulée par une note de crédit du montant total.
 - **Relances** : J-3, J0, J+7 (jamais le jour d'émission). Notification envoyée une seule fois par (facture, étape) : vérifié via `event_log` (`InvoiceReminderNotified`). Rien n'est écrit s'il n'y a rien à notifier (sinon la synchro verrait un faux changement).
@@ -164,8 +165,9 @@ Livrés de façon synchrone dans la transaction de l'émetteur et écrits dans `
 | `VehicleCreated`, `VehicleUpdated`, `AttachmentAdded` | customers | — |
 | `QuoteSent`, `QuoteAccepted` | invoicing | — |
 | `InvoiceCreated` { quoteId?, appointmentId? } | invoicing | payments (rattache les acomptes), appointments (lie `invoiceId`) |
-| `InvoiceSent`, `CreditNoteIssued`, `InvoiceReminderNotified` | invoicing | — |
-| `PaymentReceived`, `PaymentRefunded` | payments | invoicing (met à jour `paidCents`/statut) |
+| `CreditNoteIssued`, `InvoiceReminderNotified` | invoicing | — |
+| `InvoiceSent` | invoicing | payments (applique les acomptes) |
+| `PaymentReceived`, `PaymentRefunded` | payments | — (le solde est mis à jour par appel direct à `invoicing.addPaid`) |
 | `InvoicePaid` | invoicing | — |
 | `AppointmentScheduled`, `AppointmentRescheduled`, `AppointmentStatusChanged`, `AppointmentCompleted` | appointments | — |
 | `ExpenseRecorded` | expenses | — |
@@ -272,7 +274,7 @@ Pas de routeur (hash + `switch`), pas de bibliothèque de dates (`Intl`), pas d'
 | Inventaire de produits | Nouveau module (registre) + écoute `InvoiceSent` pour décrémenter le stock. |
 | Rappels d'entretien automatiques | Tâche planifiée d'un module qui lit `vehicle_treatments.nextMaintenanceOn` via le service customers. |
 | Envoi de courriels et de textos | Adaptateur `integrations/email` / `integrations/sms` appelé sur `InvoiceSent` et rappels. |
-| Paiements en ligne | Adaptateur `integrations/payments` (lien par API, statut vérifié par tâche planifiée, jamais de webhook) qui émet `PaymentReceived`. |
+| Paiements en ligne | Adaptateur `integrations/payments` (lien par API, statut vérifié par tâche planifiée, jamais de webhook) qui appelle `payments.record` (émet `PaymentReceived`). |
 | Synchronisation du calendrier | Adaptateur `integrations/calendar` à l'écoute des événements `Appointment*`. |
 | Rapprochement bancaire | Nouveau module qui lit paiements et dépenses via leurs services publics. |
 | Formulaire de réservation en ligne | Petit serveur externe + adaptateur qui crée des rendez-vous via le service appointments. |

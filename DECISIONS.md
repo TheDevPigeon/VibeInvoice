@@ -78,4 +78,13 @@ Chaque choix important, avec sa raison. Format : date — décision — raison.
 54. **Pas de relance le jour d'émission.** Raison : « payable à la réception » (défaut) notifierait chaque facture dès sa finalisation.
 55. **Logo** : stocké comme pièce jointe (empreinte SHA-256), réglage `logo` = nom du fichier (`''` = aucun : une valeur de réglage n'est jamais NULL). **Dossier des PDF** : propre au poste (`device.json`), demandé au premier PDF.
 56. **Bogue corrigé (présent depuis l'étape d)** : Tailwind ne lisait que `src/renderer` ; les classes des écrans de modules manquaient (formulaires en 2 colonnes, couleurs). Ajout de `@source '../modules'`.
-57. **Reporté** : enregistrer un paiement (étape g), liste « à relancer » du tableau de bord (j), historique des services du véhicule (h), validité d'une soumission (non demandée).
+57. **Reporté** : liste « à relancer » du tableau de bord (j), historique des services du véhicule (h), validité d'une soumission (non demandée).
+
+## Étape g — Paiements
+
+58. **Solde mis à jour par appel direct** (`invoicing.addPaid`) et non par un écouteur `PaymentReceived` : le refus (« dépasse le solde ») doit arriver avant d'écrire le paiement. Écart avec ARCHITECTURE corrigé.
+59. **Un seul formulaire, trois usages** : le document choisi décide (facture → paiement, soumission → acompte, note de crédit → remboursement). Évite trois écrans.
+60. **Remboursement = montant négatif** lié à la note de crédit ; il baisse le « payé » de la facture. Une facture annulée reste annulée.
+61. **Acompte** : refusé sur une soumission brouillon, refusée ou déjà convertie (le paiement va alors sur la facture). Appliqué à la finalisation de la facture ; s'il dépasse le total, la finalisation est refusée.
+62. **Pas de correction ni d'annulation d'un paiement** : non demandé dans le tableau des écrans. Une erreur de saisie se corrige aujourd'hui par une note de crédit + remboursement. À confirmer.
+63. **Seed** : paiements fictifs (2 factures payées, 2 partiellement), d'autres laissées « Envoyée ».

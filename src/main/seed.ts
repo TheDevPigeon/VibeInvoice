@@ -1,5 +1,6 @@
 import type { CustomersService } from '../modules/customers/service'
 import type { InvoicingService } from '../modules/invoicing/service'
+import type { PaymentsService } from '../modules/payments/service'
 import type { ServicesService } from '../modules/services/service'
 
 const first = [
@@ -38,7 +39,12 @@ const cars = [
 ] as const
 
 /** Fictive demo data (npm run seed). Only in development; each part only if its tables are empty. */
-export function seed(customers: CustomersService, services: ServicesService, invoicing: InvoicingService) {
+export function seed(
+  customers: CustomersService,
+  services: ServicesService,
+  invoicing: InvoicingService,
+  payments: PaymentsService,
+) {
   const sizes = customers.sizes()
   if (services.list(false).length === 0)
     seedServices(
@@ -47,11 +53,16 @@ export function seed(customers: CustomersService, services: ServicesService, inv
     )
   if (customers.search({ q: '', archived: false, page: 0 }).total === 0) seedCustomers(customers, sizes)
   if (invoicing.list({ kind: null, status: null, customerId: null, archived: false }).length === 0)
-    seedDocuments(customers, services, invoicing)
+    seedDocuments(customers, services, invoicing, payments)
 }
 
-/** 12 documents: quotes, drafts and finalized invoices (one with a 10 % discount), dated today. */
-function seedDocuments(customers: CustomersService, services: ServicesService, invoicing: InvoicingService) {
+/** 12 documents (quotes, drafts, invoices, one with a 10 % discount) dated today; some paid in full or in part. */
+function seedDocuments(
+  customers: CustomersService,
+  services: ServicesService,
+  invoicing: InvoicingService,
+  payments: PaymentsService,
+) {
   const packages = services.listPackages(false)
   const people = customers.search({ q: '', archived: false, page: 0 }).rows.slice(0, 12)
   people.forEach((c, i) => {
@@ -75,7 +86,19 @@ function seedDocuments(customers: CustomersService, services: ServicesService, i
       notes: '',
       lines,
     })
-    if (i % 4 !== 1) invoicing.finalize(doc.id)
+    if (i % 4 === 1) return
+    const final = invoicing.finalize(doc.id)
+    const paid = i % 8 === 2 ? final.totalCents : i % 8 === 3 ? Math.round(final.totalCents / 2) : 0
+    if (paid > 0 && final.kind === 'invoice')
+      payments.record({
+        id: crypto.randomUUID(),
+        documentId: final.id,
+        receivedOn: final.issuedOn ?? '',
+        amountCents: paid,
+        method: i % 2 ? 'cash' : 'interac',
+        reference: '',
+        note: '',
+      })
   })
 }
 

@@ -8,6 +8,7 @@ declare module '../../core/bus' {
     QuoteSent: { id: string; number: string }
     QuoteAccepted: { id: string }
     CreditNoteIssued: { id: string; invoiceId: string; amountCents: number }
+    InvoicePaid: { id: string }
     InvoiceReminderNotified: { id: string; stage: 'before' | 'due' | 'late' }
   }
 }
@@ -21,6 +22,7 @@ export const invoicingModule: ModuleDecl = {
     'QuoteSent',
     'QuoteAccepted',
     'CreditNoteIssued',
+    'InvoicePaid',
     'InvoiceReminderNotified',
   ],
   listens: [],

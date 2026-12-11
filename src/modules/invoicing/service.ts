@@ -348,6 +348,30 @@ export function createInvoicingService(db: Db, bus: Bus, deps: InvoicingDeps) {
       })
     },
 
+    /**
+     * Payments module only: adds a payment (> 0) or a refund (< 0) to an invoice's paid amount and updates its status.
+     * Refuses more than the balance, or a refund above what was paid.
+     */
+    addPaid(invoiceId: string, deltaCents: number) {
+      const r = documentRow(invoiceId)
+      if (r.kind !== 'invoice' || r.status === 'draft') throw new UserError(t.payments.invoiceNotFinal)
+      const paid = r.paidCents + deltaCents
+      const balance = Math.max(0, r.totalCents - r.paidCents - r.creditedCents)
+      if (deltaCents > 0 && deltaCents > balance)
+        throw new UserError(t.payments.overBalance(formatCents(balance)))
+      if (paid < 0) throw new UserError(t.payments.refundOverPaid(formatCents(r.paidCents)))
+      const status: Status =
+        r.status === 'cancelled'
+          ? 'cancelled'
+          : paid + r.creditedCents >= r.totalCents
+            ? 'paid'
+            : paid > 0
+              ? 'partially_paid'
+              : 'sent'
+      repo.setPaid(db, invoiceId, paid, status)
+      if (status === 'paid' && r.status !== 'paid') bus.emit('invoicing', 'InvoicePaid', { id: invoiceId })
+    },
+
     /** Rates a new draft would use today. */
     taxRates: () => ratesOn(deps.settings().tax, today()),
 

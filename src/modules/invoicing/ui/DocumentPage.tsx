@@ -7,6 +7,7 @@ import { formatCents } from '../../../shared/money'
 import { percentToInput, type TaxRates } from '../../../shared/tax'
 import { customerLabel } from '../../customers/contract'
 import type { Document, DocumentInput, Kind } from '../contract'
+import { DocumentPayments } from '../../payments/ui/DocumentPayments'
 import { Editor, Totals } from './Editor'
 import { button, statusLabel } from './labels'
 
@@ -106,6 +107,10 @@ export function DocumentPage({ id }: { id: string }) {
       ) : (
         <Final doc={doc} busy={busy} run={run} onChange={setDoc} />
       )}
+      <DocumentPayments
+        doc={doc}
+        onChange={() => invoke('documents.get', { id }).then(setDoc, (e: Error) => setMessage(e.message))}
+      />
     </div>
   )
 }

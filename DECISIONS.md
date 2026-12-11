@@ -135,3 +135,4 @@ Chaque choix important, avec sa raison. Format : date — décision — raison.
 93. **Désinstaller ne supprime jamais les données** (`deleteAppDataOnUninstall: false`, écrit explicitement).
 94. **Migrations** copiées dans les ressources de l'installateur (`migrations/`), lues au démarrage via `process.resourcesPath`.
 95. **Icône** : celle d'Electron par défaut. Pour la tienne : déposer `build/icon.icns` (Mac) et `build/icon.ico` (Windows), emplacements par défaut d'electron-builder.
+96. **Nom de fichier sans accent** (`Cantin Esthetique Auto.app`) : sur Mac, Electron retrouve ses programmes auxiliaires par ce nom, et le « é » faisait planter l'app au lancement (« trace trap »). Le nom affiché dans la fenêtre et le dossier de données gardent l'accent (ils viennent de `package.json`) ; le raccourci Windows aussi.

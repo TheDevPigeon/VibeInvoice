@@ -1,6 +1,8 @@
 # Installers: `npm run dist` on a Mac gives the .dmg, on Windows the .exe. No automatic updates.
 appId: com.cantin.esthetiqueauto
-productName: Cantin Esthétique Auto
+# File names without accent: on Mac, Electron finds its helper apps by this name, and an « é » made it crash at launch.
+# The app's own name (window, data folder) still comes from package.json, with the accent.
+productName: Cantin Esthetique Auto
 # better-sqlite3 ships Node-API binaries for every system that already run in Electron: never compile.
 npmRebuild: false
 # No automatic updates (spec): nothing is published, no update file in the app.
@@ -24,5 +26,6 @@ mac:
 win:
   target: nsis
 nsis:
+  shortcutName: Cantin Esthétique Auto
   # Risk n° 1 is data loss: uninstalling never deletes the data folder.
   deleteAppDataOnUninstall: false

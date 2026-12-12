@@ -24,7 +24,7 @@
 
 - **k. Emballage** (2026-12-11) : `electron-builder.yml` + `npm run dist` (`.dmg` sur Mac, `.exe` sur Windows) ; migrations dans les ressources ; SQLite non recompilé ; pas de mise à jour automatique ; désinstaller garde les données. Application emballée testée sous Linux. `.dmg` construit et lancé sur ton Mac après le correctif du nom sans accent (DECISIONS 96). Validée sur Mac ; Windows non vérifié.
 
-- **Loi 25** (2026-12-11) : « Exporter ses données » (dossier JSON + photos) et « Anonymiser » (données personnelles retirées, factures émises intactes) sur la fiche client. 104 tests Vitest + 10 parcours Playwright.
+- **Loi 25** (2026-12-11) : « Exporter ses données » (dossier JSON + photos) et « Anonymiser » (données personnelles retirées, factures émises intactes) sur la fiche client. 104 tests Vitest + 10 parcours Playwright. Validée sur Mac.
 
 ## En cours
 - Rien. Les étapes a → k et la Loi 25 sont livrées. Reste à vérifier : le `.exe` sur Windows.

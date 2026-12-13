@@ -9,6 +9,10 @@ npmRebuild: false
 publish: null
 directories:
   output: dist
+# Smaller installers (bzip2 .dmg, solid .exe); slower to build only.
+compression: maximum
+# Chromium's own texts (menus, dialogs): French and English only, not 55 languages.
+electronLanguages: [fr, en]
 files:
   - out/**
   # SQLite sources: only the prebuilt binary is needed at run time.
@@ -19,12 +23,15 @@ extraResources:
     to: migrations
 mac:
   target: dmg
+  # SQLite binary of this system only (better-sqlite3 ships all eight).
+  files: ['!node_modules/better-sqlite3/prebuilds/{linux,win32}*']
   category: public.app-category.business
   # Ad-hoc signature: no Apple certificate. First launch: right-click → Ouvrir.
   identity: '-'
   hardenedRuntime: false
 win:
   target: nsis
+  files: ['!node_modules/better-sqlite3/prebuilds/{linux,darwin}*']
 nsis:
   shortcutName: Cantin Esthétique Auto
   # Risk n° 1 is data loss: uninstalling never deletes the data folder.

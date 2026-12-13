@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, net, Notification, protocol, shell } from 'electron'
+import { app, BrowserWindow, dialog, net, Notification, protocol, session, shell } from 'electron'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -312,6 +312,8 @@ function syncMessage(kind: SyncView['status']['kind']): string {
 }
 
 function createWindow() {
+  // Outside macOS (native spellchecker), Electron downloads its dictionaries from Google: the app stays offline.
+  if (process.platform !== 'darwin') session.defaultSession.setSpellCheckerEnabled(false)
   const win = new BrowserWindow({
     width: 1280,
     height: 820,

@@ -58,6 +58,7 @@ export function setupExpenses(db: Db, bus: Bus, settings: () => Settings, attach
   registerIpc(expensesInputs, {
     'expenses.year': ({ year }) => svc.year(year),
     'expenses.save': (input) => svc.record(input, input.receipt ? storedReceipt(input.receipt) : null),
+    'expenses.cancel': ({ id }) => (svc.cancel(id), null),
     'expenses.chooseReceipt': chooseReceipt,
     'expenses.openReceipt': async ({ file }) => {
       const error = await shell.openPath(join(attachmentsDir, file))

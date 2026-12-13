@@ -91,6 +91,17 @@ export function createExpensesService(db: Db, bus: Bus, settings: () => Settings
       })
     },
 
+    /** Cancels an expense entered by mistake: archived (never deleted), with its receipt; re-enter it if needed. */
+    cancel(id: string) {
+      tx(db, () => {
+        const row = repo.getExpense(db, id)
+        if (!row) throw new UserError(e.notFound)
+        if (row.archivedAt) return
+        repo.archiveExpense(db, id)
+        bus.emit('expenses', 'ExpenseCancelled', { id, totalCents: row.totalCents })
+      })
+    },
+
     /** Expenses spent in [from, to) (YYYY-MM-DD). */
     between(from: string, to: string): Expense[] {
       const n = names()

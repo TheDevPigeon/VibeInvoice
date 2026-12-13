@@ -227,3 +227,40 @@ test('a deposit on an appointment is on the invoice created from it, and paid at
     balanceCents: 7000,
   })
 })
+
+test('a payment entered by mistake is cancelled: archived, no longer counted; twice = once', () => {
+  const invoice = issued(10000)
+  const wrong = pay(invoice.id, 10000)
+  expect(invoicing.get(invoice.id).status).toBe('paid')
+  payments.cancel(wrong.id)
+  payments.cancel(wrong.id)
+  expect(invoicing.get(invoice.id)).toMatchObject({ status: 'sent', paidCents: 0, balanceCents: 10000 })
+  expect(payments.list(invoice.id)).toEqual([])
+  expect(payments.between('2026-12-01', '2027-01-01')).toEqual([])
+  pay(invoice.id, 4000)
+  expect(invoicing.get(invoice.id)).toMatchObject({ status: 'partially_paid', paidCents: 4000 })
+  expect(() => payments.cancel(crypto.randomUUID())).toThrow(p.paymentNotFound)
+})
+
+test('cancelling a refund puts the money back on the invoice; its payment is cancelled only after it', () => {
+  const invoice = issued(10000)
+  const paid = pay(invoice.id, 4000)
+  const note = invoicing.creditNote(invoice.id, crypto.randomUUID())
+  invoicing.finalize(note.id) // crédit total → annulée
+  const refund = pay(note.id, 4000)
+  expect(() => payments.cancel(paid.id)).toThrow(p.cancelRefundFirst)
+  payments.cancel(refund.id)
+  expect(invoicing.get(invoice.id)).toMatchObject({ status: 'cancelled', paidCents: 4000 })
+  payments.cancel(paid.id)
+  expect(invoicing.get(invoice.id)).toMatchObject({ status: 'cancelled', paidCents: 0 })
+})
+
+test('a deposit cancelled before finalization is not counted on the invoice', () => {
+  const quote = issued(20000, { kind: 'quote' })
+  const deposit = pay(quote.id, 5000)
+  invoicing.quoteStatus(quote.id, 'accepted')
+  const invoice = invoicing.convert(quote.id, crypto.randomUUID())
+  payments.cancel(deposit.id)
+  invoicing.finalize(invoice.id)
+  expect(invoicing.get(invoice.id)).toMatchObject({ status: 'sent', paidCents: 0 })
+})

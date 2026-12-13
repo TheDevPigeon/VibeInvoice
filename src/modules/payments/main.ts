@@ -16,6 +16,7 @@ export function setupPayments(
   registerIpc(paymentsInputs, {
     'payments.list': ({ documentId }) => svc.list(documentId),
     'payments.record': (input) => svc.record(input),
+    'payments.cancel': ({ id }) => (svc.cancel(id), null),
   })
   return svc
 }

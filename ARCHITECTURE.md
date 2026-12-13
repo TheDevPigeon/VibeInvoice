@@ -43,8 +43,10 @@ L'interface ne touche jamais la base ni le disque. Tout passe par `window.api.in
 ├── preload/index.ts          # expose { invoke, onEvent } — rien d'autre
 ├── renderer/
 │   ├── main.tsx, App.tsx     # coque, menu, navigation par hash (#/clients/123)
-│   ├── print/                # gabarits HTML des PDF (soumission, facture, note de crédit)
-│   └── components/           # composants communs (table paginée, champ montant, dialog)
+│   ├── index.html            # filtres SVG de réfraction du thème liquid glass
+│   ├── styles.css            # thème (variables clair/sombre, verre, boutons, infobulles data-tip, feuille .paper)
+│   ├── icons.tsx             # icônes du menu
+│   └── pages/                # écrans hors module : Réglages, Corrections (une correction guidée à la fois)
 ├── core/
 │   ├── bus.ts                # bus d'événements de domaine + écriture EventLog
 │   ├── registry.ts           # registre de modules (déclarations statiques ; accepte un manifeste plus tard)
@@ -58,7 +60,7 @@ L'interface ne touche jamais la base ni le disque. Tout passe par `window.api.in
 │       ├── contract.ts       # schémas Zod des messages IPC (partagés main ↔ renderer)
 │       ├── service.ts        # logique métier, API publique du module (main)
 │       ├── ipc.ts            # handlers IPC (main)
-│       ├── ui/               # pages React (renderer)
+│       ├── ui/               # pages React (renderer) ; invoicing/pdf.ts = gabarit unique du PDF et de l'aperçu
 │       └── *.test.ts         # tests Vitest du module
 ├── integrations/             # vide dans le MVP (adaptateurs optionnels plus tard)
 └── shared/                   # pur, sans E/S : money.ts, tax.ts, dates.ts, ids.ts

@@ -28,8 +28,10 @@
 
 - **Refonte de l'interface** (2026-12-13) : thème liquid glass (réfraction SVG, clair et sombre), barre latérale avec icônes, police du système, statuts en pastilles de couleur, infobulles sur les boutons et champs peu évidents ; factures et soumissions sur le modèle québécois (bandeau, « Facturé à », numéro et dates, lignes, notes, conditions, total, payé, solde dû) dans l'éditeur, l'aperçu et le PDF (DECISIONS 102–109). 104 tests Vitest + 10 parcours Playwright. À valider sur Mac.
 
+- **Corrections** (2026-12-13) : page guidée (une correction à la fois, sauvegarde juste avant) pour annuler un paiement ou une dépense saisis par erreur (archivés, plus comptés) ou corriger une facture envoyée par note de crédit (DECISIONS 110–114). Logo vérifié dans le bandeau de la facture finalisée. 108 tests Vitest + 11 parcours Playwright. À valider sur Mac.
+
 ## En cours
-- Rien. Les étapes a → k, la Loi 25 et la refonte de l'interface sont livrées. Reste à vérifier : le `.exe` sur Windows.
+- Rien. Les étapes a → k, la Loi 25, la refonte de l'interface et les corrections sont livrées. Reste à vérifier : le `.exe` sur Windows.
 
 ## Reste
 Rien du plan a → k. Questions ouvertes ci-dessous.
@@ -39,6 +41,4 @@ Rien du plan a → k. Questions ouvertes ci-dessous.
 - `.dmg` et `.exe` jamais construits ici (le `.dmg` exige un Mac ; le `.exe` depuis Linux exige Wine).
 
 ## Questions ouvertes
-- Corriger ou annuler un paiement mal saisi : à ajouter ? (DECISIONS 62)
-- Modifier ou supprimer une dépense : à ajouter ? (DECISIONS 75)
 - Loi 25 : faite (export + anonymisation). Les limites (photos gardées sur disque, anciennes sauvegardes) sont à faire valider par un conseiller (DECISIONS 97–101).

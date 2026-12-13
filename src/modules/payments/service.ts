@@ -87,6 +87,20 @@ export function createPaymentsService(
       return repo.listPayments(db, { from, to }).map((r) => toPayment(r, doc))
     },
 
+    /** Cancels a payment, deposit or refund entered by mistake: archived (never deleted), it no longer counts. */
+    cancel(id: string) {
+      tx(db, () => {
+        const r = repo.getPayment(db, id)
+        if (!r) throw new UserError(p.paymentNotFound)
+        if (r.archivedAt) return
+        // On an invoice it counts once the invoice is finalized (a deposit waits until then).
+        if (r.invoiceId && invoicing.get(r.invoiceId).status !== 'draft')
+          invoicing.addPaid(r.invoiceId, -r.amountCents, true)
+        repo.archivePayment(db, id)
+        bus.emit('payments', 'PaymentCancelled', { id, amountCents: r.amountCents })
+      })
+    },
+
     /** Records a payment, a deposit or a refund. Same id twice (double click) = recorded once. */
     record(input: PaymentInput): Payment {
       return tx(db, () => {

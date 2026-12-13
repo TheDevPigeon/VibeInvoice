@@ -102,3 +102,17 @@ test('refused: zero amount, taxes above the total, a removed category', () => {
   const renamed = svc.saveCategory(id, 'Essence')
   expect(renamed.find((c) => c.id === id)).toMatchObject({ name: 'Essence' })
 })
+
+test('an expense entered by mistake is cancelled: no longer listed nor counted; twice = once', () => {
+  const [a] = categories
+  svc.record(expense({ categoryId: a?.id, spentOn: '2026-03-02', totalCents: 1000 }), null)
+  const wrong = svc.record(expense({ categoryId: a?.id, spentOn: '2026-03-03', totalCents: 99999 }), null)
+  svc.cancel(wrong.id)
+  svc.cancel(wrong.id)
+  const y = svc.year(2026)
+  expect(y.rows.map((r) => r.totalCents)).toEqual([1000])
+  expect(y.totalCents).toBe(1000)
+  expect(y.byMonth[2]).toEqual({ month: '2026-03', totalCents: 1000 })
+  expect(svc.between('2026-01-01', '2027-01-01')).toHaveLength(1)
+  expect(() => svc.cancel(crypto.randomUUID())).toThrow(t.expenses.notFound)
+})

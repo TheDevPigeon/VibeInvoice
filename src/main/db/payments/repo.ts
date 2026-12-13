@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, lt, or, sum } from 'drizzle-orm'
+import { and, desc, eq, gte, isNull, lt, or, sum } from 'drizzle-orm'
 import type { Db } from '../client'
 import { payments } from './schema'
 
@@ -20,17 +20,28 @@ export function insertPayment(
     .get()
 }
 
+/** A payment entered by mistake: kept, archived, and no longer read or counted anywhere. */
+export function archivePayment(db: Db, id: string) {
+  const t = now()
+  db.update(payments).set({ archivedAt: t, updatedAt: t }).where(eq(payments.id, id)).run()
+}
+
+const kept = isNull(payments.archivedAt)
+
 /** Payments of a document: received on an invoice, deposits on a quote, refunds of a credit note. */
 export const paymentsOf = (db: Db, documentId: string) =>
   db
     .select()
     .from(payments)
     .where(
-      or(
-        eq(payments.invoiceId, documentId),
-        eq(payments.quoteId, documentId),
-        eq(payments.creditNoteId, documentId),
-        eq(payments.appointmentId, documentId),
+      and(
+        kept,
+        or(
+          eq(payments.invoiceId, documentId),
+          eq(payments.quoteId, documentId),
+          eq(payments.creditNoteId, documentId),
+          eq(payments.appointmentId, documentId),
+        ),
       ),
     )
     .orderBy(desc(payments.receivedOn), desc(payments.createdAt))
@@ -41,7 +52,7 @@ export const listPayments = (db: Db, range?: { from: string; to: string }) =>
   db
     .select()
     .from(payments)
-    .where(range && and(gte(payments.receivedOn, range.from), lt(payments.receivedOn, range.to)))
+    .where(and(kept, range && and(gte(payments.receivedOn, range.from), lt(payments.receivedOn, range.to))))
     .orderBy(desc(payments.receivedOn), desc(payments.createdAt))
     .all()
 
@@ -55,7 +66,7 @@ const total = (db: Db, column: IdColumn, id: string) =>
     db
       .select({ n: sum(payments.amountCents) })
       .from(payments)
-      .where(eq(column, id))
+      .where(and(kept, eq(column, id)))
       .get()?.n ?? 0,
   )
 export const totalForInvoice = (db: Db, id: string) => total(db, payments.invoiceId, id)

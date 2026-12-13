@@ -12,11 +12,13 @@ import { paymentsRoute } from '../modules/payments/ui'
 import { servicesRoute } from '../modules/services/ui'
 import { invoke } from './api'
 import { Icon } from './icons'
+import { CorrectionsPage } from './pages/Corrections'
 import { SettingsPage } from './pages/Settings'
 import { SearchDialog } from './SearchDialog'
 import { SyncBanner } from './SyncBanner'
 
 const settingsItem = { label: t.nav.settings, path: 'settings', order: 1000 }
+const correctionsItem = { label: t.nav.corrections, path: 'corrections', order: 990 }
 /** Each module's pages, by hash path. One line per module with screens. */
 const moduleRoutes = [
   appointmentsRoute,
@@ -47,9 +49,11 @@ function useHashPath() {
 }
 
 export function App() {
-  const menu = [...registeredModules().flatMap((m) => (m.menu ? [m.menu] : [])), settingsItem].sort(
-    (a, b) => a.order - b.order,
-  )
+  const menu = [
+    ...registeredModules().flatMap((m) => (m.menu ? [m.menu] : [])),
+    correctionsItem,
+    settingsItem,
+  ].sort((a, b) => a.order - b.order)
   const path = useHashPath() || menu[0]?.path
   const [backup, setBackup] = useState<BackupStatus | null>(null)
   const [sync, setSync] = useState<SyncView | null>(null)
@@ -147,6 +151,8 @@ export function App() {
                 void refreshSync()
               }}
             />
+          ) : path === 'corrections' ? (
+            <CorrectionsPage />
           ) : (
             moduleRoutes.map((route) => route(path ?? '')).find(Boolean)
           )}

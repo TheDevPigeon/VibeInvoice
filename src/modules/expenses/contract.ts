@@ -58,6 +58,7 @@ declare module '../../core/contract' {
   interface Channels {
     'expenses.year': { input: { year: number }; output: ExpenseYear }
     'expenses.save': { input: ExpenseInput; output: Expense }
+    'expenses.cancel': { input: { id: string }; output: null }
     'expenses.chooseReceipt': { input: undefined; output: Receipt | null }
     'expenses.openReceipt': { input: { file: string }; output: null }
     'expenses.categories': { input: undefined; output: Category[] }
@@ -69,6 +70,7 @@ declare module '../../core/contract' {
 export const expensesInputs: Inputs<
   | 'expenses.year'
   | 'expenses.save'
+  | 'expenses.cancel'
   | 'expenses.chooseReceipt'
   | 'expenses.openReceipt'
   | 'expenses.categories'
@@ -77,6 +79,7 @@ export const expensesInputs: Inputs<
 > = {
   'expenses.year': z.object({ year: z.number().int().min(2000).max(2100) }),
   'expenses.save': ExpenseInput,
+  'expenses.cancel': z.object({ id }),
   'expenses.chooseReceipt': z.undefined(),
   'expenses.openReceipt': Receipt.pick({ file: true }),
   'expenses.categories': z.undefined(),

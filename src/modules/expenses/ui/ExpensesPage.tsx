@@ -114,7 +114,7 @@ export function ExpensesPage() {
                         </button>
                       )}
                     </td>
-                    <td className="text-right">{formatCents(r.totalCents)}</td>
+                    <td className="text-right whitespace-nowrap">{formatCents(r.totalCents)}</td>
                   </tr>
                 ))}
               </tbody>

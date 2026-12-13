@@ -10,6 +10,7 @@ export const fr = {
     appointments: 'Rendez-vous',
     expenses: 'Dépenses',
     dashboard: 'Tableau de bord',
+    corrections: 'Corrections',
     /** Shown when the pointer rests on a menu item. */
     tips: {
       dashboard:
@@ -22,9 +23,45 @@ export const fr = {
       expenses: 'Tes dépenses d’entreprise avec leurs reçus, par catégorie et par mois.',
       services: 'Ton catalogue de services, leurs prix par taille de véhicule et les forfaits.',
       settings: 'Entreprise, taxes, sauvegardes et synchronisation entre ordinateurs.',
+      corrections:
+        'Corriger une erreur dans tes chiffres : un paiement, une dépense ou une facture. Une seule à la fois.',
     } as Record<string, string>,
     search: 'Rechercher',
     searchTip: 'Trouve un client, une plaque ou un numéro de facture.',
+  },
+  corrections: {
+    title: 'Corrections',
+    intro:
+      'Pour corriger une erreur dans tes chiffres, une seule chose à la fois. Rien n’est effacé : une sauvegarde est faite juste avant, et ce qui est corrigé reste conservé, archivé. En cas de doute, Réglages → Sauvegardes → Restaurer.',
+    needBackup:
+      'Choisis d’abord un dossier de sauvegarde : une copie de tes données y est faite avant chaque correction.',
+    chooseBackup: 'Choisir un dossier de sauvegarde…',
+    step1: '1. Qu’est-ce qui est faux ?',
+    step2: '2. Lequel ?',
+    step3: '3. Ce qui va changer',
+    kinds: {
+      payment: 'Un paiement reçu (mauvais montant, mauvaise date ou mauvaise facture)',
+      expense: 'Une dépense (mauvais montant, fournisseur ou catégorie)',
+      invoice: 'Une facture déjà envoyée (montant, ligne ou client erroné)',
+    },
+    choose: 'Choisir…',
+    year: 'Année',
+    none: 'Rien à corriger ici.',
+    paymentEffect: (amount: string, doc: string) =>
+      `Le paiement de ${amount} sur ${doc} sera annulé : il ne comptera plus dans l’encaissé ni dans le solde.`,
+    balance: (before: string, after: string) => `Solde dû de la facture : ${before} → ${after}`,
+    paymentNext: 'Ensuite, s’il y a lieu, enregistre le bon paiement dans Paiements.',
+    expenseEffect: (amount: string, vendor: string) =>
+      `La dépense de ${amount} (${vendor}) sera annulée : elle ne comptera plus dans les totaux.`,
+    yearTotal: (before: string, after: string) => `Dépenses de l’année : ${before} → ${after}`,
+    expenseNext: 'Ensuite, s’il y a lieu, saisis la bonne dépense dans Dépenses.',
+    invoiceEffect:
+      'Une facture envoyée ne se modifie pas (obligation légale). La correction passe par une note de crédit, créée en brouillon : tu y gardes toutes les lignes pour annuler la facture (puis tu refais la bonne), ou seulement la partie fausse. Rien ne change dans tes chiffres tant que tu ne l’as pas finalisée.',
+    checked: 'J’ai vérifié : c’est bien celui-là.',
+    apply: 'Appliquer cette correction',
+    createNote: 'Créer la note de crédit (brouillon)',
+    done: 'Correction faite. Une sauvegarde a été faite juste avant.',
+    again: 'Faire une autre correction',
   },
   search: {
     title: 'Recherche',
@@ -372,6 +409,8 @@ export const fr = {
     invoiceNotFinal: 'Finalise la facture avant d’y enregistrer un paiement.',
     overBalance: (balance: string) => `Le paiement dépasse le solde dû (${balance}).`,
     refundOverPaid: (paid: string) => `Le remboursement dépasse le montant payé sur la facture (${paid}).`,
+    paymentNotFound: 'Ce paiement est introuvable.',
+    cancelRefundFirst: 'Annule d’abord le remboursement fait sur cette facture.',
     refundOverCredit: (left: string) =>
       `Le remboursement dépasse ce qui reste de la note de crédit (${left}).`,
     depositTarget: 'Un acompte se prend sur une soumission finalisée, non refusée.',
@@ -464,6 +503,7 @@ export const fr = {
     taxInvalid: 'Montant de taxe invalide. Exemple : 7,50',
     taxesOverTotal: 'Les taxes ne peuvent pas dépasser le montant total.',
     categoryArchived: 'Cette catégorie est enlevée : choisis-en une autre.',
+    notFound: 'Cette dépense est introuvable.',
     categoryNotFound: 'Cette catégorie est introuvable.',
     receiptMissing: 'Le reçu est introuvable. Joins-le de nouveau.',
     receiptTooBig: (name: string) => `${name} : fichier trop lourd (plus de 50 Mo).`,

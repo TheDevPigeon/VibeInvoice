@@ -50,10 +50,12 @@ declare module '../../core/contract' {
   interface Channels {
     'payments.list': { input: { documentId: string | null }; output: Payment[] }
     'payments.record': { input: PaymentInput; output: Payment }
+    'payments.cancel': { input: { id: string }; output: null }
   }
 }
 
-export const paymentsInputs: Inputs<'payments.list' | 'payments.record'> = {
+export const paymentsInputs: Inputs<'payments.list' | 'payments.record' | 'payments.cancel'> = {
   'payments.list': z.object({ documentId: id.nullable() }),
   'payments.record': PaymentInput,
+  'payments.cancel': z.object({ id }),
 }

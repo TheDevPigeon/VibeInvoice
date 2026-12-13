@@ -86,7 +86,7 @@ Chaque choix important, avec sa raison. Format : date — décision — raison.
 59. **Un seul formulaire, trois usages** : le document choisi décide (facture → paiement, soumission → acompte, note de crédit → remboursement). Évite trois écrans.
 60. **Remboursement = montant négatif** lié à la note de crédit ; il baisse le « payé » de la facture. Une facture annulée reste annulée.
 61. **Acompte** : refusé sur une soumission brouillon, refusée ou déjà convertie (le paiement va alors sur la facture). Appliqué à la finalisation de la facture ; s'il dépasse le total, la finalisation est refusée.
-62. **Pas de correction ni d'annulation d'un paiement** : non demandé dans le tableau des écrans. Une erreur de saisie se corrige aujourd'hui par une note de crédit + remboursement. À confirmer.
+62. **Pas de correction ni d’annulation d’un paiement** (remplacé par 110–112 : page Corrections).
 63. **Seed** : paiements fictifs (2 factures payées, 2 partiellement), d'autres laissées « Envoyée ».
 
 ## Étape h — Rendez-vous
@@ -105,7 +105,7 @@ Chaque choix important, avec sa raison. Format : date — décision — raison.
 
 73. **Catégories dans une table** (`expense_categories`) comme les tailles, et non dans `settings` : une dépense garde sa catégorie même renommée ou enlevée. Écart avec ARCHITECTURE §réglages corrigé.
 74. **Éditeur de liste partagé** (`src/renderer/NamesEditor.tsx`) pour les tailles et les catégories : même écran, même comportement, moins de code.
-75. **Ajouter seulement** (tableau des écrans : « Ajouter avec reçu ») : pas de modification ni de suppression d'une dépense. À confirmer.
+75. **Ajouter seulement** (remplacé par 110–111 : une dépense erronée s’annule dans Corrections, puis se saisit de nouveau).
 76. **Totaux par année** (sélecteur d'année) : par catégorie (du plus grand au plus petit) et par mois (12 mois, zéros compris).
 77. **Mode de paiement** : même liste que les paiements (comptant, Interac, carte, virement, chèque).
 
@@ -155,3 +155,11 @@ Chaque choix important, avec sa raison. Format : date — décision — raison.
 107. **« PDF éditable » = brouillon modifiable dans l'application** sur une feuille au même format ; le PDF envoyé n'a pas de champs à remplir. Raison : une facture envoyée est immuable (spec) ; une correction passe par une note de crédit.
 108. **Pas de TVH** sur le modèle (Ontario) : seules TPS et TVQ, et seulement si tu es inscrit. Le numéro d'inscription s'imprime sous « Conditions ».
 109. **Calendrier** : FullCalendar garde son thème « classic », recoloré par ses propres variables CSS (`--fc-classic-*`).
+
+## Corrections
+
+110. **Page « Corrections »** (demandée) : corriger une erreur dans les chiffres, une seule à la fois, en étapes fixes : quoi (paiement, dépense, facture envoyée) → lequel → ce qui va changer (avant → après) → case « J’ai vérifié » → appliquer. Exige un dossier de sauvegarde : une sauvegarde est faite juste avant chaque correction (restaurable dans Réglages).
+111. **Annuler, jamais effacer** : un paiement ou une dépense annulé est archivé (`archivedAt`) et sort des listes, des soldes et des totaux ; il reste dans la base et dans les exports complets. Événements `PaymentCancelled` et `ExpenseCancelled` dans le journal. Remplace les questions 62 et 75.
+112. **Paiement annulé** : le montant payé de la facture est recalculé (statut Envoyée / Partiellement payée / Payée) ; annuler un remboursement remet l’argent sur la facture. Un paiement déjà remboursé s’annule seulement après son remboursement. Un acompte annulé avant la finalisation n’est jamais compté.
+113. **Facture envoyée** : toujours immuable ; la page Corrections crée la note de crédit en brouillon (même mécanisme que sur la facture). Rien ne change dans les chiffres avant sa finalisation.
+114. **Pas de bouton « Annuler » dans les listes** : les corrections vivent seulement dans leur page, pour éviter un clic par erreur.

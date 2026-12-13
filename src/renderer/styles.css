@@ -146,8 +146,8 @@
     background-color: rgb(100 116 139 / 0.55);
   }
   dialog::backdrop {
-    background: rgb(15 23 42 / 0.25);
-    backdrop-filter: blur(3px);
+    /* Dim only: a blur would be recomputed at every frame while a dialog is open. */
+    background: rgb(15 23 42 / 0.35);
   }
 }
 
@@ -227,8 +227,10 @@
     background: var(--wallpaper);
     background-size: 100vw 100vh;
     background-position: calc(-1 * var(--gx, 0px)) calc(-1 * var(--gy, 0px));
-    /* Own layer: drawn once, untouched by scrolling or hover. The lens fills the corners: clip-path (below) rounds them. */
-    will-change: transform;
+    /*
+     * No will-change: an own layer would re-run the lens at every frame. Painted with the surface, the bent wallpaper
+     * is rasterized once and kept. The lens fills the corners: clip-path (below) rounds them.
+     */
   }
   :is(.glass, .glass-bar, .glass-pop)::after {
     background: linear-gradient(140deg, var(--glass-tint), var(--glass-tint-2));

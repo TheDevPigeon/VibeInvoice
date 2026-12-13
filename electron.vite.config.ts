@@ -6,5 +6,6 @@ export default defineConfig({
   main: {},
   // Sandboxed preloads must be CommonJS.
   preload: { build: { rolldownOptions: { output: { format: 'cjs', entryFileNames: '[name].cjs' } } } },
-  renderer: { plugins: [react(), tailwindcss()] },
+  // electron-vite turns minifying off; on for the screens: less to load and parse at every launch.
+  renderer: { plugins: [react(), tailwindcss()], build: { minify: true } },
 })

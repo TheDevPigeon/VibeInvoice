@@ -28,7 +28,7 @@
 
 - **Refonte de l'interface** (2026-12-13) : thème liquid glass (réfraction SVG, clair et sombre), barre latérale avec icônes, police du système, statuts en pastilles de couleur, infobulles sur les boutons et champs peu évidents ; factures et soumissions sur le modèle québécois (bandeau, « Facturé à », numéro et dates, lignes, notes, conditions, total, payé, solde dû) dans l'éditeur, l'aperçu et le PDF (DECISIONS 102–109). 104 tests Vitest + 10 parcours Playwright. À valider sur Mac.
 
-- **Corrections** (2026-12-13) : page guidée (une correction à la fois, sauvegarde juste avant) pour annuler un paiement ou une dépense saisis par erreur (archivés, plus comptés) ou corriger une facture envoyée par note de crédit (DECISIONS 110–114). Logo vérifié dans le bandeau de la facture finalisée. 108 tests Vitest + 11 parcours Playwright. À valider sur Mac.
+- **Corrections** (2026-12-13) : page guidée (une correction à la fois, sauvegarde juste avant) pour annuler un paiement ou une dépense saisis par erreur (archivés, plus comptés) ou corriger une facture envoyée par note de crédit (DECISIONS 110–114). Logo vérifié dans le bandeau de la facture finalisée. Finitions : infobulles du menu au premier plan, alerte de sauvegarde à jour après le choix du dossier, case TOTAL du PDF sans ligne parasite. 108 tests Vitest + 11 parcours Playwright. À valider sur Mac.
 
 ## En cours
 - Rien. Les étapes a → k, la Loi 25, la refonte de l'interface et les corrections sont livrées. Reste à vérifier : le `.exe` sur Windows.

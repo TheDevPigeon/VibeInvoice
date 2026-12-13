@@ -21,11 +21,12 @@ Inspirée de **QuickBooks** pour la rigueur comptable et de **Shopify** pour la 
 | :--- | :--- |
 | **Clients & Véhicules** | Fiches clients (archivage logique), plusieurs véhicules par client, suivi de l'état, photos avant/après, historique des services et traitements longue durée (garantie, entretien suggéré). |
 | **Services & Forfaits** | Catalogue avec tarification par catégorie de taille de véhicule (compacte, berline, VUS, camion), suppléments et forfaits préremplis. |
-| **Soumissions & Factures** | Conversion en un clic, rabais ($ ou %), immuabilité des factures envoyées, notes de crédit, génération de PDF en français, relances et calcul optionnel TPS/TVQ. |
+| **Soumissions & Factures** | Conversion en un clic, rabais ($ ou %), immuabilité des factures envoyées, notes de crédit, PDF en français au format de facture québécois (même rendu dans l'application), relances et calcul optionnel TPS/TVQ. |
 | **Paiements** | Encaissements manuels (Interac, carte, comptant, virement, chèque), paiements partiels, acomptes liés aux rendez-vous et remboursements. |
 | **Rendez-vous** | Calendrier (jour, semaine, mois), détection des conflits d'horaire, rappels système, création de facture en un clic et export `.ics`. |
 | **Dépenses** | Suivi par catégorie et par mois, pièces jointes (reçus image/PDF) et ventilation TPS/TVQ lorsque inscrit. |
 | **Tableau de bord** | Revenus, encaissements, profit estimé, liste « à faire », graphique sur 12 mois, suivi du seuil de 30 000 $ et exports CSV comptables. |
+| **Corrections** | Une erreur à la fois, en étapes guidées (quoi, lequel, avant → après, confirmation), sauvegarde juste avant : paiement ou dépense annulé (archivé, jamais effacé), facture corrigée par note de crédit. |
 | **Sauvegardes & Sync** | Sauvegardes automatiques quotidiennes (et avant chaque migration), restauration en un clic, export complet (CSV/JSON) et synchronisation par instantanés. |
 
 ---
@@ -33,7 +34,7 @@ Inspirée de **QuickBooks** pour la rigueur comptable et de **Shopify** pour la 
 ## Stack technique
 
 * **Framework Desktop :** Electron (contextIsolation activé, pont IPC typé) + Vite
-* **Interface :** React + TypeScript strict + Tailwind CSS
+* **Interface :** React + TypeScript strict + Tailwind CSS (thème « liquid glass » clair et sombre, infobulles)
 * **Base de données & ORM :** SQLite (`better-sqlite3`) + Drizzle ORM (migrations versionnées)
 * **Validation :** Zod (entrées utilisateur et messages IPC)
 * **Sécurité :** `electron.safeStorage` pour le chiffrement des clés d'API optionnelles

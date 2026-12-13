@@ -15,7 +15,7 @@ type Kind = keyof typeof c.kinds
  * #/corrections: fix one mistake at a time, in fixed steps (what, which one, what changes, confirm).
  * A backup is made just before; nothing is deleted (cancelled = archived; a sent invoice → credit note draft).
  */
-export function CorrectionsPage() {
+export function CorrectionsPage({ onChange }: { onChange: () => void }) {
   const [backupDir, setBackupDir] = useState<string | null | undefined>(undefined)
   const [kind, setKind] = useState<Kind | null>(null)
   const [id, setId] = useState('')
@@ -51,7 +51,12 @@ export function CorrectionsPage() {
           <p>{c.needBackup}</p>
           <button
             disabled={busy}
-            onClick={() => run(async () => setBackupDir(await invoke('backup.chooseDir')))}
+            onClick={() =>
+              run(async () => {
+                setBackupDir(await invoke('backup.chooseDir'))
+                onChange()
+              })
+            }
           >
             {c.chooseBackup}
           </button>

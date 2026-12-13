@@ -80,7 +80,8 @@ export function documentHtml(doc: Document, logoUrl: string | null): string {
   .totals { width: 46%; }
   .totals td { padding: 5px 12px; }
   .totals .total td { background: #0f172a; color: #fff; font-size: 13pt; font-weight: 700; padding: 12px; }
-  .totals .total td:first-child { border-radius: 8px 0 0 8px; letter-spacing: 0.14em; font-size: 9pt; text-transform: uppercase; }
+  /* The shadow fills the hairline the PDF renderer leaves between the two dark cells. */
+  .totals .total td:first-child { border-radius: 8px 0 0 8px; letter-spacing: 0.14em; font-size: 9pt; text-transform: uppercase; box-shadow: 2px 0 0 #0f172a; }
   .totals .total td:last-child { border-radius: 0 8px 8px 0; }
   .totals .gap td { padding-top: 12px; }
   .totals .due td { font-weight: 700; border-top: 1px solid #cbd5e1; }

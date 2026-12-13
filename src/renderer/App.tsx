@@ -99,7 +99,10 @@ export function App() {
   const isMac = navigator.userAgent.includes('Mac')
   return (
     <div className="flex h-screen gap-4 p-4">
-      <nav aria-label="Menu principal" className="glass-bar flex w-[17rem] shrink-0 flex-col gap-4 p-3">
+      <nav
+        aria-label="Menu principal"
+        className="glass-bar relative z-10 flex w-[17rem] shrink-0 flex-col gap-4 p-3"
+      >
         <div className="flex items-center gap-2.5 px-2 pt-1">
           <span
             aria-hidden="true"
@@ -152,7 +155,7 @@ export function App() {
               }}
             />
           ) : path === 'corrections' ? (
-            <CorrectionsPage />
+            <CorrectionsPage onChange={() => invoke('backup.status').then(setBackup, console.error)} />
           ) : (
             moduleRoutes.map((route) => route(path ?? '')).find(Boolean)
           )}

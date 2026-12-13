@@ -28,7 +28,7 @@ export function NewAppointmentPage({ query }: { query: URLSearchParams }) {
   return (
     <div className="space-y-4">
       {back}
-      <h1 className="text-2xl font-semibold">{a.new}</h1>
+      <h1>{a.new}</h1>
       <AppointmentForm
         value={{
           id,
@@ -67,9 +67,9 @@ export function AppointmentPage({ id }: { id: string }) {
   return (
     <div className="space-y-6">
       {back}
-      <h1 className="text-2xl font-semibold">
+      <h1>
         {ap.customerName} — {formatDayTime(ap.startsAt)}{' '}
-        <span className="text-base text-neutral-500">({a.statuses[ap.status]})</span>
+        <span className="muted text-base font-normal">({a.statuses[ap.status]})</span>
       </h1>
       <div className="flex flex-wrap gap-2">
         {ap.invoiceId ? (
@@ -80,6 +80,8 @@ export function AppointmentPage({ id }: { id: string }) {
           ap.status === 'done' && (
             <button
               disabled={busy}
+              className="primary"
+              data-tip={t.tips.createInvoice}
               onClick={() =>
                 run(async () => {
                   location.hash = `#/documents/${await invoke('appointments.invoice', { id })}`
@@ -92,12 +94,14 @@ export function AppointmentPage({ id }: { id: string }) {
         )}
         <button
           disabled={busy}
+          data-tip={t.tips.ics}
           onClick={() => run(() => invoke('appointments.ics', { id }).then(() => null))}
         >
           {a.ics}
         </button>
         <button
           disabled={busy}
+          data-tip={t.tips.copyReminder}
           onClick={() => run(() => navigator.clipboard.writeText(reminder).then(() => a.copied))}
         >
           {a.copyReminder}
@@ -125,11 +129,7 @@ function Deposits({ ap }: { ap: Appointment }) {
     <section className="space-y-3">
       <h2 className="text-lg font-semibold">{a.deposit}</h2>
       {error && <p role="alert">{error}</p>}
-      {rows.length > 0 ? (
-        <PaymentsTable rows={rows} />
-      ) : (
-        <p className="text-neutral-500">{t.payments.none}</p>
-      )}
+      {rows.length > 0 ? <PaymentsTable rows={rows} /> : <p className="muted">{t.payments.none}</p>}
       {open && (
         <PaymentForm documentId={ap.id} suggestedCents={0} submitLabel={a.recordDeposit} onDone={reload} />
       )}

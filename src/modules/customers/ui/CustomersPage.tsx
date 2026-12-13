@@ -31,11 +31,8 @@ export function CustomersPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">{c.title}</h1>
-        <a
-          href="#/customers/new"
-          className="rounded border border-neutral-300 px-3 py-1 dark:border-neutral-600"
-        >
+        <h1>{c.title}</h1>
+        <a href="#/customers/new" className="btn primary">
           {c.new}
         </a>
       </div>
@@ -67,13 +64,13 @@ export function CustomersPage() {
       {!result ? (
         <p>{t.common.loading}</p>
       ) : result.total === 0 ? (
-        <p className="text-neutral-500">{q || archived ? c.noMatch : c.empty}</p>
+        <p className="muted">{q || archived ? c.noMatch : c.empty}</p>
       ) : (
         <>
-          <p className="text-sm text-neutral-500">{c.count(result.total)}</p>
+          <p className="text-sm muted">{c.count(result.total)}</p>
           <table className="w-full text-left">
             <thead>
-              <tr className="border-b border-neutral-200 dark:border-neutral-700">
+              <tr>
                 <th className="py-1">{c.name}</th>
                 <th>{c.companyName}</th>
                 <th>{c.phone}</th>
@@ -82,7 +79,7 @@ export function CustomersPage() {
             </thead>
             <tbody>
               {result.rows.map((r) => (
-                <tr key={r.id} className="border-b border-neutral-100 dark:border-neutral-800">
+                <tr key={r.id}>
                   <td className="py-1">
                     <a className="underline" href={`#/customers/${r.id}`}>
                       {r.name || r.companyName}

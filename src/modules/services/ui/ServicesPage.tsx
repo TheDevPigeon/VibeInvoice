@@ -7,7 +7,7 @@ import { formatCents } from '../../../shared/money'
 import type { Package, Service } from '../contract'
 
 const s = t.services
-const button = 'rounded border border-neutral-300 px-3 py-1 dark:border-neutral-600'
+const button = 'btn'
 
 export function ServicesPage() {
   const [archived, setArchived] = useState(false)
@@ -24,11 +24,11 @@ export function ServicesPage() {
   if (!services) return <p>{message ?? t.common.loading}</p>
   const table = (rows: Service[], empty: string) =>
     rows.length === 0 ? (
-      <p className="text-neutral-500">{empty}</p>
+      <p className="muted">{empty}</p>
     ) : (
       <table className="w-full text-left">
         <thead>
-          <tr className="border-b border-neutral-200 dark:border-neutral-700">
+          <tr>
             <th className="py-1">{s.name}</th>
             <th>{s.category}</th>
             <th>{s.durationMin}</th>
@@ -37,7 +37,7 @@ export function ServicesPage() {
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.id} className="border-b border-neutral-100 dark:border-neutral-800">
+            <tr key={r.id}>
               <td className="py-1">
                 <a className="underline" href={`#/services/${r.id}`}>
                   {r.name}
@@ -55,7 +55,7 @@ export function ServicesPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">{s.title}</h1>
+        <h1>{s.title}</h1>
         <div className="flex gap-2">
           <a href="#/services/new" className={button}>
             {s.new}
@@ -87,7 +87,7 @@ export function ServicesPage() {
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">{s.packages}</h2>
         {packages.length === 0 ? (
-          <p className="text-neutral-500">{s.emptyPackages}</p>
+          <p className="muted">{s.emptyPackages}</p>
         ) : (
           <ul className="space-y-1">
             {packages.map((p) => (

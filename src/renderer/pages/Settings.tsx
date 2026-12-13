@@ -85,150 +85,160 @@ export function SettingsPage({ onChange }: { onChange: () => void }) {
   }
 
   return (
-    <div className="max-w-2xl space-y-8">
-      <h1 className="text-2xl font-semibold">{s.title}</h1>
+    <div className="max-w-2xl space-y-4">
+      <h1>{s.title}</h1>
       {message && <p role="status">{message}</p>}
 
-      <form onSubmit={save} className="space-y-6">
-        <fieldset className="space-y-3">
-          <legend className="mb-2 text-lg font-semibold">{s.company}</legend>
-          <label className={field}>
-            {s.companyName}
-            <input value={settings.company.name} onChange={(e) => company('name', e.target.value)} />
-          </label>
-          <label className={field}>
-            {s.address}
-            <textarea value={settings.company.address} onChange={(e) => company('address', e.target.value)} />
-          </label>
-          <label className={field}>
-            {s.phone}
-            <input
-              type="tel"
-              value={settings.company.phone}
-              onChange={(e) => company('phone', e.target.value)}
-            />
-          </label>
-          <label className={field}>
-            {s.email}
-            <input
-              type="email"
-              value={settings.company.email}
-              onChange={(e) => company('email', e.target.value)}
-            />
-          </label>
-        </fieldset>
-        <fieldset className="space-y-3">
-          <legend className="mb-2 text-lg font-semibold">{s.taxes}</legend>
-          <p className="text-sm text-neutral-500">{s.taxHint}</p>
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={settings.tax.registered}
-              onChange={(e) => tax({ registered: e.target.checked })}
-            />
-            {s.taxRegistered}
-          </label>
-          <label className={field}>
-            {s.taxEffectiveFrom}
-            <input
-              type="date"
-              value={settings.tax.effectiveFrom}
-              onChange={(e) => tax({ effectiveFrom: e.target.value })}
-            />
-          </label>
-          <label className={field}>
-            {s.tpsNumber}
-            <input value={settings.tax.tpsNumber} onChange={(e) => tax({ tpsNumber: e.target.value })} />
-          </label>
-          <label className={field}>
-            {s.tvqNumber}
-            <input value={settings.tax.tvqNumber} onChange={(e) => tax({ tvqNumber: e.target.value })} />
-          </label>
-          <p>{s.taxRates}</p>
-          {rates.length === 0 && <p className="text-sm text-neutral-500">{s.taxNoRates}</p>}
-          {rates.map((r, i) => (
-            <div key={i} className="flex items-end gap-2">
-              <select
-                aria-label={`${s.taxRates} ${i + 1}`}
-                value={r.code}
-                onChange={(e) => setRate(i, { code: e.target.value as 'TPS' | 'TVQ' })}
-              >
-                <option value="TPS">TPS</option>
-                <option value="TVQ">TVQ</option>
-              </select>
-              <label className={field}>
-                {s.taxRate}
-                <input
-                  inputMode="decimal"
-                  value={r.rate}
-                  onChange={(e) => setRate(i, { rate: e.target.value })}
-                />
-              </label>
-              <label className={field}>
-                {s.taxRateFrom}
-                <input
-                  type="date"
-                  value={r.effectiveFrom}
-                  onChange={(e) => setRate(i, { effectiveFrom: e.target.value })}
-                />
-              </label>
-            </div>
-          ))}
-          <button
-            type="button"
-            onClick={() => setRates([...rates, { code: 'TPS', rate: '', effectiveFrom: '' }])}
-          >
-            {s.taxRateAdd}
-          </button>
-        </fieldset>
-        <fieldset className="space-y-3">
-          <legend className="mb-2 text-lg font-semibold">{s.invoicing}</legend>
-          <label className={field}>
-            {s.invoicePrefix}
-            <input
-              value={settings.invoicePrefix}
-              onChange={(e) => setSettings({ ...settings, invoicePrefix: e.target.value })}
-            />
-          </label>
-          <label className={field}>
-            {s.paymentTermsDays}
-            <input
-              type="number"
-              min={0}
-              max={365}
-              value={settings.paymentTermsDays}
-              onChange={(e) => setSettings({ ...settings, paymentTermsDays: Number(e.target.value) })}
-            />
-          </label>
-          <label className={field}>
-            {s.threshold}
-            <input inputMode="decimal" value={threshold} onChange={(e) => setThreshold(e.target.value)} />
-          </label>
-          <label className={field}>
-            {t.backup.keep}
-            <input
-              type="number"
-              min={1}
-              max={365}
-              value={settings.backupKeep}
-              onChange={(e) => setSettings({ ...settings, backupKeep: Number(e.target.value) })}
-            />
-          </label>
-        </fieldset>
+      <form onSubmit={save} className="space-y-4">
+        <div className="card">
+          <fieldset className="space-y-3">
+            <legend className="mb-2 text-lg font-semibold">{s.company}</legend>
+            <label className={field}>
+              {s.companyName}
+              <input value={settings.company.name} onChange={(e) => company('name', e.target.value)} />
+            </label>
+            <label className={field}>
+              {s.address}
+              <textarea
+                value={settings.company.address}
+                onChange={(e) => company('address', e.target.value)}
+              />
+            </label>
+            <label className={field}>
+              {s.phone}
+              <input
+                type="tel"
+                value={settings.company.phone}
+                onChange={(e) => company('phone', e.target.value)}
+              />
+            </label>
+            <label className={field}>
+              {s.email}
+              <input
+                type="email"
+                value={settings.company.email}
+                onChange={(e) => company('email', e.target.value)}
+              />
+            </label>
+          </fieldset>
+        </div>
+        <div className="card">
+          <fieldset className="space-y-3">
+            <legend className="mb-2 text-lg font-semibold">{s.taxes}</legend>
+            <p className="text-sm muted">{s.taxHint}</p>
+            <label className="flex w-fit items-center gap-2" data-tip={t.tips.taxRegistered}>
+              <input
+                type="checkbox"
+                checked={settings.tax.registered}
+                onChange={(e) => tax({ registered: e.target.checked })}
+              />
+              {s.taxRegistered}
+            </label>
+            <label className={field} data-tip={t.tips.taxEffectiveFrom}>
+              {s.taxEffectiveFrom}
+              <input
+                type="date"
+                value={settings.tax.effectiveFrom}
+                onChange={(e) => tax({ effectiveFrom: e.target.value })}
+              />
+            </label>
+            <label className={field} data-tip={t.tips.taxNumber}>
+              {s.tpsNumber}
+              <input value={settings.tax.tpsNumber} onChange={(e) => tax({ tpsNumber: e.target.value })} />
+            </label>
+            <label className={field} data-tip={t.tips.taxNumber}>
+              {s.tvqNumber}
+              <input value={settings.tax.tvqNumber} onChange={(e) => tax({ tvqNumber: e.target.value })} />
+            </label>
+            <p>{s.taxRates}</p>
+            {rates.length === 0 && <p className="text-sm muted">{s.taxNoRates}</p>}
+            {rates.map((r, i) => (
+              <div key={i} className="flex items-end gap-2">
+                <select
+                  aria-label={`${s.taxRates} ${i + 1}`}
+                  value={r.code}
+                  onChange={(e) => setRate(i, { code: e.target.value as 'TPS' | 'TVQ' })}
+                >
+                  <option value="TPS">TPS</option>
+                  <option value="TVQ">TVQ</option>
+                </select>
+                <label className={field} data-tip={t.tips.taxRate}>
+                  {s.taxRate}
+                  <input
+                    inputMode="decimal"
+                    value={r.rate}
+                    onChange={(e) => setRate(i, { rate: e.target.value })}
+                  />
+                </label>
+                <label className={field}>
+                  {s.taxRateFrom}
+                  <input
+                    type="date"
+                    value={r.effectiveFrom}
+                    onChange={(e) => setRate(i, { effectiveFrom: e.target.value })}
+                  />
+                </label>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() => setRates([...rates, { code: 'TPS', rate: '', effectiveFrom: '' }])}
+            >
+              {s.taxRateAdd}
+            </button>
+          </fieldset>
+        </div>
+        <div className="card">
+          <fieldset className="space-y-3">
+            <legend className="mb-2 text-lg font-semibold">{s.invoicing}</legend>
+            <label className={field}>
+              {s.invoicePrefix}
+              <input
+                value={settings.invoicePrefix}
+                onChange={(e) => setSettings({ ...settings, invoicePrefix: e.target.value })}
+              />
+            </label>
+            <label className={field} data-tip={t.tips.paymentTerms}>
+              {s.paymentTermsDays}
+              <input
+                type="number"
+                min={0}
+                max={365}
+                value={settings.paymentTermsDays}
+                onChange={(e) => setSettings({ ...settings, paymentTermsDays: Number(e.target.value) })}
+              />
+            </label>
+            <label className={field} data-tip={t.tips.threshold}>
+              {s.threshold}
+              <input inputMode="decimal" value={threshold} onChange={(e) => setThreshold(e.target.value)} />
+            </label>
+            <label className={field} data-tip={t.tips.backupKeep}>
+              {t.backup.keep}
+              <input
+                type="number"
+                min={1}
+                max={365}
+                value={settings.backupKeep}
+                onChange={(e) => setSettings({ ...settings, backupKeep: Number(e.target.value) })}
+              />
+            </label>
+          </fieldset>
+        </div>
         <button type="submit" disabled={busy}>
           {busy ? t.common.saving : t.common.save}
         </button>
       </form>
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">{s.logo}</h2>
+      <section className="card space-y-3">
+        <h2>{s.logo}</h2>
         {settings.logo ? (
           <img src={`cea-file://attachments/${settings.logo}`} alt={s.logo} className="max-h-20" />
         ) : (
-          <p className="text-neutral-500">{s.logoNone}</p>
+          <p className="muted">{s.logoNone}</p>
         )}
         <button
           disabled={busy}
+          data-tip={t.tips.logo}
           onClick={() =>
             run(async () => {
               const { logo } = await invoke('settings.chooseLogo')
@@ -240,13 +250,14 @@ export function SettingsPage({ onChange }: { onChange: () => void }) {
         </button>
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">{s.pdfDir}</h2>
+      <section className="card space-y-3">
+        <h2>{s.pdfDir}</h2>
         <p>
           {s.pdfDir} : <strong>{pdfDir ?? t.common.none}</strong>
         </p>
         <button
           disabled={busy}
+          data-tip={t.tips.pdfDir}
           onClick={() =>
             run(async () => {
               const dir = await invoke('pdf.chooseDir')
@@ -258,12 +269,12 @@ export function SettingsPage({ onChange }: { onChange: () => void }) {
         </button>
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">{t.backup.title}</h2>
+      <section className="card space-y-3">
+        <h2>{t.backup.title}</h2>
         <p>
           {t.backup.folder} : <strong>{status?.dir ?? t.common.none}</strong>
         </p>
-        <p className="text-sm text-neutral-500">{t.backup.folderHint}</p>
+        <p className="text-sm muted">{t.backup.folderHint}</p>
         <div className="flex gap-2">
           <button
             disabled={busy}
@@ -278,6 +289,7 @@ export function SettingsPage({ onChange }: { onChange: () => void }) {
           </button>
           <button
             disabled={busy || !status?.dir}
+            data-tip={t.tips.backupNow}
             onClick={() =>
               run(async () => {
                 await invoke('backup.now')
@@ -291,7 +303,7 @@ export function SettingsPage({ onChange }: { onChange: () => void }) {
         </div>
         <h3 className="font-semibold">{t.backup.list}</h3>
         {backups.length === 0 ? (
-          <p className="text-neutral-500">{t.backup.empty}</p>
+          <p className="muted">{t.backup.empty}</p>
         ) : (
           <ul className="space-y-1">
             {backups.map((b) => (
@@ -299,6 +311,7 @@ export function SettingsPage({ onChange }: { onChange: () => void }) {
                 <span>{new Date(b.at).toLocaleString('fr-CA', { timeZone: 'America/Toronto' })}</span>
                 <button
                   disabled={busy}
+                  data-tip={t.tips.restore}
                   onClick={() =>
                     confirm(t.backup.restoreConfirm) && run(() => invoke('backup.restore', { file: b.file }))
                   }
@@ -311,12 +324,12 @@ export function SettingsPage({ onChange }: { onChange: () => void }) {
         )}
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">{t.sync.title}</h2>
+      <section className="card space-y-3">
+        <h2>{t.sync.title}</h2>
         <p>
           {t.sync.folder} : <strong>{syncDir ?? t.common.none}</strong>
         </p>
-        <p className="text-sm text-neutral-500">{t.sync.folderHint}</p>
+        <p className="text-sm muted">{t.sync.folderHint}</p>
         <div className="flex gap-2">
           <button
             disabled={busy}
@@ -331,6 +344,7 @@ export function SettingsPage({ onChange }: { onChange: () => void }) {
           </button>
           <button
             disabled={busy || !syncDir}
+            data-tip={t.tips.syncNow}
             onClick={() =>
               run(async () => {
                 await invoke('sync.now')
@@ -344,9 +358,10 @@ export function SettingsPage({ onChange }: { onChange: () => void }) {
         </div>
       </section>
 
-      <section>
+      <section className="card">
         <button
           disabled={busy}
+          data-tip={t.tips.exportAll}
           onClick={() =>
             run(async () => {
               const dir = await invoke('data.export')

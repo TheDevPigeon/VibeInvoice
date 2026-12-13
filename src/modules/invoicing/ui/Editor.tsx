@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { t } from '../../../core/texts/fr'
+import type { Settings } from '../../../core/settings'
 import { invoke } from '../../../renderer/api'
 import { centsToInput, formatCents, parseDollars } from '../../../shared/money'
 import { documentTotals, lineTotals, parsePercent, percentToInput, type TaxRates } from '../../../shared/tax'
@@ -84,8 +85,10 @@ export function Editor(props: {
   const [lines, setLines] = useState(() => props.value.lines.map(fromLine))
   const [services, setServices] = useState<Service[]>([])
   const [packages, setPackages] = useState<Package[]>([])
+  const [settings, setSettings] = useState<Settings | null>(null)
 
   useEffect(() => {
+    invoke('settings.get').then(setSettings, (e: Error) => props.onError(e.message))
     invoke('services.list', { archived: false }).then(setServices, (e: Error) => props.onError(e.message))
     invoke('packages.list', { archived: false }).then(setPackages, (e: Error) => props.onError(e.message))
   }, [])
@@ -122,199 +125,278 @@ export function Editor(props: {
     )
   }
 
+  const kind = d.kinds[props.value.kind]
+  const company = settings?.company
+  const contact = (c: { email: string; phone: string; address: string }) =>
+    [c.email, c.phone, c.address].filter(Boolean).join('\n')
+  const terms = settings?.paymentTermsDays ? d.termsDays(settings.paymentTermsDays) : d.termsNow
+
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end gap-4">
-        {fixedCustomer || props.value.customerId ? (
-          <p>
-            {d.customer} : <strong>{customer ? customerLabel(customer.customer) : t.common.loading}</strong>
-          </p>
-        ) : (
-          <CustomerPicker
-            onPick={(id) => {
-              setCustomerId(id)
-              setVehicleId(null)
-            }}
-          />
-        )}
-        {customer && (
-          <label className="flex flex-col gap-1">
-            {d.vehicle}
-            <select
-              value={vehicleId ?? ''}
-              disabled={fixedCustomer}
-              onChange={(e) => setVehicleId(e.target.value || null)}
-            >
-              <option value="">{d.noVehicle}</option>
-              {customer.vehicles
-                .filter((v) => !v.archivedAt || v.id === vehicleId)
-                .map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {[v.year, v.make, v.model].filter(Boolean).join(' ')} — {v.plate || t.vehicles.noPlate} (
-                    {v.sizeName})
+      <div className="paper">
+        <header className="flex items-center justify-between gap-6 rounded-t-2xl bg-[#0f172a] px-10 py-6 text-slate-200">
+          <div className="flex items-center gap-4 text-lg font-semibold">
+            {settings?.logo && (
+              <img
+                src={`cea-file://attachments/${settings.logo}`}
+                alt=""
+                className="max-h-11 max-w-40 rounded-md bg-white p-0.5"
+              />
+            )}
+            {company?.name}
+          </div>
+          <span className="text-xl font-medium tracking-[0.32em] text-white">{kind.toUpperCase()}</span>
+        </header>
+
+        <div className="space-y-7 px-10 py-8">
+          {company && contact(company) && (
+            <p className="text-right text-sm whitespace-pre-line text-slate-500">{contact(company)}</p>
+          )}
+
+          <div className="flex flex-wrap items-start justify-between gap-8">
+            <div className="min-w-72 space-y-3 border-l-[3px] border-blue-600 pl-4">
+              <p className="lbl">{props.value.kind === 'quote' ? t.pdf.quoteFor : t.pdf.billTo}</p>
+              {fixedCustomer || props.value.customerId ? (
+                <p className="text-lg font-semibold">
+                  {customer ? customerLabel(customer.customer) : t.common.loading}
+                </p>
+              ) : (
+                <CustomerPicker
+                  onPick={(id) => {
+                    setCustomerId(id)
+                    setVehicleId(null)
+                  }}
+                />
+              )}
+              {customer && (
+                <>
+                  <p className="text-sm whitespace-pre-line text-slate-500">{contact(customer.customer)}</p>
+                  <label className="flex flex-col gap-1">
+                    {d.vehicle}
+                    <select
+                      value={vehicleId ?? ''}
+                      disabled={fixedCustomer}
+                      onChange={(e) => setVehicleId(e.target.value || null)}
+                    >
+                      <option value="">{d.noVehicle}</option>
+                      {customer.vehicles
+                        .filter((v) => !v.archivedAt || v.id === vehicleId)
+                        .map((v) => (
+                          <option key={v.id} value={v.id}>
+                            {[v.year, v.make, v.model].filter(Boolean).join(' ')} —{' '}
+                            {v.plate || t.vehicles.noPlate} ({v.sizeName})
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                </>
+              )}
+            </div>
+            <dl className="grid grid-cols-[auto_auto] items-baseline gap-x-8 gap-y-2 text-sm">
+              <dt className="lbl">{t.pdf.number(kind)}</dt>
+              <dd className="text-right text-slate-500">{d.numberLater}</dd>
+              <dt className="lbl">{t.pdf.date}</dt>
+              <dd className="text-right text-slate-500">{d.dateLater}</dd>
+              {props.value.kind === 'invoice' && (
+                <>
+                  <dt className="lbl">{t.pdf.dueOn}</dt>
+                  <dd className="text-right">{terms}</dd>
+                </>
+              )}
+            </dl>
+          </div>
+
+          <table className="w-full text-left">
+            <caption className="sr-only">{d.lines}</caption>
+            <thead>
+              <tr>
+                <th className="w-full">{t.pdf.description}</th>
+                <th>{t.pdf.quantity}</th>
+                <th>{t.pdf.unitPrice}</th>
+                <th className="text-right">{t.pdf.amount}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {lines.map((l, i) => (
+                <tr key={l.key} className="align-top">
+                  <td>
+                    <input
+                      aria-label={`${d.description} ${i + 1}`}
+                      className="w-full"
+                      value={l.description}
+                      onChange={(e) => setLine(l.key, { description: e.target.value })}
+                    />
+                    <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-slate-500">
+                      <span data-tip={d.tips.discount} className="flex items-center gap-1.5">
+                        {d.discount}
+                        <select
+                          aria-label={`${d.discount} ${i + 1}`}
+                          className="py-0.5 text-sm"
+                          value={l.discountType ?? ''}
+                          onChange={(e) =>
+                            setLine(l.key, {
+                              discountType: (e.target.value || null) as EditLine['discountType'],
+                            })
+                          }
+                        >
+                          <option value="">{d.discountNone}</option>
+                          <option value="amount">{d.discountAmount}</option>
+                          <option value="percent">{d.discountPercent}</option>
+                        </select>
+                        {l.discountType && (
+                          <input
+                            aria-label={`${d.discountValue} ${i + 1}`}
+                            inputMode="decimal"
+                            className="w-20 py-0.5 text-sm"
+                            value={l.discount}
+                            onChange={(e) => setLine(l.key, { discount: e.target.value })}
+                          />
+                        )}
+                      </span>
+                      <label data-tip={d.tips.taxable} className="flex items-center gap-1.5 font-normal">
+                        <input
+                          aria-label={`${d.taxable} ${i + 1}`}
+                          type="checkbox"
+                          checked={l.taxable}
+                          onChange={(e) => setLine(l.key, { taxable: e.target.checked })}
+                        />
+                        {d.taxable}
+                      </label>
+                      <button
+                        type="button"
+                        data-tip={d.tips.remove}
+                        className="danger ml-auto px-3 py-0.5 text-xs"
+                        onClick={() => setLines(lines.filter((x) => x.key !== l.key))}
+                      >
+                        {d.remove}
+                      </button>
+                    </div>
+                  </td>
+                  <td>
+                    <input
+                      aria-label={`${d.quantity} ${i + 1}`}
+                      type="number"
+                      min={1}
+                      max={9999}
+                      className="w-16"
+                      value={l.quantity}
+                      onChange={(e) => setLine(l.key, { quantity: Number(e.target.value) })}
+                    />
+                  </td>
+                  <td>
+                    <input
+                      aria-label={`${d.unitPrice} ${i + 1}`}
+                      inputMode="decimal"
+                      className="w-28"
+                      value={l.price}
+                      onChange={(e) => setLine(l.key, { price: e.target.value })}
+                    />
+                  </td>
+                  <td className="pt-3.5 text-right font-semibold whitespace-nowrap">
+                    {formatCents(lineAmounts[i] ?? 0)}
+                  </td>
+                </tr>
+              ))}
+              {lines.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="py-6 text-center text-slate-400">
+                    {d.noLinesYet}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+
+          <div className="flex flex-wrap gap-2">
+            <span data-tip={d.tips.addService}>
+              <select
+                aria-label={d.addService}
+                value=""
+                onChange={(e) =>
+                  e.target.value &&
+                  invoke('services.line', { serviceId: e.target.value, sizeId }).then(
+                    (l) => add([l]),
+                    (err: Error) => props.onError(err.message),
+                  )
+                }
+              >
+                <option value="">{d.addService}</option>
+                {services.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
                   </option>
                 ))}
-            </select>
-          </label>
-        )}
+              </select>
+            </span>
+            <span data-tip={d.tips.addPackage}>
+              <select
+                aria-label={d.addPackage}
+                value=""
+                onChange={(e) =>
+                  e.target.value &&
+                  invoke('packages.lines', { packageId: e.target.value, sizeId }).then(add, (err: Error) =>
+                    props.onError(err.message),
+                  )
+                }
+              >
+                <option value="">{d.addPackage}</option>
+                {packages.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </span>
+            <button
+              type="button"
+              data-tip={d.tips.addFree}
+              onClick={() =>
+                setLines([
+                  ...lines,
+                  fromLine({
+                    serviceId: null,
+                    description: '',
+                    quantity: 1,
+                    unitPriceCents: 0,
+                    discountType: null,
+                    discountValue: 0,
+                    taxable: true,
+                  }),
+                ])
+              }
+            >
+              + {d.addFree}
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-start justify-between gap-10">
+            <label data-tip={d.tips.notes} className="flex min-w-64 flex-1 flex-col gap-1.5">
+              <span className="lbl">{t.pdf.notes}</span>
+              <textarea
+                rows={3}
+                placeholder={d.notesPlaceholder}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+            </label>
+            <Totals totals={totals} rates={rates} />
+          </div>
+        </div>
       </div>
 
-      <table className="w-full text-left">
-        <caption className="mb-1 text-left font-semibold">{d.lines}</caption>
-        <thead>
-          <tr className="border-b border-neutral-200 dark:border-neutral-700">
-            <th>{d.description}</th>
-            <th>{d.quantity}</th>
-            <th>{d.unitPrice}</th>
-            <th>{d.discount}</th>
-            <th>{d.taxable}</th>
-            <th className="text-right">{d.lineTotal}</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {lines.map((l, i) => (
-            <tr key={l.key} className="align-top">
-              <td>
-                <input
-                  aria-label={`${d.description} ${i + 1}`}
-                  className="w-full"
-                  value={l.description}
-                  onChange={(e) => setLine(l.key, { description: e.target.value })}
-                />
-              </td>
-              <td>
-                <input
-                  aria-label={`${d.quantity} ${i + 1}`}
-                  type="number"
-                  min={1}
-                  max={9999}
-                  className="w-16"
-                  value={l.quantity}
-                  onChange={(e) => setLine(l.key, { quantity: Number(e.target.value) })}
-                />
-              </td>
-              <td>
-                <input
-                  aria-label={`${d.unitPrice} ${i + 1}`}
-                  inputMode="decimal"
-                  className="w-24"
-                  value={l.price}
-                  onChange={(e) => setLine(l.key, { price: e.target.value })}
-                />
-              </td>
-              <td className="whitespace-nowrap">
-                <select
-                  aria-label={`${d.discount} ${i + 1}`}
-                  value={l.discountType ?? ''}
-                  onChange={(e) =>
-                    setLine(l.key, { discountType: (e.target.value || null) as EditLine['discountType'] })
-                  }
-                >
-                  <option value="">{d.discountNone}</option>
-                  <option value="amount">{d.discountAmount}</option>
-                  <option value="percent">{d.discountPercent}</option>
-                </select>
-                {l.discountType && (
-                  <input
-                    aria-label={`${d.discountValue} ${i + 1}`}
-                    inputMode="decimal"
-                    className="ml-1 w-20"
-                    value={l.discount}
-                    onChange={(e) => setLine(l.key, { discount: e.target.value })}
-                  />
-                )}
-              </td>
-              <td>
-                <input
-                  aria-label={`${d.taxable} ${i + 1}`}
-                  type="checkbox"
-                  checked={l.taxable}
-                  onChange={(e) => setLine(l.key, { taxable: e.target.checked })}
-                />
-              </td>
-              <td className="text-right">{formatCents(lineAmounts[i] ?? 0)}</td>
-              <td>
-                <button type="button" onClick={() => setLines(lines.filter((x) => x.key !== l.key))}>
-                  {d.remove}
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      <div className="flex flex-wrap gap-2">
-        <select
-          aria-label={d.addService}
-          value=""
-          onChange={(e) =>
-            e.target.value &&
-            invoke('services.line', { serviceId: e.target.value, sizeId }).then(
-              (l) => add([l]),
-              (err: Error) => props.onError(err.message),
-            )
-          }
-        >
-          <option value="">{d.addService}</option>
-          {services.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label={d.addPackage}
-          value=""
-          onChange={(e) =>
-            e.target.value &&
-            invoke('packages.lines', { packageId: e.target.value, sizeId }).then(add, (err: Error) =>
-              props.onError(err.message),
-            )
-          }
-        >
-          <option value="">{d.addPackage}</option>
-          {packages.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          onClick={() =>
-            setLines([
-              ...lines,
-              fromLine({
-                serviceId: null,
-                description: '',
-                quantity: 1,
-                unitPriceCents: 0,
-                discountType: null,
-                discountValue: 0,
-                taxable: true,
-              }),
-            ])
-          }
-        >
-          {d.addFree}
-        </button>
-      </div>
-
-      <Totals totals={totals} rates={rates} />
-      {props.rates === 'missing' && <p role="alert">{d.ratesMissing}</p>}
-
-      <label className="flex max-w-2xl flex-col gap-1">
-        {d.notes}
-        <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
-      </label>
-
-      <div className="flex gap-2">
-        <button type="button" disabled={props.busy} onClick={() => submit(false)}>
+      {props.rates === 'missing' && (
+        <p role="alert" className="notice mx-auto max-w-[880px]">
+          {d.ratesMissing}
+        </p>
+      )}
+      <div className="mx-auto flex max-w-[880px] justify-end gap-2">
+        <button type="button" data-tip={d.tips.saveDraft} disabled={props.busy} onClick={() => submit(false)}>
           {props.busy ? t.common.saving : d.saveDraft}
         </button>
         <button
           type="button"
+          className="primary"
+          data-tip={d.tips.finalize}
           disabled={props.busy}
           onClick={() => confirm(d.finalizeConfirm) && submit(true)}
         >
@@ -325,6 +407,7 @@ export function Editor(props: {
   )
 }
 
+/** Totals of the sheet; the total sits in a dark box, like on the PDF. */
 export function Totals(props: {
   totals: {
     subtotalCents: number
@@ -336,20 +419,27 @@ export function Totals(props: {
   rates: TaxRates
 }) {
   const { totals, rates } = props
-  const row = (label: string, cents: number, strong = false) => (
-    <tr className={strong ? 'font-semibold' : ''}>
-      <td className="pr-6">{label}</td>
-      <td className="text-right">{formatCents(cents)}</td>
+  const row = (label: string, cents: number) => (
+    <tr>
+      <td className="border-0 py-1.5 text-slate-600">{label}</td>
+      <td className="border-0 py-1.5 text-right whitespace-nowrap">{formatCents(cents)}</td>
     </tr>
   )
   return (
-    <table aria-label={d.total} className="ml-auto">
+    <table aria-label={d.total} className="w-80">
       <tbody>
         {row(d.subtotal, totals.subtotalCents)}
         {totals.discountCents > 0 && row(d.discounts, -totals.discountCents)}
         {rates && row(`${d.tps} (${percentToInput(rates.tps)} %)`, totals.tpsCents)}
         {rates && row(`${d.tvq} (${percentToInput(rates.tvq)} %)`, totals.tvqCents)}
-        {row(d.total, totals.totalCents, true)}
+        <tr>
+          <td className="rounded-l-xl border-0 bg-[#0f172a] py-3 pl-4 text-xs font-bold tracking-[0.14em] text-white uppercase">
+            {d.total}
+          </td>
+          <td className="rounded-r-xl border-0 bg-[#0f172a] py-3 pr-4 text-right text-lg font-bold whitespace-nowrap text-white">
+            {formatCents(totals.totalCents)}
+          </td>
+        </tr>
       </tbody>
     </table>
   )

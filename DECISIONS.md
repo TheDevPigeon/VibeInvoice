@@ -144,3 +144,14 @@ Chaque choix important, avec sa raison. Format : date — décision — raison.
 99. **Anonymiser plutôt que supprimer** : nom remplacé par « Client anonymisé » ; courriel, téléphone, adresse et notes vidés ; plaques, NIV et notes des véhicules vidés ; notes des traitements, des rendez-vous et des brouillons vidées ; photos archivées ; client et véhicules archivés. Marque, modèle et année restent (non identifiants seuls). Irréversible, confirmé par une question.
 100. **Factures émises intactes** : elles gardent leur copie figée du nom et de l'adresse (obligation comptable ; la spec dit « sans supprimer les factures »). Les paiements aussi.
 101. **Limites** : les fichiers photo restent dans le dossier de données (pièces jointes jamais réécrites, seulement masquées) ; les anciennes sauvegardes et le dossier de synchro gardent les données jusqu'à leur remplacement. À faire valider par un comptable ou un conseiller (Loi 25), comme le demande la spec.
+
+## Refonte de l'interface et modèle de facture
+
+102. **Thème « liquid glass »** sans dépendance : surfaces translucides (`backdrop-filter: blur() saturate()`) et réfraction des bords par des filtres SVG déclarés dans `index.html` (`feImage` + `feDisplacementMap`, une carte de déplacement par type de surface : feuille, barre latérale, fenêtre). Chromium (Electron) accepte `url(#filtre)` dans `backdrop-filter`. Clair et sombre suivent le système ; « Réduire la transparence » donne des surfaces opaques.
+103. **Police du système** (SF Pro sur Mac, Segoe UI sur Windows) : nette, aucune police à embarquer ni à télécharger.
+104. **Infobulles** : attribut `data-tip` + CSS (`::after`), après une courte pause et au clavier. Aucun composant JS. Textes dans `fr.ts` (`documents.tips`, `tips`, `nav.tips`).
+105. **Bouton principal en bleu** (`.primary`, et tout bouton d'envoi de formulaire) ; action irréversible en rouge (`.danger`).
+106. **Modèle de facture** (inspiré du modèle québécois fourni) : bandeau foncé avec entreprise et type, coordonnées, « Facturé à », numéro et dates, lignes Description / Qté / Prix / Montant, notes, conditions, sous-total, taxes, total, montant payé, solde dû. Un seul gabarit (`invoicing/pdf.ts`) sert au PDF et à l'affichage d'un document finalisé dans l'application (cadre `iframe` isolé, sans script) : ce que tu vois est ce que le client reçoit.
+107. **« PDF éditable » = brouillon modifiable dans l'application** sur une feuille au même format ; le PDF envoyé n'a pas de champs à remplir. Raison : une facture envoyée est immuable (spec) ; une correction passe par une note de crédit.
+108. **Pas de TVH** sur le modèle (Ontario) : seules TPS et TVQ, et seulement si tu es inscrit. Le numéro d'inscription s'imprime sous « Conditions ».
+109. **Calendrier** : FullCalendar garde son thème « classic », recoloré par ses propres variables CSS (`--fc-classic-*`).

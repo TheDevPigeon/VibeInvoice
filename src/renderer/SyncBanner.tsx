@@ -5,8 +5,7 @@ import { formatDateTime } from '../shared/dates'
 import { invoke } from './api'
 
 const s = t.sync
-const alert =
-  'mb-4 rounded border border-amber-400 bg-amber-50 p-3 text-amber-900 dark:bg-amber-950 dark:text-amber-100'
+const alert = 'notice'
 const totals = Object.entries(s.totals) as [string, string][]
 
 /** Sync messages shown above every page: incomplete folder, import offer, conflict screen, open elsewhere. */

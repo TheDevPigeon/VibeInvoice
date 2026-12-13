@@ -19,7 +19,7 @@ test('partial payment, over-balance refused, balance paid; listed on the Paiemen
     .first()
     .click()
   await expect(page.getByRole('heading', { name: /Facture \d{4}-\d{4}.*Envoyée/ })).toBeVisible()
-  const number = /Facture ([^\s(]+)/.exec(
+  const number = /Facture (\S*?\d{4}-\d{4})/.exec(
     (await page.getByRole('heading', { level: 1 }).textContent()) ?? '',
   )?.[1]
 
@@ -40,7 +40,7 @@ test('partial payment, over-balance refused, balance paid; listed on the Paiemen
   const rest = Math.round(Number(balance.replace(',', '.')) * 100) - 1000
   await amount.fill((rest / 100).toFixed(2).replace('.', ','))
   await page.getByRole('button', { name: 'Enregistrer un paiement' }).click()
-  await expect(page.getByRole('heading', { name: /\(Payée\)/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /\sPayée$/ })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Enregistrer un paiement' })).toHaveCount(0)
 
   await page.getByRole('link', { name: 'Paiements' }).click()

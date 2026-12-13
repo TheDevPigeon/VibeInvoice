@@ -29,7 +29,7 @@ export const SearchDialog = forwardRef<HTMLDialogElement>(function SearchDialog(
     <dialog
       ref={ref}
       aria-label={t.search.title}
-      className="m-auto w-[36rem] rounded p-4 backdrop:bg-black/30"
+      className="glass-pop m-auto mt-[15vh] w-[36rem] p-4"
       onClose={() => setQ('')}
     >
       <input
@@ -41,20 +41,20 @@ export const SearchDialog = forwardRef<HTMLDialogElement>(function SearchDialog(
         onChange={(e) => setQ(e.target.value)}
       />
       {q.trim().length < 2 ? (
-        <p className="mt-3 text-sm text-neutral-500">{t.search.hint}</p>
+        <p className="mt-3 text-sm muted">{t.search.hint}</p>
       ) : hits.length === 0 ? (
-        <p className="mt-3 text-sm text-neutral-500">{t.search.none}</p>
+        <p className="mt-3 text-sm muted">{t.search.none}</p>
       ) : (
         <ul className="mt-3 space-y-1">
           {hits.map((h) => (
             <li key={`${h.kind}-${h.id}`}>
               <a
-                className="block rounded px-2 py-1 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                className="block rounded-xl px-3 py-2 no-underline hover:bg-white/50 dark:hover:bg-white/10"
                 href={`#/${{ customer: 'customers', vehicle: 'vehicles', document: 'documents' }[h.kind]}/${h.id}`}
                 onClick={close}
               >
                 <span className="font-medium">{h.title}</span>
-                {h.detail && <span className="ml-2 text-sm text-neutral-500">{h.detail}</span>}
+                {h.detail && <span className="ml-2 text-sm muted">{h.detail}</span>}
               </a>
             </li>
           ))}

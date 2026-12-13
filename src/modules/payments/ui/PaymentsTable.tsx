@@ -9,7 +9,7 @@ export function PaymentsTable({ rows }: { rows: Payment[] }) {
   return (
     <table className="w-full text-left">
       <thead>
-        <tr className="border-b border-neutral-200 dark:border-neutral-700">
+        <tr>
           <th className="py-1">{p.receivedOn}</th>
           <th>{t.documents.kind}</th>
           <th>{p.document}</th>
@@ -21,10 +21,10 @@ export function PaymentsTable({ rows }: { rows: Payment[] }) {
       </thead>
       <tbody>
         {rows.map((r) => (
-          <tr key={r.id} className="border-b border-neutral-100 dark:border-neutral-800">
-            <td className="py-1">{formatDay(r.receivedOn)}</td>
+          <tr key={r.id}>
+            <td className="py-1 whitespace-nowrap">{formatDay(r.receivedOn)}</td>
             <td>{p.kinds[r.kind]}</td>
-            <td>
+            <td className="whitespace-nowrap">
               <a className="underline" href={`#/${r.documentPath}`}>
                 {r.documentLabel}
               </a>
@@ -36,7 +36,7 @@ export function PaymentsTable({ rows }: { rows: Payment[] }) {
             </td>
             <td>{p.methods[r.method]}</td>
             <td>{[r.reference, r.note].filter(Boolean).join(' · ')}</td>
-            <td className="text-right">{formatCents(r.amountCents)}</td>
+            <td className="text-right whitespace-nowrap">{formatCents(r.amountCents)}</td>
           </tr>
         ))}
       </tbody>

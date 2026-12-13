@@ -4,7 +4,7 @@ import { invoke } from '../../../renderer/api'
 import { formatDay } from '../../../shared/dates'
 import { formatCents } from '../../../shared/money'
 import { KINDS, STATUSES, type DocumentSummary, type Kind, type Status } from '../contract'
-import { button, statusLabel } from './labels'
+import { button, StatusBadge } from './labels'
 
 const d = t.documents
 
@@ -24,12 +24,12 @@ export function DocumentsPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">{d.title}</h1>
+        <h1>{d.title}</h1>
         <div className="flex gap-2">
           <a href="#/documents/new/quote" className={button}>
             {d.newQuote}
           </a>
-          <a href="#/documents/new/invoice" className={button}>
+          <a href="#/documents/new/invoice" className={`${button} primary`}>
             {d.newInvoice}
           </a>
         </div>
@@ -69,7 +69,7 @@ export function DocumentsPage() {
       {!rows ? (
         <p>{t.common.loading}</p>
       ) : rows.length === 0 ? (
-        <p className="text-neutral-500">{kind || status || archived ? d.noMatch : d.empty}</p>
+        <p className="muted">{kind || status || archived ? d.noMatch : d.empty}</p>
       ) : (
         <DocumentsTable rows={rows} />
       )}
@@ -81,7 +81,7 @@ export function DocumentsTable({ rows }: { rows: DocumentSummary[] }) {
   return (
     <table className="w-full text-left">
       <thead>
-        <tr className="border-b border-neutral-200 dark:border-neutral-700">
+        <tr>
           <th className="py-1">{d.kind}</th>
           <th>{d.number}</th>
           <th>{d.customer}</th>
@@ -93,21 +93,21 @@ export function DocumentsTable({ rows }: { rows: DocumentSummary[] }) {
       </thead>
       <tbody>
         {rows.map((r) => (
-          <tr key={r.id} className="border-b border-neutral-100 dark:border-neutral-800">
+          <tr key={r.id}>
             <td className="py-1">{d.kinds[r.kind]}</td>
             <td>
-              <a className="underline" href={`#/documents/${r.id}`}>
+              <a className="whitespace-nowrap underline" href={`#/documents/${r.id}`}>
                 {r.number ?? d.draftNumber}
               </a>
             </td>
             <td>{r.customerName}</td>
-            <td>{r.issuedOn ? formatDay(r.issuedOn) : ''}</td>
+            <td className="whitespace-nowrap">{r.issuedOn ? formatDay(r.issuedOn) : ''}</td>
             <td className="text-right">{formatCents(r.totalCents)}</td>
             <td className="text-right">
               {r.kind === 'invoice' && r.status !== 'draft' ? formatCents(r.balanceCents) : ''}
             </td>
-            <td className={`pl-4 ${r.overdue ? 'font-semibold text-red-700 dark:text-red-400' : ''}`}>
-              {statusLabel(r)}
+            <td>
+              <StatusBadge doc={r} />
             </td>
           </tr>
         ))}

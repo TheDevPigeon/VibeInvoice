@@ -38,7 +38,7 @@ export function PackagePage({ id }: { id: string }) {
         {s.back}
       </a>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">
+        <h1>
           {isNew ? s.newPackage : pkg.name}
           {pkg.archivedAt && <span className="ml-3 text-base text-amber-700">({s.archived})</span>}
         </h1>
@@ -53,7 +53,7 @@ export function PackagePage({ id }: { id: string }) {
           </button>
         )}
       </div>
-      <p className="text-sm text-neutral-500">{s.packageNote}</p>
+      <p className="text-sm muted">{s.packageNote}</p>
       {message && <p role="status">{message}</p>}
       <PackageForm
         key={pkg.id + (pkg.archivedAt ?? '')}

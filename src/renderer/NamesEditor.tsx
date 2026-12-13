@@ -39,7 +39,7 @@ export function NamesEditor(props: {
   return (
     <section className="space-y-2">
       <h2 className="text-lg font-semibold">{props.title}</h2>
-      <p className="text-sm text-neutral-500">{props.note}</p>
+      <p className="text-sm muted">{props.note}</p>
       {message && <p role="status">{message}</p>}
       <ul className="space-y-2">
         {items.map((item) => (

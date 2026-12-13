@@ -29,10 +29,10 @@ export function DocumentPayments({ doc, onChange }: { doc: Document; onChange: (
             : null
   if (!action && rows.length === 0) return null
   return (
-    <section className="space-y-3">
-      <h2 className="text-lg font-semibold">{p.title}</h2>
+    <section className="card mx-auto max-w-[880px] space-y-3">
+      <h2>{p.title}</h2>
       {error && <p role="alert">{error}</p>}
-      {rows.length > 0 ? <PaymentsTable rows={rows} /> : <p className="text-neutral-500">{p.none}</p>}
+      {rows.length > 0 ? <PaymentsTable rows={rows} /> : <p className="muted">{p.none}</p>}
       {action && (
         <PaymentForm
           key={doc.id + doc.balanceCents}

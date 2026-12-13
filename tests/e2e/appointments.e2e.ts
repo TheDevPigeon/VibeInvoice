@@ -63,7 +63,7 @@ test('appointment: create, overlap warning, reminder, .ics, done → invoice, ca
   await page.getByLabel('Statut').selectOption('done')
   await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
   await page.getByRole('button', { name: 'Créer la facture' }).click()
-  await expect(page.getByRole('heading', { name: /Facture \(Brouillon\)/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^Facture\s+Brouillon/ })).toBeVisible()
   await page.goBack()
   await expect(page.getByRole('link', { name: 'Voir la facture' })).toBeVisible()
 

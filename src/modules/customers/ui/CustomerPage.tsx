@@ -46,7 +46,7 @@ export function CustomerPage({ id }: { id: string }) {
         <a href="#/customers" className="underline">
           {c.back}
         </a>
-        <h1 className="text-2xl font-semibold">{c.new}</h1>
+        <h1>{c.new}</h1>
         {message && <p role="status">{message}</p>}
         <CustomerForm value={emptyCustomer()} busy={busy} onSave={save} />
       </div>
@@ -60,10 +60,12 @@ export function CustomerPage({ id }: { id: string }) {
       <a href="#/customers" className="underline">
         {c.back}
       </a>
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1>
           {customer.companyName || customer.name}
-          {customer.archivedAt && <span className="ml-3 text-base text-amber-700">({c.archived})</span>}
+          {customer.archivedAt && (
+            <span className="ml-3 text-base font-normal text-amber-700">({c.archived})</span>
+          )}
         </h1>
         <div className="flex gap-2">
           <a className={button} href={`#/appointments/new?customer=${id}`}>
@@ -71,6 +73,7 @@ export function CustomerPage({ id }: { id: string }) {
           </a>
           <button
             disabled={busy}
+            data-tip={customer.archivedAt ? undefined : t.tips.archiveCustomer}
             onClick={() =>
               (customer.archivedAt || confirm(c.archiveConfirm)) &&
               run(async () => {
@@ -83,6 +86,7 @@ export function CustomerPage({ id }: { id: string }) {
           </button>
           <button
             disabled={busy}
+            data-tip={t.tips.exportCustomer}
             onClick={() =>
               run(async () => {
                 const dir = await invoke('customers.export', { id })
@@ -94,6 +98,8 @@ export function CustomerPage({ id }: { id: string }) {
           </button>
           <button
             disabled={busy}
+            className="danger"
+            data-tip={t.tips.anonymize}
             onClick={() =>
               confirm(c.anonymizeConfirm) &&
               run(async () => {
@@ -115,7 +121,7 @@ export function CustomerPage({ id }: { id: string }) {
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">{c.vehicles}</h2>
         {vehicles.length === 0 ? (
-          <p className="text-neutral-500">{c.noVehicles}</p>
+          <p className="muted">{c.noVehicles}</p>
         ) : (
           <ul className="space-y-1">
             {vehicles.map((v) => (

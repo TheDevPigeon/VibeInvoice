@@ -24,7 +24,7 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-semibold">{d.title}</h1>
+      <h1>{d.title}</h1>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
         <Tile label={d.revenue} value={formatCents(data.revenueCents)} hint={d.revenueHint} />
         <Tile label={d.collected} value={formatCents(data.collectedCents)} href="#/payments" />
@@ -57,7 +57,7 @@ export function DashboardPage() {
 
       <Section title={d.todo}>
         {data.todo.reminders.length + data.todo.drafts.length + data.todo.appointments.length === 0 ? (
-          <p className="text-neutral-500">{d.nothingToDo}</p>
+          <p className="muted">{d.nothingToDo}</p>
         ) : (
           <div className="grid gap-6 lg:grid-cols-3">
             <Documents title={d.toRemind} rows={data.todo.reminders} />
@@ -76,7 +76,7 @@ export function DashboardPage() {
 
       <Section title={d.topServices}>
         {data.topServices.length === 0 ? (
-          <p className="text-neutral-500">{d.noSales}</p>
+          <p className="muted">{d.noSales}</p>
         ) : (
           <table className="text-left">
             <thead>
@@ -120,14 +120,14 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function Tile(props: { label: string; value: string; hint?: string; href?: string }) {
   const body = (
     <>
-      <span className="text-sm text-neutral-500">{props.label}</span>
+      <span className="text-sm muted">{props.label}</span>
       <span className="text-2xl font-semibold">{props.value}</span>
-      {props.hint && <span className="text-sm text-neutral-500">{props.hint}</span>}
+      {props.hint && <span className="text-sm muted">{props.hint}</span>}
     </>
   )
-  const box = 'flex flex-col gap-1 rounded border border-neutral-200 p-4 dark:border-neutral-700'
+  const box = 'card flex flex-col gap-1 no-underline'
   return props.href ? (
-    <a href={props.href} className={`${box} hover:bg-neutral-50 dark:hover:bg-neutral-800`}>
+    <a href={props.href} className={`${box} transition hover:-translate-y-0.5 hover:shadow-lg`}>
       {body}
     </a>
   ) : (
@@ -136,7 +136,7 @@ function Tile(props: { label: string; value: string; hint?: string; href?: strin
 }
 
 function Appointments({ rows }: { rows: AppointmentSummary[] }) {
-  if (rows.length === 0) return <p className="text-neutral-500">{d.noAppointments}</p>
+  if (rows.length === 0) return <p className="muted">{d.noAppointments}</p>
   return (
     <ul className="space-y-1">
       {rows.map((a) => (
@@ -145,7 +145,7 @@ function Appointments({ rows }: { rows: AppointmentSummary[] }) {
             {formatDayTime(a.startsAt)}
           </a>{' '}
           — {a.customerName}
-          {a.services && <span className="text-neutral-500"> · {a.services}</span>}
+          {a.services && <span className="muted"> · {a.services}</span>}
         </li>
       ))}
     </ul>
@@ -157,7 +157,7 @@ function Documents({ title, rows }: { title: string; rows: DocumentSummary[] }) 
     <div>
       <h3 className="font-semibold">{title}</h3>
       {rows.length === 0 ? (
-        <p className="text-neutral-500">{t.common.none}</p>
+        <p className="muted">{t.common.none}</p>
       ) : (
         <ul className="space-y-1">
           {rows.map((x) => (
@@ -166,9 +166,7 @@ function Documents({ title, rows }: { title: string; rows: DocumentSummary[] }) 
                 {t.documents.kinds[x.kind]} {x.number ?? t.documents.draftNumber}
               </a>{' '}
               — {x.customerName}
-              {x.balanceCents > 0 && (
-                <span className="text-neutral-500"> · {formatCents(x.balanceCents)}</span>
-              )}
+              {x.balanceCents > 0 && <span className="muted"> · {formatCents(x.balanceCents)}</span>}
             </li>
           ))}
         </ul>
@@ -182,10 +180,7 @@ function RevenueChart({ months }: { months: Dashboard['months'] }) {
   const max = Math.max(1, ...months.map((m) => m.revenueCents))
   return (
     <div className="space-y-2">
-      <div
-        className="flex h-48 items-end gap-0.5 border-b border-neutral-300 dark:border-neutral-600"
-        aria-hidden
-      >
+      <div className="flex h-48 items-end gap-1 border-b border-[var(--line)]" aria-hidden>
         {months.map((m, i) => (
           <div key={m.month} className="flex h-full flex-1 flex-col items-center justify-end">
             {i === months.length - 1 && (
@@ -195,13 +190,13 @@ function RevenueChart({ months }: { months: Dashboard['months'] }) {
             )}
             <div
               title={`${longMonth.format(monthDate(m.month))} : ${formatCents(m.revenueCents)}`}
-              className="w-full max-w-10 rounded-t bg-blue-600 hover:bg-blue-800 dark:bg-blue-400 dark:hover:bg-blue-300"
+              className="w-full max-w-10 rounded-t-lg bg-gradient-to-t from-blue-600 to-sky-400 hover:from-blue-700 hover:to-sky-500"
               style={{ height: `${(Math.max(0, m.revenueCents) / max) * 100}%` }}
             />
           </div>
         ))}
       </div>
-      <div className="flex gap-0.5 text-xs text-neutral-500" aria-hidden>
+      <div className="flex gap-0.5 text-xs muted" aria-hidden>
         {months.map((m) => (
           <span key={m.month} className="flex-1 text-center">
             {shortMonth.format(monthDate(m.month))}
@@ -273,7 +268,7 @@ function ThresholdPanel({ threshold }: { threshold: Threshold }) {
           ))}
         </tbody>
       </table>
-      <p className="text-sm text-neutral-500">{d.thresholdNote}</p>
+      <p className="text-sm muted">{d.thresholdNote}</p>
     </Section>
   )
 }
@@ -285,7 +280,7 @@ function Export() {
   const { busy, message, run } = useAction()
   return (
     <Section title={d.export}>
-      <p className="text-sm text-neutral-500">{d.exportHint}</p>
+      <p className="text-sm muted">{d.exportHint}</p>
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1">
           {d.from}
@@ -298,6 +293,7 @@ function Export() {
         <button
           className={button}
           disabled={busy}
+          data-tip={t.tips.exportPeriod}
           onClick={() =>
             run(async () => {
               const dir = await invoke('dashboard.export', { from, to })

@@ -26,8 +26,10 @@
 
 - **Loi 25** (2026-12-11) : « Exporter ses données » (dossier JSON + photos) et « Anonymiser » (données personnelles retirées, factures émises intactes) sur la fiche client. 104 tests Vitest + 10 parcours Playwright. Validée sur Mac.
 
+- **Refonte de l'interface** (2026-12-13) : thème liquid glass (réfraction SVG, clair et sombre), barre latérale avec icônes, police du système, statuts en pastilles de couleur, infobulles sur les boutons et champs peu évidents ; factures et soumissions sur le modèle québécois (bandeau, « Facturé à », numéro et dates, lignes, notes, conditions, total, payé, solde dû) dans l'éditeur, l'aperçu et le PDF (DECISIONS 102–109). 104 tests Vitest + 10 parcours Playwright. À valider sur Mac.
+
 ## En cours
-- Rien. Les étapes a → k et la Loi 25 sont livrées. Reste à vérifier : le `.exe` sur Windows.
+- Rien. Les étapes a → k, la Loi 25 et la refonte de l'interface sont livrées. Reste à vérifier : le `.exe` sur Windows.
 
 ## Reste
 Rien du plan a → k. Questions ouvertes ci-dessous.

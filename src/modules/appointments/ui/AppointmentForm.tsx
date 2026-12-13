@@ -145,17 +145,17 @@ export function AppointmentForm(props: { value: FormValue; onSaved: (a: Appointm
           </select>
         </label>
       </div>
-      <p className="text-sm text-neutral-500">{a.durationHint}</p>
+      <p className="text-sm muted">{a.durationHint}</p>
 
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">{a.services}</h2>
         {lines.length === 0 ? (
-          <p className="text-neutral-500">{a.noServices}</p>
+          <p className="muted">{a.noServices}</p>
         ) : (
           <table className="w-full text-left">
             <tbody>
               {lines.map((l, i) => (
-                <tr key={l.key} className="border-b border-neutral-100 dark:border-neutral-800">
+                <tr key={l.key}>
                   <td className="py-1">{l.description}</td>
                   <td>
                     <input

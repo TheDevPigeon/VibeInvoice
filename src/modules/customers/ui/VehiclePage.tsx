@@ -52,7 +52,7 @@ export function VehiclePage({ id }: { id: string }) {
         ← {customer.companyName || customer.name}
       </a>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">
+        <h1>
           {[vehicle.year, vehicle.make, vehicle.model].filter(Boolean).join(' ')} —{' '}
           {vehicle.plate || v.noPlate}
           {vehicle.archivedAt && (
@@ -109,7 +109,7 @@ export function VehiclePage({ id }: { id: string }) {
           ))}
         </div>
         {photos.length === 0 ? (
-          <p className="text-neutral-500">{v.noPhotos}</p>
+          <p className="muted">{v.noPhotos}</p>
         ) : (
           <ul className="grid grid-cols-4 gap-3">
             {photos.map((p) => (
@@ -143,7 +143,7 @@ export function VehiclePage({ id }: { id: string }) {
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">{v.treatments}</h2>
         {treatments.length === 0 ? (
-          <p className="text-neutral-500">{v.noTreatments}</p>
+          <p className="muted">{v.noTreatments}</p>
         ) : (
           <ul className="space-y-1">
             {treatments.map((tr) => (
@@ -222,7 +222,7 @@ export function VehiclePage({ id }: { id: string }) {
         </form>
       </section>
 
-      <p className="text-sm text-neutral-500">{v.history}</p>
+      <p className="text-sm muted">{v.history}</p>
     </div>
   )
 }

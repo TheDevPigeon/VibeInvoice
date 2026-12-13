@@ -40,7 +40,7 @@ function PaymentsPage() {
   const chosen = open.find((d) => d.id === documentId)
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{p.title}</h1>
+      <h1>{p.title}</h1>
       {error && <p role="alert">{error}</p>}
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">{p.record}</h2>
@@ -69,7 +69,7 @@ function PaymentsPage() {
         {!rows ? (
           <p>{t.common.loading}</p>
         ) : rows.length === 0 ? (
-          <p className="text-neutral-500">{p.empty}</p>
+          <p className="muted">{p.empty}</p>
         ) : (
           <PaymentsTable rows={rows} />
         )}

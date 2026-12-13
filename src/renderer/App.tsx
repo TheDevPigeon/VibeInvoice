@@ -11,6 +11,7 @@ import { documentsRoute } from '../modules/invoicing/ui'
 import { paymentsRoute } from '../modules/payments/ui'
 import { servicesRoute } from '../modules/services/ui'
 import { invoke } from './api'
+import { Icon } from './icons'
 import { SettingsPage } from './pages/Settings'
 import { SearchDialog } from './SearchDialog'
 import { SyncBanner } from './SyncBanner'
@@ -91,47 +92,65 @@ export function App() {
           ? t.backup.stale
           : null
 
+  const isMac = navigator.userAgent.includes('Mac')
   return (
-    <div className="flex h-screen">
-      <nav
-        aria-label="Menu principal"
-        className="w-56 shrink-0 border-r border-neutral-200 p-3 dark:border-neutral-700"
-      >
-        <p className="mb-4 font-semibold">{t.app.name}</p>
+    <div className="flex h-screen gap-4 p-4">
+      <nav aria-label="Menu principal" className="glass-bar flex w-[17rem] shrink-0 flex-col gap-4 p-3">
+        <div className="flex items-center gap-2.5 px-2 pt-1">
+          <span
+            aria-hidden="true"
+            className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-sky-400 to-indigo-600 font-bold text-white shadow-md shadow-indigo-500/30"
+          >
+            C
+          </span>
+          <span className="leading-tight font-semibold">{t.app.name}</span>
+        </div>
+        <button
+          className="justify-between rounded-xl font-normal"
+          data-tip={t.nav.searchTip}
+          data-tip-side="right"
+          onClick={() => search.current?.showModal()}
+        >
+          <span className="flex items-center gap-2 muted">
+            <Icon name="search" className="size-4" />
+            {t.nav.search}
+          </span>
+          <kbd className="text-xs muted">{isMac ? '⌘K' : 'Ctrl+K'}</kbd>
+        </button>
         <ul className="space-y-1">
           {menu.map((item) => (
-            <li key={item.path}>
+            <li key={item.path} data-tip={t.nav.tips[item.path]} data-tip-side="right">
               <a
                 href={`#/${item.path}`}
                 aria-current={path?.split('/')[0] === item.path ? 'page' : undefined}
-                className="block rounded px-2 py-1 hover:bg-neutral-100 aria-[current=page]:bg-neutral-200 dark:hover:bg-neutral-800 dark:aria-[current=page]:bg-neutral-700"
+                className="flex items-center gap-3 rounded-xl px-3 py-2 text-[15px] whitespace-nowrap no-underline transition hover:bg-white/40 aria-[current=page]:bg-white/75 aria-[current=page]:font-semibold aria-[current=page]:text-blue-700 aria-[current=page]:shadow-sm dark:hover:bg-white/10 dark:aria-[current=page]:bg-white/15 dark:aria-[current=page]:text-white"
               >
+                <Icon name={item.path} />
                 {item.label}
               </a>
             </li>
           ))}
         </ul>
       </nav>
-      <main className="flex-1 overflow-auto p-6">
-        {warning && (
-          <p
-            role="alert"
-            className="mb-4 rounded border border-amber-400 bg-amber-50 p-3 text-amber-900 dark:bg-amber-950 dark:text-amber-100"
-          >
-            {warning}
-          </p>
-        )}
-        {sync && <SyncBanner view={sync} onChange={setSync} />}
-        {path === 'settings' ? (
-          <SettingsPage
-            onChange={() => {
-              invoke('backup.status').then(setBackup, console.error)
-              void refreshSync()
-            }}
-          />
-        ) : (
-          moduleRoutes.map((route) => route(path ?? '')).find(Boolean)
-        )}
+      <main className="glass min-w-0 flex-1 overflow-auto p-8">
+        <div className="mx-auto max-w-6xl space-y-4">
+          {warning && (
+            <p role="alert" className="notice">
+              {warning}
+            </p>
+          )}
+          {sync && <SyncBanner view={sync} onChange={setSync} />}
+          {path === 'settings' ? (
+            <SettingsPage
+              onChange={() => {
+                invoke('backup.status').then(setBackup, console.error)
+                void refreshSync()
+              }}
+            />
+          ) : (
+            moduleRoutes.map((route) => route(path ?? '')).find(Boolean)
+          )}
+        </div>
       </main>
       <SearchDialog ref={search} />
     </div>

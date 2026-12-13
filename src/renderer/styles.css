@@ -2,16 +2,331 @@
 /* Module screens live outside the renderer folder: scan them too. */
 @source '../modules';
 
+/*
+ * Liquid glass theme. Surfaces are translucent: the wallpaper shows through, blurred, and bent at the edges by the
+ * SVG lens filters declared in index.html (#lg-sheet, #lg-bar, #lg-pop). Light and dark follow the system.
+ */
+:root {
+  color-scheme: light dark;
+  --ink: #0f172a;
+  --ink-soft: #475569;
+  --accent: #2563eb;
+  --glass-tint: rgb(255 255 255 / 0.5);
+  --glass-tint-2: rgb(255 255 255 / 0.22);
+  --glass-rim: rgb(255 255 255 / 0.75);
+  --glass-shadow: 0 18px 50px rgb(15 23 42 / 0.14), 0 2px 6px rgb(15 23 42 / 0.06);
+  --control: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  --control-hover: linear-gradient(180deg, #fff, rgb(255 255 255 / 0.75));
+  --control-rim: rgb(15 23 42 / 0.1);
+  --field: rgb(255 255 255 / 0.7);
+  --line: rgb(15 23 42 / 0.08);
+  --wallpaper:
+    radial-gradient(38rem 30rem at 8% 12%, rgb(99 102 241 / 0.55), transparent 70%),
+    radial-gradient(34rem 28rem at 92% 8%, rgb(56 189 248 / 0.55), transparent 70%),
+    radial-gradient(40rem 32rem at 78% 92%, rgb(244 114 182 / 0.42), transparent 70%),
+    radial-gradient(30rem 26rem at 22% 88%, rgb(52 211 153 / 0.4), transparent 70%), #eaf0f8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #f1f5f9;
+    --ink-soft: #a3b1c6;
+    --accent: #60a5fa;
+    --glass-tint: rgb(30 41 59 / 0.55);
+    --glass-tint-2: rgb(15 23 42 / 0.35);
+    --glass-rim: rgb(255 255 255 / 0.16);
+    --glass-shadow: 0 18px 50px rgb(0 0 0 / 0.45), 0 2px 6px rgb(0 0 0 / 0.3);
+    --control: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.07));
+    --control-hover: linear-gradient(180deg, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.12));
+    --control-rim: rgb(255 255 255 / 0.14);
+    --field: rgb(15 23 42 / 0.45);
+    --line: rgb(255 255 255 / 0.09);
+    --wallpaper:
+      radial-gradient(38rem 30rem at 8% 12%, rgb(79 70 229 / 0.5), transparent 70%),
+      radial-gradient(34rem 28rem at 92% 8%, rgb(14 165 233 / 0.4), transparent 70%),
+      radial-gradient(40rem 32rem at 78% 92%, rgb(219 39 119 / 0.32), transparent 70%),
+      radial-gradient(30rem 26rem at 22% 88%, rgb(16 185 129 / 0.28), transparent 70%), #0b1020;
+  }
+}
+
 @layer base {
-  input,
+  html,
+  body {
+    height: 100%;
+  }
+  body {
+    background: var(--wallpaper);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family:
+      -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI', system-ui,
+      sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1 {
+    @apply text-[1.75rem] leading-tight font-semibold tracking-tight;
+  }
+  h2 {
+    @apply text-lg font-semibold tracking-tight;
+  }
+  a {
+    @apply decoration-1 underline-offset-2;
+  }
+  label {
+    @apply text-sm font-medium;
+    color: var(--ink-soft);
+  }
+  label > input,
+  label > select,
+  label > textarea {
+    color: var(--ink);
+    font-weight: 400;
+  }
+  input:not([type='checkbox'], [type='radio'], [type='range']),
   select,
   textarea {
-    @apply rounded border border-neutral-300 bg-transparent px-2 py-1 dark:border-neutral-600;
+    @apply rounded-xl px-3 py-1.5 text-[15px] transition;
+    color: var(--ink);
+    background: var(--field);
+    border: 1px solid var(--control-rim);
+    box-shadow: inset 0 1px 2px rgb(15 23 42 / 0.06);
   }
-  button {
-    @apply cursor-pointer rounded border border-neutral-300 px-3 py-1 hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-600 dark:hover:bg-neutral-800;
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
+    outline: none;
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    @apply size-4 align-middle;
+    accent-color: var(--accent);
+  }
+  table {
+    @apply border-separate border-spacing-0;
+  }
+  th {
+    @apply py-2 pr-4 text-xs font-semibold tracking-wider uppercase;
+    color: var(--ink-soft);
+    border-bottom: 1px solid var(--line);
+  }
+  td {
+    @apply py-2 pr-4;
+    border-bottom: 1px solid var(--line);
+  }
+  tbody tr:hover > td {
+    background: color-mix(in srgb, var(--accent) 5%, transparent);
+  }
+  caption {
+    @apply pb-2;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-blue-600;
+    @apply outline-2 outline-offset-2;
+    outline-color: var(--accent);
+  }
+  dialog {
+    color: var(--ink);
+  }
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(100 116 139 / 0.35);
+    background-clip: padding-box;
+    border: 3px solid transparent;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(100 116 139 / 0.55);
+  }
+  dialog::backdrop {
+    background: rgb(15 23 42 / 0.25);
+    backdrop-filter: blur(3px);
+  }
+}
+
+@layer components {
+  /* Buttons: a glass pill. `.primary` is the main action of a screen, `.danger` an irreversible one. */
+  button,
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium whitespace-nowrap no-underline transition select-none;
+    color: var(--ink);
+    background: var(--control);
+    border: 1px solid var(--control-rim);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.7),
+      0 1px 2px rgb(15 23 42 / 0.08),
+      0 4px 14px rgb(15 23 42 / 0.06);
+  }
+  button:hover:not(:disabled),
+  .btn:hover {
+    background: var(--control-hover);
+    transform: translateY(-1px);
+  }
+  button:active:not(:disabled),
+  .btn:active {
+    transform: scale(0.97);
+  }
+  button:disabled {
+    @apply cursor-not-allowed opacity-45;
+  }
+  /* A form's submit button is its main action. */
+  .primary,
+  button[type='submit'] {
+    color: #fff;
+    background: linear-gradient(180deg, #4f8ff7, #2563eb);
+    border-color: rgb(29 78 216 / 0.6);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.45),
+      0 6px 18px rgb(37 99 235 / 0.35);
+  }
+  .primary:hover:not(:disabled),
+  button[type='submit']:hover:not(:disabled) {
+    background: linear-gradient(180deg, #639cf8, #2f6ef0);
+  }
+  .danger {
+    color: #dc2626;
+  }
+
+  /* Glass surfaces. Tint keeps text readable; the SVG filter bends the wallpaper at the edges. */
+  .glass,
+  .glass-bar,
+  .glass-pop {
+    background: linear-gradient(140deg, var(--glass-tint), var(--glass-tint-2));
+    border: 1px solid var(--glass-rim);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.55),
+      inset 0 -1px 1px rgb(255 255 255 / 0.12),
+      var(--glass-shadow);
+  }
+  .glass {
+    @apply rounded-[28px];
+    backdrop-filter: url(#lg-sheet) blur(28px) saturate(180%);
+  }
+  .glass-bar {
+    @apply rounded-[24px];
+    backdrop-filter: url(#lg-bar) blur(14px) saturate(190%);
+  }
+  .glass-pop {
+    @apply rounded-[22px];
+    backdrop-filter: url(#lg-pop) blur(22px) saturate(190%);
+  }
+  /* A light card inside a glass surface (no second backdrop filter: it would only blur the surface itself). */
+  .card {
+    @apply rounded-2xl p-5;
+    background: color-mix(in srgb, var(--glass-tint) 70%, transparent);
+    border: 1px solid var(--line);
+  }
+  .muted {
+    color: var(--ink-soft);
+  }
+  /* The invoice sheet (draft editor, finalized view): always white paper, like the PDF, even in dark mode. */
+  .paper {
+    --ink: #0f172a;
+    --ink-soft: #64748b;
+    --accent: #2563eb;
+    --field: #f8fafc;
+    --control: linear-gradient(180deg, #fff, #f1f5f9);
+    --control-hover: #fff;
+    --control-rim: rgb(15 23 42 / 0.12);
+    --line: #e2e8f0;
+    color-scheme: light;
+    @apply mx-auto w-full max-w-[880px] rounded-2xl bg-white;
+    color: var(--ink);
+    box-shadow:
+      0 24px 60px rgb(15 23 42 / 0.2),
+      0 2px 6px rgb(15 23 42 / 0.08);
+  }
+  .paper th {
+    @apply px-3 py-2.5 text-[11px] tracking-[0.14em];
+    color: #1e3a8a;
+    background: #eef3fe;
+    border: 0;
+  }
+  .paper th:first-child {
+    @apply rounded-l-lg;
+  }
+  .paper th:last-child {
+    @apply rounded-r-lg;
+  }
+  .paper td {
+    @apply px-3;
+  }
+  /* FullCalendar (classic theme) wears the glass palette through its own variables. */
+  .calendar {
+    --fc-classic-button: var(--field);
+    --fc-classic-button-border: var(--control-rim);
+    --fc-classic-button-strong: color-mix(in srgb, var(--accent) 22%, var(--field));
+    --fc-classic-button-strong-border: color-mix(in srgb, var(--accent) 45%, transparent);
+    --fc-classic-button-foreground: var(--ink);
+    --fc-classic-button-outline: color-mix(in srgb, var(--accent) 35%, transparent);
+    --fc-classic-primary: var(--accent);
+    --fc-classic-background: color-mix(in srgb, var(--glass-tint) 70%, transparent);
+    --fc-classic-foreground: var(--ink);
+    --fc-classic-muted-foreground: var(--ink-soft);
+    --fc-classic-border: var(--line);
+    --fc-classic-strong-border: var(--control-rim);
+    --fc-classic-today: color-mix(in srgb, var(--accent) 8%, transparent);
+  }
+  .lbl {
+    @apply text-[11px] font-bold tracking-[0.16em] uppercase;
+    color: var(--accent);
+  }
+  .notice {
+    @apply rounded-2xl px-4 py-3 text-sm;
+    color: #78350f;
+    background: linear-gradient(140deg, rgb(254 243 199 / 0.85), rgb(253 230 138 / 0.55));
+    border: 1px solid rgb(245 158 11 / 0.35);
+    backdrop-filter: url(#lg-pop) blur(16px) saturate(180%);
+  }
+  @media (prefers-color-scheme: dark) {
+    .notice {
+      color: #fde68a;
+      background: linear-gradient(140deg, rgb(120 53 15 / 0.6), rgb(69 26 3 / 0.45));
+    }
+  }
+
+  /* Hover help: `data-tip` on any element (on the label for a field). Shown after a short pause, also on keyboard focus. */
+  [data-tip] {
+    position: relative;
+  }
+  [data-tip]::after {
+    content: attr(data-tip);
+    /* display: none (not just invisible) so a hidden tip never widens the page. */
+    @apply pointer-events-none absolute top-[calc(100%+8px)] left-1/2 z-50 hidden w-max max-w-72 -translate-x-1/2 rounded-xl px-3 py-2 text-left text-xs leading-snug font-normal tracking-normal whitespace-normal normal-case;
+    color: #f8fafc;
+    background: rgb(15 23 42 / 0.86);
+    box-shadow: 0 10px 30px rgb(15 23 42 / 0.3);
+    backdrop-filter: blur(12px);
+  }
+  [data-tip-side='right']::after {
+    @apply top-1/2 left-[calc(100%+12px)] translate-x-0 -translate-y-1/2;
+  }
+  [data-tip]:hover::after,
+  [data-tip]:focus-visible::after {
+    @apply block;
+    animation: tip-in 0.15s 0.35s both;
+  }
+  @keyframes tip-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+/* Accessibility: the system setting "reduce transparency" gets plain, opaque surfaces. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-bar,
+  .glass-pop,
+  .notice {
+    backdrop-filter: none;
+    background: Canvas;
   }
 }

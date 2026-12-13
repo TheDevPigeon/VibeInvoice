@@ -37,6 +37,6 @@ test('dashboard is the start page; opens an item; exports CSV files with accents
     .getByRole('link')
     .first()
     .click()
-  await expect(page.getByRole('heading', { name: /\(Brouillon\)/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /\sBrouillon$/ })).toBeVisible()
   await app.close()
 })

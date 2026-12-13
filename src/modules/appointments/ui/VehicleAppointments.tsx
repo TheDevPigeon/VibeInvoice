@@ -26,11 +26,11 @@ export function VehicleAppointments({ vehicleId, customerId }: { vehicleId: stri
         </a>
       </div>
       {error && <p role="alert">{error}</p>}
-      {rows?.length === 0 && <p className="text-neutral-500">{a.noHistory}</p>}
+      {rows?.length === 0 && <p className="muted">{a.noHistory}</p>}
       {rows && rows.length > 0 && (
         <table className="w-full text-left">
           <thead>
-            <tr className="border-b border-neutral-200 dark:border-neutral-700">
+            <tr>
               <th className="py-1">{a.date}</th>
               <th>{a.services}</th>
               <th>{a.status}</th>
@@ -38,7 +38,7 @@ export function VehicleAppointments({ vehicleId, customerId }: { vehicleId: stri
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id} className="border-b border-neutral-100 dark:border-neutral-800">
+              <tr key={r.id}>
                 <td className="py-1">
                   <a className="underline" href={`#/appointments/${r.id}`}>
                     {formatDayTime(r.startsAt)}

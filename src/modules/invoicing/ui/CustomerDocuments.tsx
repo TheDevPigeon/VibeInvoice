@@ -41,11 +41,7 @@ export function CustomerDocuments({ customerId }: { customerId: string }) {
         <strong>{formatCents(balance)}</strong>
       </p>
       {rows &&
-        (rows.length === 0 ? (
-          <p className="text-neutral-500">{d.noDocuments}</p>
-        ) : (
-          <DocumentsTable rows={rows} />
-        ))}
+        (rows.length === 0 ? <p className="muted">{d.noDocuments}</p> : <DocumentsTable rows={rows} />)}
     </section>
   )
 }

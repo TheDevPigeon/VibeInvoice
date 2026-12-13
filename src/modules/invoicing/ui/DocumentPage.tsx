@@ -4,12 +4,13 @@ import { invoke } from '../../../renderer/api'
 import { useAction } from '../../../renderer/useAction'
 import { formatDay } from '../../../shared/dates'
 import { formatCents } from '../../../shared/money'
-import { percentToInput, type TaxRates } from '../../../shared/tax'
+import type { TaxRates } from '../../../shared/tax'
 import { customerLabel } from '../../customers/contract'
 import type { Document, DocumentInput, Kind } from '../contract'
 import { DocumentPayments } from '../../payments/ui/DocumentPayments'
-import { Editor, Totals } from './Editor'
-import { button, statusLabel } from './labels'
+import { documentHtml } from '../pdf'
+import { Editor } from './Editor'
+import { button, StatusBadge } from './labels'
 
 const d = t.documents
 
@@ -39,7 +40,7 @@ export function NewDocumentPage({ kind, customerId }: { kind: Kind; customerId: 
       <a href="#/documents" className="underline">
         {d.back}
       </a>
-      <h1 className="text-2xl font-semibold">{kind === 'quote' ? d.newQuote : d.newInvoice}</h1>
+      <h1>{kind === 'quote' ? d.newQuote : d.newInvoice}</h1>
       {message && <p role="status">{message}</p>}
       {rates !== undefined && (
         <Editor
@@ -72,19 +73,16 @@ export function DocumentPage({ id }: { id: string }) {
       <a href="#/documents" className="underline">
         {d.back}
       </a>
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="flex flex-wrap items-center gap-3">
           {title}
-          <span
-            className={`ml-3 text-base ${doc.overdue ? 'text-red-700 dark:text-red-400' : 'text-neutral-500'}`}
-          >
-            ({statusLabel(doc)}
-            {doc.archivedAt && ` · ${t.services.archived}`})
-          </span>
+          <StatusBadge doc={doc} />
+          {doc.archivedAt && <span className="muted text-base font-normal">{t.services.archived}</span>}
         </h1>
         {doc.status === 'draft' && (
           <button
             disabled={busy}
+            data-tip={doc.archivedAt ? undefined : d.tips.archive}
             onClick={() =>
               run(async () => setDoc(await invoke('documents.archive', { id, archived: !doc.archivedAt })))
             }
@@ -145,90 +143,41 @@ function Final(props: {
   const email = b?.customer.email
   const company = b?.company.name ?? ''
 
+  const logo = b?.company.logo
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-8">
-        <div>
-          <p className="text-neutral-500">{d.customer}</p>
-          <p>
-            <a className="underline" href={`#/customers/${doc.customerId}`}>
-              {b ? customerLabel(b.customer) : doc.customerName}
-            </a>
-          </p>
-        </div>
-        {b?.vehicle && (
-          <div>
-            <p className="text-neutral-500">{d.vehicle}</p>
-            <p>
-              {b.vehicle.label} {b.vehicle.plate && `— ${b.vehicle.plate}`}
-            </p>
-          </div>
-        )}
-        {doc.issuedOn && (
-          <div>
-            <p className="text-neutral-500">{d.issuedOn}</p>
-            <p>{formatDay(doc.issuedOn)}</p>
-          </div>
-        )}
-        {doc.dueOn && (
-          <div>
-            <p className="text-neutral-500">{d.dueOn}</p>
-            <p>{formatDay(doc.dueOn)}</p>
-          </div>
-        )}
-      </div>
+      <iframe
+        title={d.preview}
+        sandbox="allow-same-origin"
+        srcDoc={documentHtml(doc, logo ? `cea-file://attachments/${logo}` : null)}
+        className="paper block h-[600px] overflow-hidden border-0"
+        onLoad={(e) => {
+          // Fit the frame to its page (the body's height: the root's is at least the frame's own).
+          const f = e.currentTarget
+          const h = f.contentDocument?.body.scrollHeight
+          if (h) f.style.height = `${h + 48}px`
+        }}
+      />
+      <p className="muted mx-auto max-w-[880px] text-sm">
+        {d.customer} :{' '}
+        <a className="underline" href={`#/customers/${doc.customerId}`}>
+          {b ? customerLabel(b.customer) : doc.customerName}
+        </a>
+        {!tax && <> · {d.noTax}</>}
+      </p>
 
-      <table className="w-full text-left">
-        <thead>
-          <tr className="border-b border-neutral-200 dark:border-neutral-700">
-            <th>{d.description}</th>
-            <th className="text-right">{d.quantity}</th>
-            <th className="text-right">{d.unitPrice}</th>
-            <th className="text-right">{d.discount}</th>
-            <th className="text-right">{d.lineTotal}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {doc.lines.map((l, i) => (
-            <tr key={i} className="border-b border-neutral-100 dark:border-neutral-800">
-              <td className="py-1">
-                {l.description}
-                {tax && !l.taxable && <span className="text-neutral-500"> ({t.pdf.notTaxable})</span>}
-              </td>
-              <td className="text-right">{l.quantity}</td>
-              <td className="text-right">{formatCents(l.unitPriceCents)}</td>
-              <td className="text-right">
-                {l.discountType === 'percent'
-                  ? `${percentToInput(l.discountValue)} %`
-                  : l.discountType === 'amount'
-                    ? formatCents(l.discountValue)
-                    : ''}
-              </td>
-              <td className="text-right">{formatCents(l.lineTotalCents)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <Totals totals={doc} rates={tax && { tps: tax.tps.rate, tvq: tax.tvq.rate }} />
-      {!tax && <p className="text-sm text-neutral-500">{d.noTax}</p>}
-      {doc.kind === 'invoice' && (doc.paidCents > 0 || doc.creditedCents > 0) && (
-        <p>
-          {d.paid} : {formatCents(doc.paidCents)} · {d.credited} : {formatCents(doc.creditedCents)} ·{' '}
-          {d.balance} : {formatCents(doc.balanceCents)}
-        </p>
-      )}
-      {doc.notes && <p className="whitespace-pre-wrap">{doc.notes}</p>}
-
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="mx-auto flex max-w-[880px] flex-wrap items-center justify-end gap-2">
         <button
           disabled={busy}
+          data-tip={d.tips.pdf}
           onClick={() => run(async () => (await invoke('documents.pdf', { id: doc.id })) && undefined)}
         >
           {d.pdf}
         </button>
         <button
           disabled={busy || !email}
-          title={email ? d.sendHint : d.noEmail}
+          className="primary"
+          data-tip={email ? d.sendHint : d.noEmail}
           onClick={() => run(async () => (await invoke('documents.send', { id: doc.id })) && undefined)}
         >
           {d.send}
@@ -237,6 +186,7 @@ function Final(props: {
           <>
             <button
               disabled={busy}
+              data-tip={d.tips.accept}
               onClick={() =>
                 run(async () =>
                   onChange(await invoke('documents.quoteStatus', { id: doc.id, status: 'accepted' })),
@@ -247,6 +197,7 @@ function Final(props: {
             </button>
             <button
               disabled={busy}
+              data-tip={d.tips.decline}
               onClick={() =>
                 run(async () =>
                   onChange(await invoke('documents.quoteStatus', { id: doc.id, status: 'declined' })),
@@ -260,7 +211,8 @@ function Final(props: {
         {doc.kind === 'quote' && doc.status === 'accepted' && (
           <button
             disabled={busy}
-            className={button}
+            className={`${button} primary`}
+            data-tip={d.tips.convert}
             onClick={() =>
               run(async () => {
                 const invoice = await invoke('documents.convert', {
@@ -277,6 +229,7 @@ function Final(props: {
         {doc.kind === 'invoice' && doc.status !== 'cancelled' && (
           <button
             disabled={busy}
+            data-tip={d.tips.creditNote}
             onClick={() =>
               run(async () => {
                 const note = await invoke('documents.creditNote', {
@@ -291,11 +244,11 @@ function Final(props: {
           </button>
         )}
       </div>
-      {!email && <p className="text-sm text-neutral-500">{d.noEmail}</p>}
+      {!email && <p className="muted mx-auto max-w-[880px] text-right text-sm">{d.noEmail}</p>}
 
       {doc.reminder && b && doc.dueOn && doc.number && (
-        <section className="space-y-2">
-          <h2 className="text-lg font-semibold">
+        <section className="card mx-auto max-w-[880px] space-y-2">
+          <h2>
             {d.reminderTitle} — {d.reminders[doc.reminder]}
           </h2>
           <label className="flex max-w-2xl flex-col gap-1">

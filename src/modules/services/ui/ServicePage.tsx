@@ -41,7 +41,7 @@ export function ServicePage({ id }: { id: string }) {
         {s.back}
       </a>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">
+        <h1>
           {isNew ? s.new : service.name}
           {service.archivedAt && <span className="ml-3 text-base text-amber-700">({s.archived})</span>}
         </h1>

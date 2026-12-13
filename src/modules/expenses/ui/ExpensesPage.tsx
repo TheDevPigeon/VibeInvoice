@@ -24,7 +24,7 @@ export function ExpensesPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{e.title}</h1>
+      <h1>{e.title}</h1>
       {error && <p role="alert">{error}</p>}
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">{e.add}</h2>
@@ -75,11 +75,11 @@ export function ExpensesPage() {
 
           <h2 className="text-lg font-semibold">{e.list}</h2>
           {data.rows.length === 0 ? (
-            <p className="text-neutral-500">{e.empty}</p>
+            <p className="muted">{e.empty}</p>
           ) : (
             <table className="w-full text-left">
               <thead>
-                <tr className="border-b border-neutral-200 dark:border-neutral-700">
+                <tr>
                   <th className="py-1">{e.spentOn}</th>
                   <th>{e.vendor}</th>
                   <th>{e.category}</th>
@@ -90,11 +90,11 @@ export function ExpensesPage() {
               </thead>
               <tbody>
                 {data.rows.map((r) => (
-                  <tr key={r.id} className="border-b border-neutral-100 dark:border-neutral-800">
+                  <tr key={r.id}>
                     <td className="py-1">{formatDay(r.spentOn)}</td>
                     <td>
                       {r.vendor}
-                      {r.note && <span className="text-sm text-neutral-500"> · {r.note}</span>}
+                      {r.note && <span className="text-sm muted"> · {r.note}</span>}
                     </td>
                     <td>{r.categoryName}</td>
                     <td>{t.payments.methods[r.method]}</td>
@@ -267,7 +267,7 @@ function ExpenseForm({ categories, onDone }: { categories: Category[]; onDone: (
           >
             {e.chooseReceipt}
           </button>
-          <span className="text-sm text-neutral-500">{receipt?.originalName ?? e.noReceipt}</span>
+          <span className="text-sm muted">{receipt?.originalName ?? e.noReceipt}</span>
         </div>
       </div>
       <button type="submit" disabled={busy || categories.length === 0}>

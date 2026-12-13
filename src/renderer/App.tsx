@@ -101,7 +101,7 @@ export function App() {
     <div className="flex h-screen gap-4 p-4">
       <nav
         aria-label="Menu principal"
-        className="glass-bar relative z-10 flex w-[17rem] shrink-0 flex-col gap-4 p-3"
+        className="glass-bar relative z-10 flex w-[17rem] shrink-0 flex-col gap-4 p-3 [--gx:1rem] [--gy:1rem]"
       >
         <div className="flex items-center gap-2.5 px-2 pt-1">
           <span
@@ -139,26 +139,29 @@ export function App() {
           ))}
         </ul>
       </nav>
-      <main className="glass min-w-0 flex-1 overflow-auto p-8">
-        <div className="mx-auto max-w-6xl space-y-4">
-          {warning && (
-            <p role="alert" className="notice">
-              {warning}
-            </p>
-          )}
-          {sync && <SyncBanner view={sync} onChange={setSync} />}
-          {path === 'settings' ? (
-            <SettingsPage
-              onChange={() => {
-                invoke('backup.status').then(setBackup, console.error)
-                void refreshSync()
-              }}
-            />
-          ) : path === 'corrections' ? (
-            <CorrectionsPage onChange={() => invoke('backup.status').then(setBackup, console.error)} />
-          ) : (
-            moduleRoutes.map((route) => route(path ?? '')).find(Boolean)
-          )}
+      {/* The scroller is inside: the glass layer of <main> must not scroll with the page. */}
+      <main className="glass min-w-0 flex-1 overflow-hidden [--gx:19rem] [--gy:1rem]">
+        <div className="h-full overflow-auto p-8">
+          <div className="mx-auto max-w-6xl space-y-4">
+            {warning && (
+              <p role="alert" className="notice">
+                {warning}
+              </p>
+            )}
+            {sync && <SyncBanner view={sync} onChange={setSync} />}
+            {path === 'settings' ? (
+              <SettingsPage
+                onChange={() => {
+                  invoke('backup.status').then(setBackup, console.error)
+                  void refreshSync()
+                }}
+              />
+            ) : path === 'corrections' ? (
+              <CorrectionsPage onChange={() => invoke('backup.status').then(setBackup, console.error)} />
+            ) : (
+              moduleRoutes.map((route) => route(path ?? '')).find(Boolean)
+            )}
+          </div>
         </div>
       </main>
       <SearchDialog ref={search} />

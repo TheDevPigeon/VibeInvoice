@@ -11,8 +11,9 @@
   <body>
     <!--
       Liquid glass: each filter bends what is behind a glass surface near its edges, like a lens (Apple style).
-      Map = red channel for x, green for y: 50 % (neutral) in the middle, 0 % → 100 % across the edge band.
-      Used by backdrop-filter in styles.css (Chromium only, which is what Electron runs).
+      Map = red channel for x, green for y: 50 % (neutral) in the middle, 100 % → 0 % across the edge band (edges
+      sample inward, never outside the surface). Applied with `filter` to each surface's copy of the wallpaper
+      (styles.css), drawn once: never recomputed while scrolling.
     -->
     <svg width="0" height="0" aria-hidden="true" style="position: absolute">
       <filter
@@ -25,7 +26,7 @@
         color-interpolation-filters="sRGB"
       >
         <feImage
-          href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27100%27%20height%3D%27100%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3ClinearGradient%20id%3D%27g%27%20x2%3D%271%27%20y2%3D%270%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23000000%27/%3E%3Cstop%20offset%3D%270.03%27%20stop-color%3D%27%23800000%27/%3E%3Cstop%20offset%3D%270.97%27%20stop-color%3D%27%23800000%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23ff0000%27/%3E%3C/linearGradient%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20fill%3D%27url%28%23g%29%27/%3E%3C/svg%3E"
+          href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27100%27%20height%3D%27100%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3ClinearGradient%20id%3D%27g%27%20x2%3D%271%27%20y2%3D%270%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23ff0000%27/%3E%3Cstop%20offset%3D%270.03%27%20stop-color%3D%27%23800000%27/%3E%3Cstop%20offset%3D%270.97%27%20stop-color%3D%27%23800000%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23000000%27/%3E%3C/linearGradient%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20fill%3D%27url%28%23g%29%27/%3E%3C/svg%3E"
           x="0"
           y="0"
           width="1"
@@ -34,7 +35,7 @@
           result="mx"
         />
         <feImage
-          href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27100%27%20height%3D%27100%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3ClinearGradient%20id%3D%27g%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23000000%27/%3E%3Cstop%20offset%3D%270.04%27%20stop-color%3D%27%23008000%27/%3E%3Cstop%20offset%3D%270.96%27%20stop-color%3D%27%23008000%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2300ff00%27/%3E%3C/linearGradient%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20fill%3D%27url%28%23g%29%27/%3E%3C/svg%3E"
+          href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27100%27%20height%3D%27100%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3ClinearGradient%20id%3D%27g%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2300ff00%27/%3E%3Cstop%20offset%3D%270.04%27%20stop-color%3D%27%23008000%27/%3E%3Cstop%20offset%3D%270.96%27%20stop-color%3D%27%23008000%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23000000%27/%3E%3C/linearGradient%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20fill%3D%27url%28%23g%29%27/%3E%3C/svg%3E"
           x="0"
           y="0"
           width="1"
@@ -61,7 +62,7 @@
         color-interpolation-filters="sRGB"
       >
         <feImage
-          href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27100%27%20height%3D%27100%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3ClinearGradient%20id%3D%27g%27%20x2%3D%271%27%20y2%3D%270%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23000000%27/%3E%3Cstop%20offset%3D%270.14%27%20stop-color%3D%27%23800000%27/%3E%3Cstop%20offset%3D%270.86%27%20stop-color%3D%27%23800000%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23ff0000%27/%3E%3C/linearGradient%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20fill%3D%27url%28%23g%29%27/%3E%3C/svg%3E"
+          href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27100%27%20height%3D%27100%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3ClinearGradient%20id%3D%27g%27%20x2%3D%271%27%20y2%3D%270%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23ff0000%27/%3E%3Cstop%20offset%3D%270.14%27%20stop-color%3D%27%23800000%27/%3E%3Cstop%20offset%3D%270.86%27%20stop-color%3D%27%23800000%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23000000%27/%3E%3C/linearGradient%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20fill%3D%27url%28%23g%29%27/%3E%3C/svg%3E"
           x="0"
           y="0"
           width="1"
@@ -70,7 +71,7 @@
           result="mx"
         />
         <feImage
-          href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27100%27%20height%3D%27100%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3ClinearGradient%20id%3D%27g%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23000000%27/%3E%3Cstop%20offset%3D%270.03%27%20stop-color%3D%27%23008000%27/%3E%3Cstop%20offset%3D%270.97%27%20stop-color%3D%27%23008000%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2300ff00%27/%3E%3C/linearGradient%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20fill%3D%27url%28%23g%29%27/%3E%3C/svg%3E"
+          href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27100%27%20height%3D%27100%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3ClinearGradient%20id%3D%27g%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2300ff00%27/%3E%3Cstop%20offset%3D%270.03%27%20stop-color%3D%27%23008000%27/%3E%3Cstop%20offset%3D%270.97%27%20stop-color%3D%27%23008000%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23000000%27/%3E%3C/linearGradient%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20fill%3D%27url%28%23g%29%27/%3E%3C/svg%3E"
           x="0"
           y="0"
           width="1"
@@ -97,7 +98,7 @@
         color-interpolation-filters="sRGB"
       >
         <feImage
-          href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27100%27%20height%3D%27100%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3ClinearGradient%20id%3D%27g%27%20x2%3D%271%27%20y2%3D%270%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23000000%27/%3E%3Cstop%20offset%3D%270.1%27%20stop-color%3D%27%23800000%27/%3E%3Cstop%20offset%3D%270.9%27%20stop-color%3D%27%23800000%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23ff0000%27/%3E%3C/linearGradient%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20fill%3D%27url%28%23g%29%27/%3E%3C/svg%3E"
+          href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27100%27%20height%3D%27100%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3ClinearGradient%20id%3D%27g%27%20x2%3D%271%27%20y2%3D%270%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23ff0000%27/%3E%3Cstop%20offset%3D%270.1%27%20stop-color%3D%27%23800000%27/%3E%3Cstop%20offset%3D%270.9%27%20stop-color%3D%27%23800000%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23000000%27/%3E%3C/linearGradient%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20fill%3D%27url%28%23g%29%27/%3E%3C/svg%3E"
           x="0"
           y="0"
           width="1"
@@ -106,7 +107,7 @@
           result="mx"
         />
         <feImage
-          href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27100%27%20height%3D%27100%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3ClinearGradient%20id%3D%27g%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23000000%27/%3E%3Cstop%20offset%3D%270.16%27%20stop-color%3D%27%23008000%27/%3E%3Cstop%20offset%3D%270.84%27%20stop-color%3D%27%23008000%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2300ff00%27/%3E%3C/linearGradient%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20fill%3D%27url%28%23g%29%27/%3E%3C/svg%3E"
+          href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27100%27%20height%3D%27100%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3ClinearGradient%20id%3D%27g%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2300ff00%27/%3E%3Cstop%20offset%3D%270.16%27%20stop-color%3D%27%23008000%27/%3E%3Cstop%20offset%3D%270.84%27%20stop-color%3D%27%23008000%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23000000%27/%3E%3C/linearGradient%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20fill%3D%27url%28%23g%29%27/%3E%3C/svg%3E"
           x="0"
           y="0"
           width="1"

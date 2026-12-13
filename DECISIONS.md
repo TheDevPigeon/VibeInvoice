@@ -147,7 +147,7 @@ Chaque choix important, avec sa raison. Format : date — décision — raison.
 
 ## Refonte de l'interface et modèle de facture
 
-102. **Thème « liquid glass »** sans dépendance : surfaces translucides (`backdrop-filter: blur() saturate()`) et réfraction des bords par des filtres SVG déclarés dans `index.html` (`feImage` + `feDisplacementMap`, une carte de déplacement par type de surface : feuille, barre latérale, fenêtre). Chromium (Electron) accepte `url(#filtre)` dans `backdrop-filter`. Clair et sombre suivent le système ; « Réduire la transparence » donne des surfaces opaques.
+102. **Thème « liquid glass »** sans dépendance : surfaces translucides (`backdrop-filter: blur() saturate()`) et réfraction des bords par des filtres SVG déclarés dans `index.html` (`feImage` + `feDisplacementMap`, une carte de déplacement par type de surface : feuille, barre latérale, fenêtre). Chromium (Electron) accepte `url(#filtre)` dans `backdrop-filter`. Clair et sombre suivent le système ; « Réduire la transparence » donne des surfaces opaques. *Remplacée par 115 pour le flou en direct.*
 103. **Police du système** (SF Pro sur Mac, Segoe UI sur Windows) : nette, aucune police à embarquer ni à télécharger.
 104. **Infobulles** : attribut `data-tip` + CSS (`::after`), après une courte pause et au clavier. Aucun composant JS. Textes dans `fr.ts` (`documents.tips`, `tips`, `nav.tips`).
 105. **Bouton principal en bleu** (`.primary`, et tout bouton d'envoi de formulaire) ; action irréversible en rouge (`.danger`).
@@ -163,3 +163,4 @@ Chaque choix important, avec sa raison. Format : date — décision — raison.
 112. **Paiement annulé** : le montant payé de la facture est recalculé (statut Envoyée / Partiellement payée / Payée) ; annuler un remboursement remet l’argent sur la facture. Un paiement déjà remboursé s’annule seulement après son remboursement. Un acompte annulé avant la finalisation n’est jamais compté.
 113. **Facture envoyée** : toujours immuable ; la page Corrections crée la note de crédit en brouillon (même mécanisme que sur la facture). Rien ne change dans les chiffres avant sa finalisation.
 114. **Pas de bouton « Annuler » dans les listes** : les corrections vivent seulement dans leur page, pour éviter un clic par erreur.
+115. **Verre rapide** : plus de `backdrop-filter` (flou et réfraction de l'arrière-plan recalculés à chaque image, sur le processeur : l'application ramait). Derrière une surface, il n'y a que le fond d'écran fixe ; chaque surface peint donc sa propre portion du fond, déformée une seule fois par sa lentille SVG, sur un calque à part. Même rendu, rien n'est recalculé au défilement ni au survol. Le contenu de la fenêtre principale défile à l'intérieur de la surface.

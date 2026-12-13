@@ -29,7 +29,7 @@ export const SearchDialog = forwardRef<HTMLDialogElement>(function SearchDialog(
     <dialog
       ref={ref}
       aria-label={t.search.title}
-      className="glass-pop m-auto mt-[15vh] w-[36rem] p-4"
+      className="glass-pop m-auto mt-[15vh] w-[36rem] p-4 [--gx:calc((100vw_-_36rem)/2)] [--gy:15vh]"
       onClose={() => setQ('')}
     >
       <input

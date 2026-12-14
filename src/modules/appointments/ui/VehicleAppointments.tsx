@@ -20,7 +20,7 @@ export function VehicleAppointments({ vehicleId, customerId }: { vehicleId: stri
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">{a.history}</h2>
+        <h2>{a.history}</h2>
         <a className={button} href={`#/appointments/new?customer=${customerId}&vehicle=${vehicleId}`}>
           {a.new}
         </a>

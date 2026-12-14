@@ -41,7 +41,7 @@ export function CustomersPage() {
           type="search"
           className="w-full md:w-96"
           aria-label={c.searchLabel}
-          placeholder={c.searchLabel}
+          placeholder={t.nav.search}
           value={q}
           onChange={(e) => {
             setQ(e.target.value)

@@ -127,7 +127,7 @@ function Deposits({ ap }: { ap: Appointment }) {
   if (!open && rows.length === 0) return null
   return (
     <section className="space-y-3">
-      <h2 className="text-lg font-semibold">{a.deposit}</h2>
+      <h2>{a.deposit}</h2>
       {error && <p role="alert">{error}</p>}
       {rows.length > 0 ? <PaymentsTable rows={rows} /> : <p className="muted">{t.payments.none}</p>}
       {open && (

@@ -119,7 +119,7 @@ export function CustomerPage({ id }: { id: string }) {
       <CustomerDocuments customerId={id} />
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">{c.vehicles}</h2>
+        <h2>{c.vehicles}</h2>
         {vehicles.length === 0 ? (
           <p className="muted">{c.noVehicles}</p>
         ) : (
@@ -135,7 +135,7 @@ export function CustomerPage({ id }: { id: string }) {
             ))}
           </ul>
         )}
-        <h3 className="font-semibold">{c.addVehicle}</h3>
+        <h3 className="font-medium">{c.addVehicle}</h3>
         {firstSize && (
           <VehicleForm
             key={vehicleKey}

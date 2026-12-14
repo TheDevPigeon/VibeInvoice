@@ -115,11 +115,11 @@ export function App() {
         <div className="flex items-center gap-2.5 px-2 pt-1 max-md:hidden">
           <span
             aria-hidden="true"
-            className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-sky-400 to-indigo-600 font-bold text-white shadow-md shadow-indigo-500/30"
+            className="grid size-8 place-items-center rounded-lg bg-[var(--ink)] font-semibold text-white dark:text-neutral-900"
           >
             C
           </span>
-          <span className="leading-tight font-semibold">{t.app.name}</span>
+          <span className="leading-tight font-medium">{t.app.name}</span>
         </div>
         <button
           className="shrink-0 justify-between rounded-xl font-normal"
@@ -131,7 +131,9 @@ export function App() {
             <Icon name="search" className="size-4" />
             <span className="max-md:sr-only">{t.nav.search}</span>
           </span>
-          <kbd className="text-xs muted max-md:hidden">{isMac ? '⌘K' : 'Ctrl+K'}</kbd>
+          <kbd className="rounded-md border border-[var(--line)] px-1.5 font-mono text-xs muted max-md:hidden">
+            {isMac ? '⌘K' : 'Ctrl+K'}
+          </kbd>
         </button>
         <ul className="flex gap-1 overflow-x-auto max-md:[scrollbar-width:none] md:block md:space-y-1">
           {menu.map((item) => (
@@ -139,7 +141,7 @@ export function App() {
               <a
                 href={`#/${item.path}`}
                 aria-current={path?.split('/')[0] === item.path ? 'page' : undefined}
-                className="flex items-center gap-3 rounded-xl px-3 py-2 text-[15px] whitespace-nowrap no-underline transition hover:bg-white/40 aria-[current=page]:bg-white/75 aria-[current=page]:font-semibold aria-[current=page]:text-blue-700 aria-[current=page]:shadow-sm dark:hover:bg-white/10 dark:aria-[current=page]:bg-white/15 dark:aria-[current=page]:text-white"
+                className="flex h-9 items-center gap-2.5 rounded-xl px-3 text-[15px] whitespace-nowrap no-underline transition-colors hover:bg-white/40 aria-[current=page]:bg-white/75 aria-[current=page]:font-medium aria-[current=page]:text-[var(--accent)] aria-[current=page]:ring-1 aria-[current=page]:ring-[var(--line)] dark:hover:bg-white/10 dark:aria-[current=page]:bg-white/15 dark:aria-[current=page]:text-white"
               >
                 <Icon name={item.path} />
                 {item.label}

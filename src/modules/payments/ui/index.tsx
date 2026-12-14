@@ -43,7 +43,7 @@ function PaymentsPage() {
       <h1>{p.title}</h1>
       {error && <p role="alert">{error}</p>}
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">{p.record}</h2>
+        <h2>{p.record}</h2>
         <label className="flex flex-col gap-1">
           {p.document}
           <select value={documentId ?? ''} onChange={(e) => setDocumentId(e.target.value || null)}>
@@ -65,7 +65,7 @@ function PaymentsPage() {
         />
       </section>
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">{p.list}</h2>
+        <h2>{p.list}</h2>
         {!rows ? (
           <p>{t.common.loading}</p>
         ) : rows.length === 0 ? (

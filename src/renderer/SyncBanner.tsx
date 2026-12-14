@@ -72,9 +72,7 @@ export function SyncBanner({ view, onChange }: { view: SyncView; onChange: (v: S
       )}
       {status.kind === 'conflict' && (
         <section role="alert" aria-labelledby="conflict-title" className={alert}>
-          <h2 id="conflict-title" className="text-lg font-semibold">
-            {s.conflictTitle}
-          </h2>
+          <h2 id="conflict-title">{s.conflictTitle}</h2>
           <p className="mb-3">{s.conflictText}</p>
           <table className="w-full text-left">
             <thead>

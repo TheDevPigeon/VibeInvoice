@@ -91,7 +91,7 @@ export function VehiclePage({ id }: { id: string }) {
       <VehicleAppointments vehicleId={id} customerId={customer.id} />
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">{v.photos}</h2>
+        <h2>{v.photos}</h2>
         <div className="flex gap-2">
           {(['before', 'after'] as const).map((label) => (
             <button
@@ -141,7 +141,7 @@ export function VehiclePage({ id }: { id: string }) {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">{v.treatments}</h2>
+        <h2>{v.treatments}</h2>
         {treatments.length === 0 ? (
           <p className="muted">{v.noTreatments}</p>
         ) : (

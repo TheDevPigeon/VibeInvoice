@@ -5,7 +5,11 @@
 /*
  * Liquid glass theme. Surfaces show the wallpaper bent at the edges by the SVG lens filters declared in index.html
  * (#lg-sheet, #lg-bar, #lg-pop). Light and dark follow the system.
+ * The wallpaper is a polished body panel under two inspection lamps: grey, with two bars of light for the glass to bend.
  */
+@theme {
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
 :root {
   color-scheme: light dark;
   --ink: #0f172a;
@@ -21,30 +25,42 @@
   --field: rgb(255 255 255 / 0.7);
   --line: rgb(15 23 42 / 0.08);
   --wallpaper:
-    radial-gradient(38rem 30rem at 8% 12%, rgb(99 102 241 / 0.55), transparent 70%),
-    radial-gradient(34rem 28rem at 92% 8%, rgb(56 189 248 / 0.55), transparent 70%),
-    radial-gradient(40rem 32rem at 78% 92%, rgb(244 114 182 / 0.42), transparent 70%),
-    radial-gradient(30rem 26rem at 22% 88%, rgb(52 211 153 / 0.4), transparent 70%), #eaf0f8;
+    linear-gradient(
+      112deg,
+      transparent 17%,
+      rgb(255 255 255 / 0.95) 21%,
+      transparent 25%,
+      transparent 55%,
+      rgb(255 255 255 / 0.8) 58.5%,
+      transparent 62%
+    ),
+    linear-gradient(180deg, #eef0f3, #d3d8df);
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --ink: #f1f5f9;
     --ink-soft: #a3b1c6;
     --accent: #60a5fa;
-    --glass-tint: rgb(30 41 59 / 0.55);
-    --glass-tint-2: rgb(15 23 42 / 0.35);
+    --glass-tint: rgb(28 29 33 / 0.6);
+    --glass-tint-2: rgb(16 17 20 / 0.4);
     --glass-rim: rgb(255 255 255 / 0.16);
     --glass-shadow: 0 18px 50px rgb(0 0 0 / 0.45), 0 2px 6px rgb(0 0 0 / 0.3);
     --control: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.07));
     --control-hover: linear-gradient(180deg, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.12));
     --control-rim: rgb(255 255 255 / 0.14);
-    --field: rgb(15 23 42 / 0.45);
+    --field: rgb(10 11 13 / 0.45);
     --line: rgb(255 255 255 / 0.09);
     --wallpaper:
-      radial-gradient(38rem 30rem at 8% 12%, rgb(79 70 229 / 0.5), transparent 70%),
-      radial-gradient(34rem 28rem at 92% 8%, rgb(14 165 233 / 0.4), transparent 70%),
-      radial-gradient(40rem 32rem at 78% 92%, rgb(219 39 119 / 0.32), transparent 70%),
-      radial-gradient(30rem 26rem at 22% 88%, rgb(16 185 129 / 0.28), transparent 70%), #0b1020;
+      linear-gradient(
+        112deg,
+        transparent 17%,
+        rgb(255 255 255 / 0.13) 21%,
+        transparent 25%,
+        transparent 55%,
+        rgb(255 255 255 / 0.09) 58.5%,
+        transparent 62%
+      ),
+      linear-gradient(180deg, #16181c, #08090b);
   }
 }
 
@@ -65,10 +81,10 @@
     -webkit-font-smoothing: antialiased;
   }
   h1 {
-    @apply text-[1.75rem] leading-tight font-semibold tracking-tight;
+    @apply text-[1.75rem] leading-tight font-medium;
   }
   h2 {
-    @apply text-lg font-semibold tracking-tight;
+    @apply text-lg font-medium;
   }
   a {
     @apply decoration-1 underline-offset-2;
@@ -86,7 +102,7 @@
   input:not([type='checkbox'], [type='radio'], [type='range']),
   select,
   textarea {
-    @apply rounded-xl px-3 py-1.5 text-[15px] transition;
+    @apply rounded-xl px-3 py-1.5 text-[15px] transition-colors;
     color: var(--ink);
     background: var(--field);
     border: 1px solid var(--control-rim);
@@ -108,7 +124,7 @@
     @apply border-separate border-spacing-0;
   }
   th {
-    @apply py-2 pr-4 text-xs font-semibold tracking-wider uppercase;
+    @apply py-2 pr-4 text-[13px] font-medium;
     color: var(--ink-soft);
     border-bottom: 1px solid var(--line);
   }
@@ -116,8 +132,12 @@
     @apply py-2 pr-4;
     border-bottom: 1px solid var(--line);
   }
+  /* Amounts line up digit under digit (only there: some fonts also widen hyphens in names). */
+  td.text-right {
+    font-variant-numeric: tabular-nums;
+  }
   tbody tr:hover > td {
-    background: color-mix(in srgb, var(--accent) 5%, transparent);
+    background: color-mix(in srgb, var(--ink) 4%, transparent);
   }
   caption {
     @apply pb-2;
@@ -164,22 +184,20 @@
 }
 
 @layer components {
-  /* Buttons: a glass pill. `.primary` is the main action of a screen, `.danger` an irreversible one. */
+  /* Buttons share the fields' radius. `.primary` is the main action of a screen, `.danger` an irreversible one. */
   button,
   .btn {
-    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium whitespace-nowrap no-underline transition select-none;
+    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-4 py-1.5 text-sm font-medium whitespace-nowrap no-underline transition-[color,background-color,border-color,transform] select-none;
     color: var(--ink);
     background: var(--control);
     border: 1px solid var(--control-rim);
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.7),
-      0 1px 2px rgb(15 23 42 / 0.08),
-      0 4px 14px rgb(15 23 42 / 0.06);
+      0 1px 2px rgb(15 23 42 / 0.08);
   }
   button:hover:not(:disabled),
   .btn:hover {
     background: var(--control-hover);
-    transform: translateY(-1px);
   }
   button:active:not(:disabled),
   .btn:active {
@@ -192,15 +210,15 @@
   .primary,
   button[type='submit'] {
     color: #fff;
-    background: linear-gradient(180deg, #4f8ff7, #2563eb);
-    border-color: rgb(29 78 216 / 0.6);
+    background: #2563eb;
+    border-color: #1d4ed8;
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.45),
-      0 6px 18px rgb(37 99 235 / 0.35);
+      inset 0 1px 0 rgb(255 255 255 / 0.2),
+      0 1px 2px rgb(15 23 42 / 0.12);
   }
   .primary:hover:not(:disabled),
   button[type='submit']:hover:not(:disabled) {
-    background: linear-gradient(180deg, #639cf8, #2f6ef0);
+    background: #1d4ed8;
   }
   .danger {
     color: #dc2626;
@@ -295,7 +313,7 @@
       0 2px 6px rgb(15 23 42 / 0.08);
   }
   .paper th {
-    @apply px-3 py-2.5 text-[11px] tracking-[0.14em];
+    @apply px-3 py-2.5 text-[11px] font-semibold tracking-[0.14em] uppercase;
     color: #1e3a8a;
     background: #eef3fe;
     border: 0;
@@ -332,13 +350,13 @@
   .notice {
     @apply rounded-2xl px-4 py-3 text-sm;
     color: #78350f;
-    background: linear-gradient(140deg, rgb(254 243 199 / 0.95), rgb(253 230 138 / 0.8));
+    background: rgb(254 243 199 / 0.9);
     border: 1px solid rgb(245 158 11 / 0.35);
   }
   @media (prefers-color-scheme: dark) {
     .notice {
       color: #fde68a;
-      background: linear-gradient(140deg, rgb(120 53 15 / 0.8), rgb(69 26 3 / 0.7));
+      background: rgb(120 53 15 / 0.6);
     }
   }
 

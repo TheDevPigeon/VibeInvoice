@@ -148,7 +148,7 @@ export function AppointmentForm(props: { value: FormValue; onSaved: (a: Appointm
       <p className="text-sm muted">{a.durationHint}</p>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">{a.services}</h2>
+        <h2>{a.services}</h2>
         {lines.length === 0 ? (
           <p className="muted">{a.noServices}</p>
         ) : (

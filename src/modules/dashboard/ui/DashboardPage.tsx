@@ -63,7 +63,7 @@ export function DashboardPage() {
             <Documents title={d.toRemind} rows={data.todo.reminders} />
             <Documents title={d.drafts} rows={data.todo.drafts} />
             <div>
-              <h3 className="font-semibold">{d.toInvoice}</h3>
+              <h3 className="font-medium">{d.toInvoice}</h3>
               <Appointments rows={data.todo.appointments} />
             </div>
           </div>
@@ -111,7 +111,7 @@ export function DashboardPage() {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-2">
-      <h2 className="text-lg font-semibold">{title}</h2>
+      <h2>{title}</h2>
       {children}
     </section>
   )
@@ -121,13 +121,13 @@ function Tile(props: { label: string; value: string; hint?: string; href?: strin
   const body = (
     <>
       <span className="text-sm muted">{props.label}</span>
-      <span className="text-2xl font-semibold">{props.value}</span>
+      <span className="text-3xl font-medium tabular-nums">{props.value}</span>
       {props.hint && <span className="text-sm muted">{props.hint}</span>}
     </>
   )
   const box = 'card flex flex-col gap-1 no-underline'
   return props.href ? (
-    <a href={props.href} className={`${box} transition hover:-translate-y-0.5 hover:shadow-lg`}>
+    <a href={props.href} className={`${box} transition-colors hover:bg-[var(--glass-tint)]`}>
       {body}
     </a>
   ) : (
@@ -155,7 +155,7 @@ function Appointments({ rows }: { rows: AppointmentSummary[] }) {
 function Documents({ title, rows }: { title: string; rows: DocumentSummary[] }) {
   return (
     <div>
-      <h3 className="font-semibold">{title}</h3>
+      <h3 className="font-medium">{title}</h3>
       {rows.length === 0 ? (
         <p className="muted">{t.common.none}</p>
       ) : (
@@ -175,7 +175,7 @@ function Documents({ title, rows }: { title: string; rows: DocumentSummary[] }) 
   )
 }
 
-/** One series, one hue; exact values on hover and in the table below. */
+/** One series in a neutral tone, the current month in the accent; exact values on hover and in the table below. */
 function RevenueChart({ months }: { months: Dashboard['months'] }) {
   const max = Math.max(1, ...months.map((m) => m.revenueCents))
   return (
@@ -184,19 +184,17 @@ function RevenueChart({ months }: { months: Dashboard['months'] }) {
         {months.map((m, i) => (
           <div key={m.month} className="flex h-full flex-1 flex-col items-center justify-end">
             {i === months.length - 1 && (
-              <span className="text-xs text-neutral-600 dark:text-neutral-300">
-                {formatCents(m.revenueCents)}
-              </span>
+              <span className="font-mono text-xs muted">{formatCents(m.revenueCents)}</span>
             )}
             <div
               title={`${longMonth.format(monthDate(m.month))} : ${formatCents(m.revenueCents)}`}
-              className="w-full max-w-10 rounded-t-lg bg-gradient-to-t from-blue-600 to-sky-400 hover:from-blue-700 hover:to-sky-500"
+              className={`w-full max-w-10 rounded-t-[4px] transition-opacity hover:opacity-80 ${i === months.length - 1 ? 'bg-[var(--accent)]' : 'bg-[color-mix(in_srgb,var(--ink)_18%,transparent)]'}`}
               style={{ height: `${(Math.max(0, m.revenueCents) / max) * 100}%` }}
             />
           </div>
         ))}
       </div>
-      <div className="flex gap-0.5 text-xs muted" aria-hidden>
+      <div className="flex gap-0.5 font-mono text-xs muted" aria-hidden>
         {months.map((m) => (
           <span key={m.month} className="flex-1 text-center">
             {shortMonth.format(monthDate(m.month))}

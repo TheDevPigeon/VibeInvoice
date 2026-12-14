@@ -71,21 +71,21 @@ export function ServicesPage() {
       </label>
       {message && <p role="alert">{message}</p>}
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">{s.catalogue}</h2>
+        <h2>{s.catalogue}</h2>
         {table(
           services.filter((r) => !r.isAddon),
           s.emptyServices,
         )}
       </section>
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">{s.addons}</h2>
+        <h2>{s.addons}</h2>
         {table(
           services.filter((r) => r.isAddon),
           s.emptyAddons,
         )}
       </section>
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">{s.packages}</h2>
+        <h2>{s.packages}</h2>
         {packages.length === 0 ? (
           <p className="muted">{s.emptyPackages}</p>
         ) : (

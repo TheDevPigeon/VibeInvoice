@@ -93,7 +93,7 @@ export function SettingsPage({ onChange }: { onChange: () => void }) {
       <form onSubmit={save} className="space-y-4">
         <div className="card">
           <fieldset className="space-y-3">
-            <legend className="mb-2 text-lg font-semibold">{s.company}</legend>
+            <legend className="mb-2 text-lg font-medium">{s.company}</legend>
             <label className={field}>
               {s.companyName}
               <input value={settings.company.name} onChange={(e) => company('name', e.target.value)} />
@@ -125,7 +125,7 @@ export function SettingsPage({ onChange }: { onChange: () => void }) {
         </div>
         <div className="card">
           <fieldset className="space-y-3">
-            <legend className="mb-2 text-lg font-semibold">{s.taxes}</legend>
+            <legend className="mb-2 text-lg font-medium">{s.taxes}</legend>
             <p className="text-sm muted">{s.taxHint}</p>
             <label className="flex w-fit items-center gap-2" data-tip={t.tips.taxRegistered}>
               <input
@@ -191,7 +191,7 @@ export function SettingsPage({ onChange }: { onChange: () => void }) {
         </div>
         <div className="card">
           <fieldset className="space-y-3">
-            <legend className="mb-2 text-lg font-semibold">{s.invoicing}</legend>
+            <legend className="mb-2 text-lg font-medium">{s.invoicing}</legend>
             <label className={field}>
               {s.invoicePrefix}
               <input
@@ -302,7 +302,7 @@ export function SettingsPage({ onChange }: { onChange: () => void }) {
             {t.backup.now}
           </button>
         </div>
-        <h3 className="font-semibold">{t.backup.list}</h3>
+        <h3 className="font-medium">{t.backup.list}</h3>
         {backups.length === 0 ? (
           <p className="muted">{t.backup.empty}</p>
         ) : (

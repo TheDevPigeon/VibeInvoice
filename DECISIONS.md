@@ -181,3 +181,16 @@ Chaque choix important, avec sa raison. Format : date — décision — raison.
 127. **Écran de téléphone** (moins de 768 px) : menu en haut qui défile sur le côté, marges réduites, listes sur une ligne qui défilent sur le côté, aperçu d'un document réduit comme une page PDF. Le bureau ne change pas.
 128. **Tests** : pas d'émulateur ici (pas de virtualisation). Le bundle Android est testé dans Chromium (Electron) avec un faux pont en Node (`tests/android/mockBridge.ts`, à garder en phase avec `Bridge.java`). Le Java est seulement compilé : à vérifier sur ton S24 Ultra.
 
+
+## Style (passe « unslop »)
+
+129. **Verre liquide gardé, décor retiré** (ta demande : « garde le liquid glass absolument »). Le fond n'a plus de taches violet, ciel, rose et vert : c'est une carrosserie grise sous deux lampes d'inspection (deux reflets en diagonale), et le verre courbe ces reflets sur ses bords. Un seul accent, le bleu de la facture (`#2563eb`), pour l'action principale, la sélection et le mois courant du graphique. Ont aussi changé :
+    - le logo est plat ;
+    - les boutons sont plats, sans halo, et ont le même arrondi que les champs ;
+    - il n'y a plus de saut au survol ;
+    - les en-têtes de tableau sont en casse normale ;
+    - les titres sont en poids 500 ;
+    - les statuts sont un point de couleur suivi du mot ;
+    - l'icône Services est un vaporisateur.
+
+    La facture (papier) ne change pas, puisque c'est le modèle demandé.

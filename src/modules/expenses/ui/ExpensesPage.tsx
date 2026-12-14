@@ -27,7 +27,7 @@ export function ExpensesPage() {
       <h1>{e.title}</h1>
       {error && <p role="alert">{error}</p>}
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">{e.add}</h2>
+        <h2>{e.add}</h2>
         <ExpenseForm categories={categories.filter((c) => !c.archivedAt)} onDone={reload} />
       </section>
 
@@ -46,7 +46,7 @@ export function ExpensesPage() {
         <>
           <div className="flex flex-wrap gap-12">
             <table aria-label={e.byCategory} className="text-left">
-              <caption className="text-left font-semibold">{e.byCategory}</caption>
+              <caption className="text-left font-medium">{e.byCategory}</caption>
               <tbody>
                 {data.byCategory.map((c) => (
                   <tr key={c.categoryId}>
@@ -61,7 +61,7 @@ export function ExpensesPage() {
               </tbody>
             </table>
             <table aria-label={e.byMonth} className="text-left">
-              <caption className="text-left font-semibold">{e.byMonth}</caption>
+              <caption className="text-left font-medium">{e.byMonth}</caption>
               <tbody>
                 {data.byMonth.map((m) => (
                   <tr key={m.month}>
@@ -73,7 +73,7 @@ export function ExpensesPage() {
             </table>
           </div>
 
-          <h2 className="text-lg font-semibold">{e.list}</h2>
+          <h2>{e.list}</h2>
           {data.rows.length === 0 ? (
             <p className="muted">{e.empty}</p>
           ) : (

@@ -33,9 +33,11 @@
 - **Verre rapide** (2026-12-13) : le liquid glass ne recalcule plus le flou à chaque image ; chaque surface garde une copie fixe et déjà déformée du fond (DECISIONS 115). Même apparence. Puis : verre peint avec sa surface (plus de calque qui relance la lentille à chaque image), fond des dialogues sans flou, écrans minifiés, paquet allégé (45 Mo → 4 Mo pour notre part, langues et SQLite du seul système visé), plus aucun téléchargement de dictionnaires (DECISIONS 116–117). Fluidité et taille du `.dmg` à confirmer sur Mac.
 
 - **Android (APK)** (2026-12-14) : APK pour téléphone Android (S24 Ultra), même code que le bureau dans une WebView, SQLite d'Android, synchro niveau 1 par un dossier Syncthing (serveur maison), PDF, photos (appareil photo ou fichiers), courriel avec PDF joint, écrans adaptés au téléphone, aucun accès Internet (DECISIONS 118–128). 108 tests Vitest + 12 parcours Playwright. À valider sur le téléphone.
+- **Passe de style « unslop »** (2026-12-14) : verre liquide gardé, fond gris à reflets de lampe, un seul accent bleu, boutons et titres plus sobres, statuts en point de couleur (DECISIONS 129).
+- **Téléchargements** (2026-12-14) : GitHub construit `.dmg`, `.exe` et `.apk` à chaque nouveau numéro de version poussé sur `main` (DECISIONS 130).
 
 ## En cours
-- Rien. Les étapes a → k, la Loi 25, la refonte de l'interface, les corrections et l'APK Android sont livrés. Reste à vérifier : le `.exe` sur Windows, l'APK sur le téléphone.
+- Rien. Les étapes a → k, la Loi 25, la refonte de l'interface, les corrections et l'APK Android sont livrés. Reste à vérifier : le `.exe` sur Windows, l'APK sur le téléphone. Prochain chantier : le serveur Linux (Raspberry Pi ou vieille tour).
 
 ## Reste
 Rien du plan a → k. Questions ouvertes ci-dessous.

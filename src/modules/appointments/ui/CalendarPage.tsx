@@ -28,7 +28,7 @@ export function CalendarPage() {
   const [error, setError] = useState<string | null>(null)
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1>{a.title}</h1>
         <a className={button} href="#/appointments/new">
           {a.new}

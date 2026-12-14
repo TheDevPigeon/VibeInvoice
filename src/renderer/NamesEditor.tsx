@@ -46,6 +46,7 @@ export function NamesEditor(props: {
           <li key={item.id} className="flex items-center gap-2">
             <input
               aria-label={props.nameLabel}
+              className="min-w-0"
               value={names[item.id] ?? item.name}
               onChange={(e) => setNames({ ...names, [item.id]: e.target.value })}
             />
@@ -75,6 +76,7 @@ export function NamesEditor(props: {
       >
         <input
           aria-label={props.nameLabel}
+          className="min-w-0"
           placeholder={props.nameLabel}
           value={newName}
           onChange={(e) => setNewName(e.target.value)}

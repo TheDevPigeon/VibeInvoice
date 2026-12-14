@@ -74,7 +74,7 @@ export function DocumentPage({ id }: { id: string }) {
       <a href="#/documents" className="underline">
         {d.back}
       </a>
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="flex flex-wrap items-center gap-3">
           {title}
           <StatusBadge doc={doc} />
@@ -154,9 +154,13 @@ function Final(props: {
         className="paper block h-[600px] overflow-hidden border-0"
         onLoad={(e) => {
           // Fit the frame to its page (the body's height: the root's is at least the frame's own).
+          // Narrower than a Letter page (816 px, a phone): shrink the page as a whole rather than squeeze it.
           const f = e.currentTarget
+          const root = f.contentDocument?.documentElement
+          const zoom = Math.min(1, f.clientWidth / 816)
+          if (root) root.style.zoom = String(zoom)
           const h = f.contentDocument?.body.scrollHeight
-          if (h) f.style.height = `${h + 48}px`
+          if (h) f.style.height = `${h * zoom + 48}px`
         }}
       />
       <p className="muted mx-auto max-w-[880px] text-sm">

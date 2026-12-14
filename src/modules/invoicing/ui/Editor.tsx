@@ -135,7 +135,7 @@ export function Editor(props: {
   return (
     <div className="space-y-4">
       <div className="paper">
-        <header className="flex items-center justify-between gap-6 rounded-t-2xl bg-[#0f172a] px-10 py-6 text-slate-200">
+        <header className="flex items-center justify-between gap-6 rounded-t-2xl bg-[#0f172a] px-4 py-6 text-slate-200 md:px-10">
           <div className="flex items-center gap-4 text-lg font-semibold">
             {settings?.logo && (
               <img
@@ -149,7 +149,7 @@ export function Editor(props: {
           <span className="text-xl font-medium tracking-[0.32em] text-white">{kind.toUpperCase()}</span>
         </header>
 
-        <div className="space-y-7 px-10 py-8">
+        <div className="space-y-7 px-4 py-8 md:px-10">
           {company && contact(company) && (
             <p className="text-right text-sm whitespace-pre-line text-slate-500">{contact(company)}</p>
           )}
@@ -300,7 +300,7 @@ export function Editor(props: {
               ))}
               {lines.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="py-6 text-center text-slate-400">
+                  <td colSpan={4} className="py-6 text-center whitespace-normal text-slate-400">
                     {d.noLinesYet}
                   </td>
                 </tr>
@@ -461,12 +461,12 @@ export function CustomerPicker({ onPick }: { onPick: (id: string) => void }) {
     return () => clearTimeout(timer)
   }, [q])
   return (
-    <div className="flex items-end gap-2">
+    <div className="flex flex-wrap items-end gap-2">
       <label className="flex flex-col gap-1">
         {d.searchCustomer}
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} />
       </label>
-      <label className="flex flex-col gap-1">
+      <label className="flex min-w-0 flex-col gap-1">
         {d.customer}
         <select defaultValue="" onChange={(e) => e.target.value && onPick(e.target.value)}>
           <option value="">{d.chooseCustomer}</option>

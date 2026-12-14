@@ -51,7 +51,7 @@ export function VehiclePage({ id }: { id: string }) {
       <a href={`#/customers/${customer.id}`} className="underline">
         ← {customer.companyName || customer.name}
       </a>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1>
           {[vehicle.year, vehicle.make, vehicle.model].filter(Boolean).join(' ')} —{' '}
           {vehicle.plate || v.noPlate}

@@ -37,7 +37,7 @@ export function PackagePage({ id }: { id: string }) {
       <a href="#/services" className="underline">
         {s.back}
       </a>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1>
           {isNew ? s.newPackage : pkg.name}
           {pkg.archivedAt && <span className="ml-3 text-base text-amber-700">({s.archived})</span>}

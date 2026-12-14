@@ -30,16 +30,16 @@ export function CustomersPage() {
   const pages = result ? Math.max(1, Math.ceil(result.total / result.pageSize)) : 1
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1>{c.title}</h1>
         <a href="#/customers/new" className="btn primary">
           {c.new}
         </a>
       </div>
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4">
         <input
           type="search"
-          className="w-96"
+          className="w-full md:w-96"
           aria-label={c.searchLabel}
           placeholder={c.searchLabel}
           value={q}

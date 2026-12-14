@@ -24,7 +24,7 @@ export function CustomerDocuments({ customerId }: { customerId: string }) {
   const balance = invoices.reduce((sum, r) => sum + r.balanceCents, 0)
   return (
     <section className="space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">{d.history}</h2>
         <div className="flex gap-2">
           <a className={button} href={`#/documents/new/quote/${customerId}`}>

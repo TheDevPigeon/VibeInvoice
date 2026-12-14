@@ -23,7 +23,7 @@ export function DocumentsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1>{d.title}</h1>
         <div className="flex gap-2">
           <a href="#/documents/new/quote" className={button}>
@@ -34,7 +34,7 @@ export function DocumentsPage() {
           </a>
         </div>
       </div>
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4">
         <label className="flex items-center gap-2">
           {d.kind}
           <select value={kind ?? ''} onChange={(e) => setKind((e.target.value || null) as Kind | null)}>

@@ -122,6 +122,18 @@
   caption {
     @apply pb-2;
   }
+  /* A long option (a customer, a document) must not push the page wider than the screen. */
+  select {
+    max-width: 100%;
+  }
+  /* Phone: a list keeps one line per row and scrolls sideways by itself, not the whole page. */
+  @media (width < 48rem) {
+    table.w-full {
+      display: block;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+  }
   :focus-visible {
     @apply outline-2 outline-offset-2;
     outline-color: var(--accent);

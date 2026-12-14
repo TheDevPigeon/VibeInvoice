@@ -67,6 +67,11 @@ export function App() {
     return () => clearInterval(id)
   }, [path])
 
+  // Phone: the menu bar scrolls sideways; keep the current page's item in view.
+  useEffect(() => {
+    document.querySelector('nav [aria-current=page]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [path])
+
   useEffect(() => {
     void refreshSync()
     // Coming back to the app (another computer may have synced meanwhile).
@@ -101,12 +106,13 @@ export function App() {
 
   const isMac = navigator.userAgent.includes('Mac')
   return (
-    <div className="flex h-screen gap-4 p-4">
+    // Phone (under md): the menu is a bar on top, its items scroll sideways.
+    <div className="flex h-screen flex-col gap-2 p-2 md:flex-row md:gap-4 md:p-4">
       <nav
         aria-label="Menu principal"
-        className="glass-bar relative z-10 flex w-[17rem] shrink-0 flex-col gap-4 p-3 [--gx:1rem] [--gy:1rem]"
+        className="glass-bar relative z-10 flex shrink-0 items-center gap-2 p-2 [--gx:0.5rem] [--gy:0.5rem] md:w-[17rem] md:flex-col md:items-stretch md:gap-4 md:p-3 md:[--gx:1rem] md:[--gy:1rem]"
       >
-        <div className="flex items-center gap-2.5 px-2 pt-1">
+        <div className="flex items-center gap-2.5 px-2 pt-1 max-md:hidden">
           <span
             aria-hidden="true"
             className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-sky-400 to-indigo-600 font-bold text-white shadow-md shadow-indigo-500/30"
@@ -116,18 +122,18 @@ export function App() {
           <span className="leading-tight font-semibold">{t.app.name}</span>
         </div>
         <button
-          className="justify-between rounded-xl font-normal"
+          className="shrink-0 justify-between rounded-xl font-normal"
           data-tip={t.nav.searchTip}
           data-tip-side="right"
           onClick={() => search.current?.showModal()}
         >
           <span className="flex items-center gap-2 muted">
             <Icon name="search" className="size-4" />
-            {t.nav.search}
+            <span className="max-md:sr-only">{t.nav.search}</span>
           </span>
-          <kbd className="text-xs muted">{isMac ? '⌘K' : 'Ctrl+K'}</kbd>
+          <kbd className="text-xs muted max-md:hidden">{isMac ? '⌘K' : 'Ctrl+K'}</kbd>
         </button>
-        <ul className="space-y-1">
+        <ul className="flex gap-1 overflow-x-auto max-md:[scrollbar-width:none] md:block md:space-y-1">
           {menu.map((item) => (
             <li key={item.path} data-tip={t.nav.tips[item.path]} data-tip-side="right">
               <a
@@ -143,8 +149,8 @@ export function App() {
         </ul>
       </nav>
       {/* The scroller is inside: the glass layer of <main> must not scroll with the page. */}
-      <main className="glass min-w-0 flex-1 overflow-hidden [--gx:19rem] [--gy:1rem]">
-        <div className="h-full overflow-auto p-8">
+      <main className="glass min-h-0 min-w-0 flex-1 overflow-hidden [--gx:0.5rem] [--gy:4.5rem] md:[--gx:19rem] md:[--gy:1rem]">
+        <div className="h-full overflow-auto p-3 md:p-8">
           <div className="mx-auto max-w-6xl space-y-4">
             {warning && (
               <p role="alert" className="notice">

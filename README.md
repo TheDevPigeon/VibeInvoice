@@ -101,17 +101,13 @@ npm run typecheck
 
 Page **Releases** du dépôt GitHub : `.dmg` (Mac Apple silicon, et `-x64` pour un Mac Intel), `.exe` (Windows), `.apk` (Android). Le dépôt est public, donc ces fichiers aussi (aucune donnée ni clé dedans).
 
-Publier une version : changer `version` dans `package.json` (et `versionName` dans `android/app/build.gradle.kts`), puis pousser une étiquette du même numéro. GitHub construit les trois fichiers sur ses machines (`.github/workflows/release.yml`) en une quinzaine de minutes.
-
-```bash
-git tag v0.2.0 && git push origin v0.2.0
-```
+Publier une version : monter `version` dans `package.json` (et `versionName` dans `android/app/build.gradle.kts`), puis pousser sur `main`. GitHub crée la Release `v<version>` et construit les trois fichiers sur ses machines (`.github/workflows/release.yml`) en une quinzaine de minutes. Un push sans nouveau numéro ne publie rien. Si une construction échoue : onglet Actions → l'exécution → « Re-run failed jobs ».
 
 Pour l'APK, GitHub a besoin de la clé de signature, une seule fois : dépôt → Settings → Secrets and variables → Actions → New repository secret :
 - `CEA_KEYSTORE_B64` : la clé en base64 (`base64 -i cea-release.jks | pbcopy` sur le Mac, puis coller) ;
 - `CEA_KEYSTORE_PASSWORD` : son mot de passe.
 
-Sans ces deux secrets, la version sort sans APK (jamais avec une autre clé).
+Sans ces deux secrets, la version sort sans APK (jamais avec une autre clé) : une fois ajoutés, relancer le travail « android » de cette exécution (Actions → « Re-run jobs »).
 
 ### Empaquetage à la main (Mac et Windows)
 

@@ -1,10 +1,10 @@
-# Installers built on GitHub's machines (a .dmg needs a Mac), attached to the release of a version tag.
-# Publish a version: push a tag like v0.2.0, then download from the Releases page.
+# Installers built on GitHub's machines (a .dmg needs a Mac), attached to one release per version.
+# Publish a version: raise `version` in package.json and push to main, then download from the Releases page.
 name: Release
 
 on:
   push:
-    tags: ['v*']
+    branches: [main]
 
 permissions:
   contents: write
@@ -12,15 +12,28 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      new: ${{ steps.release.outputs.new }}
     steps:
-      - name: Create the release if it does not exist yet
+      - uses: actions/checkout@v4
+      - id: release
+        name: Create the release of this version, unless it already exists
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
+        run: |
+          tag="v$(node -p "require('./package.json').version")"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --generate-notes
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
 
   desktop:
     needs: release
+    if: needs.release.outputs.new == 'true'
     strategy:
       matrix:
         include:
@@ -44,10 +57,12 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" ${{ matrix.files }} --clobber
+          TAG: ${{ needs.release.outputs.tag }}
+        run: gh release upload "$TAG" ${{ matrix.files }} --clobber
 
   android:
     needs: release
+    if: needs.release.outputs.new == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -66,6 +81,7 @@ jobs:
       - name: Build the signed APK and attach it
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
           KEYSTORE_B64: ${{ secrets.CEA_KEYSTORE_B64 }}
           CEA_KEYSTORE_PASSWORD: ${{ secrets.CEA_KEYSTORE_PASSWORD }}
         run: |
@@ -77,5 +93,5 @@ jobs:
           export CEA_KEYSTORE="$RUNNER_TEMP/cea-release.jks"
           echo "$KEYSTORE_B64" | base64 -d > "$CEA_KEYSTORE"
           npm run android
-          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/Cantin-Esthetique-Auto-$GITHUB_REF_NAME.apk"
-          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/Cantin-Esthetique-Auto-$GITHUB_REF_NAME.apk" --clobber
+          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/Cantin-Esthetique-Auto-$TAG.apk"
+          gh release upload "$TAG" "$RUNNER_TEMP/Cantin-Esthetique-Auto-$TAG.apk" --clobber

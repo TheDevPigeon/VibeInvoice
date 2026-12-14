@@ -194,3 +194,11 @@ Chaque choix important, avec sa raison. Format : date — décision — raison.
     - l'icône Services est un vaporisateur.
 
     La facture (papier) ne change pas, puisque c'est le modèle demandé.
+
+## Distribution
+
+130. **Installateurs construits par GitHub Actions** à chaque étiquette `v…` et joints à la Release. Le `.dmg` exige un Mac, que nous n'avons pas ici ; c'est aussi la seule façon d'avoir les trois fichiers au même endroit.
+    - **Pas de mise à jour automatique**, comme le veut la spec : l'app ne contacte jamais GitHub. On télécharge à la main.
+    - **Le dépôt est public** : les installateurs le sont donc aussi. Ils ne contiennent ni données ni clé.
+    - **La clé de signature Android** vit seulement dans les secrets du dépôt, que tu ajoutes toi-même. Elle n'est jamais dans Git.
+    - **Actions tierces** : `actions/checkout`, `actions/setup-node` et `actions/setup-java` (GitHub), `gradle/actions/setup-gradle` (Gradle). Elles ne servent qu'à la construction et ne vont pas dans l'app.

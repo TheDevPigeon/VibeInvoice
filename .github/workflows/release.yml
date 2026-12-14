@@ -1,0 +1,81 @@
+# Installers built on GitHub's machines (a .dmg needs a Mac), attached to the release of a version tag.
+# Publish a version: push a tag like v0.2.0, then download from the Releases page.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create the release if it does not exist yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
+
+  desktop:
+    needs: release
+    strategy:
+      matrix:
+        include:
+          - os: macos-latest
+            # Apple silicon and Intel Macs: one .dmg each.
+            args: --mac --arm64 --x64
+            files: dist/*.dmg
+          - os: windows-latest
+            args: --win
+            files: dist/*.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run dist -- ${{ matrix.args }}
+      - name: Attach to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" ${{ matrix.files }} --clobber
+
+  android:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+      - run: npm ci
+      - name: Build the signed APK and attach it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEYSTORE_B64: ${{ secrets.CEA_KEYSTORE_B64 }}
+          CEA_KEYSTORE_PASSWORD: ${{ secrets.CEA_KEYSTORE_PASSWORD }}
+        run: |
+          # Every update must carry the same key, so no key means no APK (never a debug-signed one).
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::warning::Secrets CEA_KEYSTORE_B64 and CEA_KEYSTORE_PASSWORD missing: no APK in this release (README, Android)."
+            exit 0
+          fi
+          export CEA_KEYSTORE="$RUNNER_TEMP/cea-release.jks"
+          echo "$KEYSTORE_B64" | base64 -d > "$CEA_KEYSTORE"
+          npm run android
+          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/Cantin-Esthetique-Auto-$GITHUB_REF_NAME.apk"
+          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/Cantin-Esthetique-Auto-$GITHUB_REF_NAME.apk" --clobber

@@ -97,7 +97,23 @@ npm run lint
 npm run typecheck
 ```
 
-### Empaquetage (Mac et Windows)
+### Télécharger les installateurs
+
+Page **Releases** du dépôt GitHub : `.dmg` (Mac Apple silicon, et `-x64` pour un Mac Intel), `.exe` (Windows), `.apk` (Android). Le dépôt est public, donc ces fichiers aussi (aucune donnée ni clé dedans).
+
+Publier une version : changer `version` dans `package.json` (et `versionName` dans `android/app/build.gradle.kts`), puis pousser une étiquette du même numéro. GitHub construit les trois fichiers sur ses machines (`.github/workflows/release.yml`) en une quinzaine de minutes.
+
+```bash
+git tag v0.2.0 && git push origin v0.2.0
+```
+
+Pour l'APK, GitHub a besoin de la clé de signature, une seule fois : dépôt → Settings → Secrets and variables → Actions → New repository secret :
+- `CEA_KEYSTORE_B64` : la clé en base64 (`base64 -i cea-release.jks | pbcopy` sur le Mac, puis coller) ;
+- `CEA_KEYSTORE_PASSWORD` : son mot de passe.
+
+Sans ces deux secrets, la version sort sans APK (jamais avec une autre clé).
+
+### Empaquetage à la main (Mac et Windows)
 
 À lancer sur le Mac pour le `.dmg`, sur Windows pour le `.exe` (chaque système construit le sien). Le fichier arrive dans `dist/`.
 

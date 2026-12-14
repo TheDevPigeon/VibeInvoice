@@ -32,13 +32,16 @@
 
 - **Verre rapide** (2026-12-13) : le liquid glass ne recalcule plus le flou à chaque image ; chaque surface garde une copie fixe et déjà déformée du fond (DECISIONS 115). Même apparence. Puis : verre peint avec sa surface (plus de calque qui relance la lentille à chaque image), fond des dialogues sans flou, écrans minifiés, paquet allégé (45 Mo → 4 Mo pour notre part, langues et SQLite du seul système visé), plus aucun téléchargement de dictionnaires (DECISIONS 116–117). Fluidité et taille du `.dmg` à confirmer sur Mac.
 
+- **Android (APK)** (2026-12-14) : APK pour téléphone Android (S24 Ultra), même code que le bureau dans une WebView, SQLite d'Android, synchro niveau 1 par un dossier Syncthing (serveur maison), PDF, photos (appareil photo ou fichiers), courriel avec PDF joint, écrans adaptés au téléphone, aucun accès Internet (DECISIONS 118–128). 108 tests Vitest + 12 parcours Playwright. À valider sur le téléphone.
+
 ## En cours
-- Rien. Les étapes a → k, la Loi 25, la refonte de l'interface et les corrections sont livrées. Reste à vérifier : le `.exe` sur Windows.
+- Rien. Les étapes a → k, la Loi 25, la refonte de l'interface, les corrections et l'APK Android sont livrés. Reste à vérifier : le `.exe` sur Windows, l'APK sur le téléphone.
 
 ## Reste
 Rien du plan a → k. Questions ouvertes ci-dessous.
 
 ## Non vérifié
+- APK jamais lancé sur un vrai téléphone ni un émulateur : le Java est compilé, le reste testé dans Chromium avec un faux pont.
 - Lancement réel sur Mac et Windows : testé seulement sous Linux (conteneur). À vérifier sur tes postes.
 - `.dmg` et `.exe` jamais construits ici (le `.dmg` exige un Mac ; le `.exe` depuis Linux exige Wine).
 

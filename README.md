@@ -109,6 +109,47 @@ npm run dist
 - **Windows** : lancer le `.exe`. Si SmartScreen avertit : « Informations complémentaires » → « Exécuter quand même ».
 - Désinstaller ne supprime jamais les données. Pas de mise à jour automatique : réinstaller la nouvelle version par-dessus.
 
+### Android (APK, S24 Ultra)
+
+Prérequis en plus : JDK 17 ou plus récent, SDK Android (plateforme 36 ; `sdk.dir=…` dans `android/local.properties`), Gradle 8.14. La clé de signature et son mot de passe restent hors de Git :
+
+```bash
+CEA_KEYSTORE=/chemin/vers/cea-release.jks CEA_KEYSTORE_PASSWORD=… npm run android
+```
+
+L'APK arrive dans `android/app/build/outputs/apk/release/app-release.apk`. Toujours la même clé : sinon le téléphone refuse la mise à jour.
+
+**Installer sur le téléphone**
+1. Copier l'APK sur le téléphone (dossier Syncthing, câble USB ou courriel) et l'ouvrir.
+2. Samsung : si l'installation est bloquée, Paramètres → Sécurité et confidentialité → Blocage automatique → désactivé ; puis autoriser « Installer des applis inconnues » pour l'app qui ouvre l'APK.
+3. Ouvrir Cantin Esthétique Auto → Réglages → Synchronisation → Choisir… La première fois, Android ouvre « Accès à tous les fichiers » : l'activer, revenir, puis choisir le dossier gardé par Syncthing. Même chose pour le dossier de sauvegarde.
+4. Mise à jour : ouvrir le nouvel APK par-dessus ; les données restent. Ne pas désinstaller (ça efface les données du téléphone).
+
+**Serveur maison (Raspberry Pi ou vieux PC Linux) avec Syncthing**
+
+Le serveur, toujours allumé, garde une copie du dossier de synchro et du dossier de sauvegarde ; chaque poste se synchronise avec lui, même quand les autres sont éteints. L'app ne parle jamais au serveur : Syncthing déplace les fichiers.
+
+```bash
+sudo apt install syncthing
+```
+
+```bash
+sudo systemctl enable --now syncthing@$USER
+```
+
+Interface du serveur, depuis le Mac (elle n'écoute que sur le serveur lui-même) :
+
+```bash
+ssh -L 8384:localhost:8384 utilisateur@adresse-du-serveur
+```
+
+puis ouvrir http://localhost:8384 dans le navigateur du Mac.
+
+1. Installer Syncthing sur le Mac et le PC (syncthing.net) et Syncthing-Fork sur le téléphone (F-Droid ou Google Play).
+2. Sur le serveur, créer deux dossiers partagés : `CEA-synchro` et `CEA-sauvegardes`. Ajouter le Mac, le PC et le téléphone comme appareils (identifiants affichés dans chaque Syncthing) et leur partager les deux dossiers.
+3. Dans l'app, sur chaque poste et sur le téléphone : Réglages → Synchronisation → le dossier `CEA-synchro` ; Sauvegardes → le dossier `CEA-sauvegardes`.
+4. Un seul poste à la fois : fermer l'app (ou la mettre en arrière-plan sur le téléphone) et attendre que Syncthing ait fini avant de l'ouvrir ailleurs.
+
 ---
 
 ## Sécurité et protection des données

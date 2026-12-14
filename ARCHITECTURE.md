@@ -63,8 +63,12 @@ L'interface ne touche jamais la base ni le disque. Tout passe par `window.api.in
 │       ├── ui/               # pages React (renderer) ; invoicing/pdf.ts = gabarit unique du PDF et de l'aperçu
 │       └── *.test.ts         # tests Vitest du module
 ├── integrations/             # vide dans le MVP (adaptateurs optionnels plus tard)
-└── shared/                   # pur, sans E/S : money.ts, tax.ts, dates.ts, ids.ts
-/tests/e2e                    # Playwright (_electron)
+├── shared/                   # pur, sans E/S : money.ts, tax.ts, dates.ts, ids.ts, attachmentUrl.ts
+└── android/                  # build Android : boot.ts, native.ts (pont Java), shims/ (electron, node:fs…, better-sqlite3)
+/android                      # coquille Android (Java, Gradle) : WebView, Bridge.java, SQLite d'Android, PDF, sélecteurs
+/android.vite.config.ts       # bundle Android : main + écrans dans une page, modules Node remplacés par src/android/shims
+/tests/e2e                    # Playwright (_electron) ; android.e2e.ts = bundle Android sur un faux pont
+/tests/android                # mockBridge.ts : Bridge.java imité en Node pour les tests
 /scripts/seed.ts              # jeu de données fictives (npm run seed)
 /.githooks/pre-commit         # prettier --check + eslint (git config core.hooksPath .githooks)
 ```

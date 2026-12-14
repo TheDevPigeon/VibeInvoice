@@ -28,6 +28,7 @@ import { seed } from './seed'
 import { importWithBackup, keepLocal, push, releaseLock, syncStatus, takeLock } from './files/sync'
 import { chooseFolder } from './dialogs'
 import { handle, listenIpc } from './ipc'
+import { lifecycle } from './lifecycle'
 
 // Dev and tests never touch the real data folder.
 const dataDir =
@@ -281,7 +282,22 @@ async function start() {
   app.on('window-all-closed', () => app.quit())
   app.on('will-quit', () => db.$client.open && db.$client.close())
 
-  // Push on close. Never when the sync folder holds a newer version: that is an import or a conflict, decided at next open.
+  // Push when leaving. Never when the sync folder holds a newer version: that is an import or a conflict, decided at next open.
+  const leave = async () => {
+    if (syncStatus(local, device).kind === 'local-newer') remember(await push(local, device))
+    releaseLock(device)
+  }
+  const leaveFailed = (err: unknown) => `${t.sync.closeFailed} ${err instanceof UserError ? err.message : ''}`
+  lifecycle.addEventListener('background', () => {
+    if (!device.syncDir) return
+    leave().catch((err: unknown) => {
+      console.error('[sync on background]', err)
+      new Notification({ title: t.app.name, body: leaveFailed(err) }).show()
+    })
+  })
+  lifecycle.addEventListener('foreground', () => {
+    openedElsewhere = lock()
+  })
   let closing = false
   app.on('before-quit', (e) => {
     if (closing || !device.syncDir) return
@@ -289,14 +305,10 @@ async function start() {
     closing = true
     void (async () => {
       try {
-        if (syncStatus(local, device).kind === 'local-newer') remember(await push(local, device))
-        releaseLock(device)
+        await leave()
       } catch (err) {
         console.error('[sync on close]', err)
-        dialog.showErrorBox(
-          t.app.name,
-          `${t.sync.closeFailed} ${err instanceof UserError ? err.message : ''}`,
-        )
+        dialog.showErrorBox(t.app.name, leaveFailed(err))
       } finally {
         app.quit()
       }

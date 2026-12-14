@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import type { BackupFile, BackupStatus } from '../../core/contract'
 import type { Settings } from '../../core/settings'
 import { t } from '../../core/texts/fr'
+import { attachmentUrl } from '../../shared/attachmentUrl'
 import { centsToInput, parseDollars } from '../../shared/money'
 import { parsePercent, percentToInput } from '../../shared/tax'
 import { invoke } from '../api'
@@ -232,7 +233,7 @@ export function SettingsPage({ onChange }: { onChange: () => void }) {
       <section className="card space-y-3">
         <h2>{s.logo}</h2>
         {settings.logo ? (
-          <img src={`cea-file://attachments/${settings.logo}`} alt={s.logo} className="max-h-20" />
+          <img src={attachmentUrl(settings.logo)} alt={s.logo} className="max-h-20" />
         ) : (
           <p className="muted">{s.logoNone}</p>
         )}

@@ -3,5 +3,7 @@ release
 node_modules
 docs
 src/main/db/migrations
+android/app/build
+android/.gradle
 package-lock.json
 *.md

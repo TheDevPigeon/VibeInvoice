@@ -60,3 +60,11 @@ desktop.ini
 .idea/
 *.swp
 *.swo
+
+# Android (Gradle outputs, SDK path, signing keys, packages)
+android/.gradle/
+android/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore

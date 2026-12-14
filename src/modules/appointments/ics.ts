@@ -34,7 +34,7 @@ function fold(line: string): string {
   const out: string[] = []
   let current = ''
   for (const char of line) {
-    if (Buffer.byteLength(current + char) > (out.length ? 74 : 75)) {
+    if (new TextEncoder().encode(current + char).length > (out.length ? 74 : 75)) {
       out.push(current)
       current = ''
     }

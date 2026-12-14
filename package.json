@@ -11,13 +11,15 @@
     "dist": "electron-vite build && electron-builder",
     "start": "install-electron && electron-vite preview",
     "test": "vitest run",
-    "test:e2e": "install-electron && electron-vite build && playwright test",
+    "test:e2e": "install-electron && electron-vite build && npm run android:web && playwright test",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "db:generate": "drizzle-kit generate",
     "prepare": "git config core.hooksPath .githooks",
-    "seed": "install-electron && electron-vite dev -- --seed"
+    "seed": "install-electron && electron-vite dev -- --seed",
+    "android:web": "vite build -c android.vite.config.ts && node -e \"require('fs').cpSync('src/main/db/migrations','out/android/migrations',{recursive:true})\"",
+    "android": "npm run android:web && gradle -p android assembleRelease"
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0"

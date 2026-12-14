@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The "C" of the app's sidebar logo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="108dp"
+  android:height="108dp"
+  android:viewportWidth="108"
+  android:viewportHeight="108">
+  <path
+    android:pathData="M64.93,40.98 A17,17 0 1,0 64.93,67.02"
+    android:strokeWidth="8"
+    android:strokeColor="#FFFFFF"
+    android:strokeLineCap="round" />
+</vector>

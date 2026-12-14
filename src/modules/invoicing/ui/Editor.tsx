@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { t } from '../../../core/texts/fr'
 import type { Settings } from '../../../core/settings'
 import { invoke } from '../../../renderer/api'
+import { attachmentUrl } from '../../../shared/attachmentUrl'
 import { centsToInput, formatCents, parseDollars } from '../../../shared/money'
 import { documentTotals, lineTotals, parsePercent, percentToInput, type TaxRates } from '../../../shared/tax'
 import { customerLabel, type Customer, type Vehicle } from '../../customers/contract'
@@ -138,7 +139,7 @@ export function Editor(props: {
           <div className="flex items-center gap-4 text-lg font-semibold">
             {settings?.logo && (
               <img
-                src={`cea-file://attachments/${settings.logo}`}
+                src={attachmentUrl(settings.logo)}
                 alt=""
                 className="max-h-11 max-w-40 rounded-md bg-white p-0.5"
               />

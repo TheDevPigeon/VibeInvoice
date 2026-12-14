@@ -26,7 +26,3 @@ export function storeFile(
   if (!existsSync(join(dir, name))) writeFileAtomic(join(dir, name), bytes)
   return { sha256, relativePath: `attachments/${name}`, mimeType, sizeBytes: bytes.length, originalName }
 }
-
-/** URL the UI uses to display an attachment (served by the cea-file protocol, read-only). */
-export const attachmentUrl = (relativePath: string) =>
-  `cea-file://attachments/${relativePath.split('/').pop()}`

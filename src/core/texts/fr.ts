@@ -692,5 +692,15 @@ export const fr = {
     invalidInput: 'Données invalides. Vérifie le formulaire.',
     unexpected: 'Erreur inattendue. Réessaie ; si ça continue, redémarre l’application.',
   },
+  android: {
+    savedIn: (dir: string) => `Enregistré dans : ${dir}`,
+    needsAccess:
+      'Autorise « Accès à tous les fichiers » pour l’application (l’écran vient de s’ouvrir), puis choisis le dossier à nouveau.',
+    phoneFolderOnly:
+      'Choisis un dossier du téléphone (celui que Syncthing garde synchronisé avec ton serveur), pas un dossier en ligne.',
+    printDialog:
+      'Le PDF n’a pas pu être créé directement : choisis « Enregistrer au format PDF » dans la fenêtre d’impression.',
+    noApp: 'Aucune application du téléphone ne peut ouvrir ce fichier.',
+  },
 } as const
 export const t = fr

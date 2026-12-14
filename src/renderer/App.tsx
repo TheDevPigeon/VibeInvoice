@@ -69,6 +69,9 @@ export function App() {
 
   useEffect(() => {
     void refreshSync()
+    // Coming back to the app (another computer may have synced meanwhile).
+    window.addEventListener('focus', refreshSync)
+    return () => window.removeEventListener('focus', refreshSync)
   }, [])
 
   useEffect(() => {

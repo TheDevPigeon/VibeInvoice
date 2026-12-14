@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools">
+  <!-- No INTERNET permission: the app works offline and cannot send data anywhere. -->
+  <!-- Read and write the sync and backup folders chosen by the user (kept in sync with the home server by Syncthing). -->
+  <uses-permission
+    android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+    tools:ignore="ScopedStorage" />
+
+  <!-- allowBackup off: client data never goes to Google's cloud backup. -->
+  <application
+    android:allowBackup="false"
+    android:enableOnBackInvokedCallback="true"
+    android:icon="@mipmap/ic_launcher"
+    android:label="Cantin Esthétique Auto"
+    android:theme="@android:style/Theme.DeviceDefault.DayNight">
+    <!-- configChanges: turning the phone or changing the theme keeps the page (and what is being typed). -->
+    <activity
+      android:name=".MainActivity"
+      android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+      android:exported="true"
+      android:launchMode="singleTask"
+      android:windowSoftInputMode="adjustResize">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+    <provider
+      android:name=".FilesProvider"
+      android:authorities="com.cantin.esthetiqueauto.files"
+      android:exported="false"
+      android:grantUriPermissions="true" />
+  </application>
+</manifest>

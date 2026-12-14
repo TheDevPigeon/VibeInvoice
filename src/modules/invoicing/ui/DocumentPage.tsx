@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { t } from '../../../core/texts/fr'
 import { invoke } from '../../../renderer/api'
 import { useAction } from '../../../renderer/useAction'
+import { attachmentUrl } from '../../../shared/attachmentUrl'
 import { formatDay } from '../../../shared/dates'
 import { formatCents } from '../../../shared/money'
 import type { TaxRates } from '../../../shared/tax'
@@ -149,7 +150,7 @@ function Final(props: {
       <iframe
         title={d.preview}
         sandbox="allow-same-origin"
-        srcDoc={documentHtml(doc, logo ? `cea-file://attachments/${logo}` : null)}
+        srcDoc={documentHtml(doc, logo ? attachmentUrl(logo) : null)}
         className="paper block h-[600px] overflow-hidden border-0"
         onLoad={(e) => {
           // Fit the frame to its page (the body's height: the root's is at least the frame's own).
